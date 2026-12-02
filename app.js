@@ -1022,6 +1022,15 @@ function updateRowCount(visibleCount, totalCount) {
   els.rowCount.textContent = `${visibleCount.toLocaleString()}件表示 / ${totalCount.toLocaleString()}件中`;
 }
 
+let predDetailNeedsRender = false;
+
+function renderPredDetailIfNeeded() {
+  if (!predDetailNeedsRender) return;
+  populateFilterOptions();
+  render();
+  predDetailNeedsRender = false;
+}
+
 function loadCsvText(text) {
   try {
     const rows = normalizeRows(text);
@@ -1052,9 +1061,10 @@ function loadCsvText(text) {
     setPredInputBounds();
     els.predMinFilter.value = formatPredValue(predRange.min);
     els.predMaxFilter.value = formatPredValue(predRange.max);
-    populateFilterOptions();
-    render();
+    predDetailNeedsRender = true;
+    if (!document.getElementById("predDetailPanel")?.hidden) renderPredDetailIfNeeded();
   } catch (error) {
+    predDetailNeedsRender = false;
     state.rows = [];
     updateRowCount(0, 0);
     renderTable([]);

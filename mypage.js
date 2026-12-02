@@ -2086,11 +2086,25 @@ function mypageTrackStateEvent() {
   });
   mypageState.analyticsStateTracked = true;
 }
+const mypageDirtyTabs = new Set();
+
+function mypageRenderActiveTab() {
+  const tab = mypageState.activeTab;
+  if (!mypageDirtyTabs.has(tab)) return;
+  if (tab === "history") mypageRenderUpdateHistory();
+  else if (tab === "summary") mypageRenderPredEstimate();
+  else mypageRenderDetail();
+  mypageDirtyTabs.delete(tab);
+}
+
 function mypageRender() {
   mypageUpdateMissingDataMessage();
-  mypageRenderUpdateHistory();
+  for (const tab of ["summary", "detail", "history"]) mypageDirtyTabs.add(tab);
+  mypageRenderActiveTab();
+}
+
+function mypageRenderDetail() {
   mypageUpdateAdvancedSummary();
-  mypageRenderPredEstimate();
   const filteredRows = mypageGetVisibleRows();
   const visibleRows = filteredRows.slice(0, mypageState.visibleLimit);
   mypageUpdateRowCount(visibleRows.length);
@@ -2225,6 +2239,7 @@ function mypageSetActiveTab(tabName) {
     panel.hidden = !active;
     panel.setAttribute("aria-hidden", active ? "false" : "true");
   });
+  mypageRenderActiveTab();
 }
 function mypageBindEvents() {
   [mypageElements.summaryTab, mypageElements.detailTab, mypageElements.historyTab].forEach((tab) => {

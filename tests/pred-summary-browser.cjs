@@ -25,7 +25,10 @@ const root = path.resolve(__dirname, "..");
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(base + "/" + (process.env.PRED_TEST_PAGE || "pred.html"));
-    await page.waitForSelector("#tableBody tr", { state: "attached" });
+    await page.waitForSelector("#predSummaryGroups a:visible");
+    assert.equal(await page.locator("#tableBody tr").count(), 0, "The hidden detail table is not rendered on startup");
+    await page.locator("#predDetailTab").click();
+    await page.waitForSelector("#tableBody tr:visible");
     await page.locator("#predSummaryTab").click();
     assert.deepEqual(await page.locator('input[name="predSummaryLevel"]:checked').evaluateAll(inputs => inputs.map(input => input.value)), ["8"]);
     assert.equal(await page.locator('input[name="predSummaryLamp"]:checked').inputValue(), "normal");
@@ -205,7 +208,7 @@ const root = path.resolve(__dirname, "..");
     await page.locator("#predSummarySettings [data-settings-save]").click();
     await verifyGroups([8], "normal");
     const checkPlatform = async (platform) => {
-      await page.waitForSelector("#tableBody tr", { state: "attached" });
+      await page.waitForFunction(() => state.rows.length > 0);
       assert.deepEqual(await page.evaluate(platform => {
         const allRows = normalizeRows(getBundledCsvText());
         const expected = allRows.filter(row => !row.platforms || row.platforms.split("|").includes(platform));
@@ -229,6 +232,7 @@ const root = path.resolve(__dirname, "..");
     await page.waitForURL(url => url.searchParams.get("platform") === "inf");
     await checkPlatform("inf");
     assert.equal(await page.locator("#predDetailTab").getAttribute("aria-selected"), "true");
+    await page.waitForSelector("#tableBody tr:visible");
     await page.goto(base + "/" + (process.env.PRED_TEST_PAGE || "pred.html"));
     await checkPlatform("inf");
     assert.deepEqual(errors, []);

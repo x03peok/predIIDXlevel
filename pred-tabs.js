@@ -139,9 +139,10 @@ function predSummaryRender() {
   if (!container || !message) return;
   const levels = new Set([...document.querySelectorAll('input[name="predSummaryLevel"]:checked')].map(input => Number(input.value)));
   const mode = document.querySelector('input[name="predSummaryLamp"]:checked')?.value ?? "normal";
-  const groups = predSummaryBuildGroups(state.rows.filter(predSummaryMatchesSettings), levels, mode, predSummarySortDirection);
+  const rowsAtSelectedLevels = state.rows.filter(row => levels.has(getNumericValue(row.original_level)));
+  const groups = predSummaryBuildGroups(rowsAtSelectedLevels.filter(predSummaryMatchesSettings), levels, mode, predSummarySortDirection);
   const displayed = groups.reduce((total, group) => total + group.charts.length, 0);
-  const total = state.rows.filter(row => levels.has(getNumericValue(row.original_level))).length;
+  const total = rowsAtSelectedLevels.length;
   const count = document.getElementById("predSummaryCount");
   if (count) count.textContent = displayed.toLocaleString() + "件表示 / " + total.toLocaleString() + "件中";
   const fragment = document.createDocumentFragment();
@@ -555,6 +556,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     if (detailSelected) {
+      renderPredDetailIfNeeded();
       requestAnimationFrame(() => {
         if (typeof updateTableOverflowState === "function") updateTableOverflowState();
       });

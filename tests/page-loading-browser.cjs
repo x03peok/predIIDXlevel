@@ -47,6 +47,7 @@ const charts = JSON.parse(fs.readFileSync(path.join(root, "data/v1/latest.json")
         const errors = [];
         page.on("pageerror", error => errors.push(error.message));
         await page.goto(base + "/blank");
+        await page.evaluate(() => localStorage.setItem("cpi-next-platform-migration-v1", "ac"));
         if (scenario === "failure") await page.evaluate(() => sessionStorage.setItem("test-storage-fail", "1"));
         if (scenario === "registered") {
           await page.addScriptTag({ url: base + "/storage.js" });
@@ -82,6 +83,11 @@ const charts = JSON.parse(fs.readFileSync(path.join(root, "data/v1/latest.json")
         await page.waitForSelector("#personalPageContent:visible");
         assert.equal(await page.locator("#pageLoading").isVisible(), false);
         assert.equal(await page.locator("#personalPageContent").getAttribute("aria-busy"), "false");
+        if (route.startsWith("mypage.html")) {
+          assert.equal(await page.locator("#mypageTableBody tr").count(), 0, "The hidden detail table is not rendered on startup");
+          await page.locator("#mypageDetailTab").click();
+          if (scenario === "registered") await page.waitForSelector("#mypageTableBody tr:visible");
+        }
         if (scenario === "registered") {
           const seedId = charts[0].id;
           assert.equal(await page.evaluate(id => (typeof mypageState !== "undefined" ? mypageState : targetState).records.has(id), seedId), true);
