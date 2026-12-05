@@ -71,6 +71,7 @@ function normalizeRows(source, existingPlatforms = new Map(), existingInfTitles 
         row.official_title_inf ?? existingInfTitles.get(String(row.chart_id).trim()) ?? "",
         row.chart_id,
       ),
+      official_title_ac: normalizeSourceTitle(row.official_title_ac ?? "", row.chart_id),
     };
   });
   if (!rows.length || rows.some(row => Object.values(row).some(value => value === undefined))) {
@@ -108,7 +109,8 @@ function buildStageRows(courses, charts, existing) {
 function groupStageRows(rows) {
   const courses = new Map();
   for (const row of rows) {
-    const { version, course, stage, chart_id, skill } = row;
+    const { version, course, stage, chart_id } = row;
+    const skill = row.evaluated_skill ?? row.skill;
     if (!version || !course || !/^[1-4]$/.test(stage)) throw new Error("Invalid long-format stage: " + chart_id);
     const key = JSON.stringify([version, course]);
     if (!courses.has(key)) courses.set(key, { version, course });
@@ -127,24 +129,90 @@ function serializeCsv(rows) {
   return [headers.join(","), ...rows.map(row => headers.map(key => escape(row[key])).join(","))].join("\r\n") + "\r\n";
 }
 
+function indexSourceRows(rows, label) {
+  const result = new Map();
+  for (const row of rows) {
+    if (!/^[1-9]\d*$/.test(row.chart_id) || result.has(row.chart_id)) {
+      throw new Error(`Invalid or duplicate ${label} chart ID: ${row.chart_id}`);
+    }
+    result.set(row.chart_id, row);
+  }
+  return result;
+}
+
+function joinRegistrySources(registry, predictions, overrides, existing) {
+  const chartIds = indexSourceRows(registry, "registry");
+  const byPredId = indexSourceRows(predictions, "prediction");
+  const byTitleId = indexSourceRows(overrides, "title override");
+  const byExistingId = indexSourceRows(existing, "existing");
+  for (const id of [...byExistingId.keys(), ...byPredId.keys(), ...byTitleId.keys()]) {
+    if (!chartIds.has(id)) throw new Error(`Chart missing from registry: ${id}`);
+  }
+  return registry.map(row => {
+    const id = row.chart_id;
+    const pred = byPredId.get(id);
+    const override = byTitleId.get(id);
+    const previous = byExistingId.get(id);
+    const title = normalizeSourceTitle(row.title, id);
+    const platforms = readChartPlatforms(row.platform, id);
+    if (!row.platform?.trim() || !pred || title !== normalizeSourceTitle(pred.title, id)
+      || row.difficulty !== pred.difficulty || Number(row.original_level) !== Number(pred.level)
+      || row.version !== pred.version || ["easy_skill", "normal_skill", "hard_skill"].some(key => !Object.hasOwn(pred, key))) {
+      throw new Error(`Registry / prediction metadata mismatch: ${id}`);
+    }
+    if (override && (normalizeSourceTitle(override.title, id) !== title
+      || !Object.hasOwn(override, "official_title_ac") || !Object.hasOwn(override, "official_title_inf")
+      || (override.official_title_ac && !platforms.includes("ac"))
+      || (override.official_title_inf && !platforms.includes("inf")))) {
+      throw new Error(`Title override metadata mismatch: ${id}`);
+    }
+    return {
+      ...row, title, level: row.original_level,
+      official_title: previous?.official_title || title,
+      official_title_ac: platforms.includes("ac") ? override?.official_title_ac || previous?.official_title_ac || "" : "",
+      official_title_inf: platforms.includes("inf") ? override?.official_title_inf || previous?.official_title_inf || "" : "",
+      official_version: row.version?.toLowerCase() === "consumer only" ? "INFINITAS" : row.version,
+      EASY_Pred: pred.easy_skill, CLEAR_Pred: pred.normal_skill, HARD_Pred: pred.hard_skill,
+      "1SD\u4ee5\u4e0a\u306e\u8981\u7d20": "",
+    };
+  });
+}
+
 function importDataset(directory, root = __dirname, elementsPath) {
   const inputFile = (legacy, current) => {
     const currentPath = path.join(directory, current);
     return fs.existsSync(currentPath) ? currentPath : path.join(directory, legacy);
   };
-  const source = readCsv(fs.readFileSync(inputFile("data.csv", "data_new.csv"), "utf8"));
   const dataPath = path.join(root, "data.js");
+  const readSource = file => readCsv(fs.readFileSync(file, "utf8"));
+  const registryPath = path.join(directory, "chart_registry.csv");
+  const splitSources = fs.existsSync(registryPath);
+  let source;
+  if (splitSources) {
+    const previous = { window: {} };
+    if (fs.existsSync(dataPath)) vm.runInNewContext(fs.readFileSync(dataPath, "utf8"), previous, { timeout: 5000 });
+    source = joinRegistrySources(readSource(registryPath),
+      readSource(path.join(directory, "chart_predictions.csv")),
+      readSource(path.join(directory, "official_csv_title_overrides.csv")),
+      readCsv(previous.window.__CSV_BUNDLE__ ?? "chart_id"));
+  } else {
+    source = readSource(inputFile("data.csv", "data_new.csv"));
+  }
   const existingPlatforms = new Map();
   const existingInfTitles = new Map();
   const needsPlatforms = source.length && !Object.hasOwn(source[0], "platform") && !Object.hasOwn(source[0], "platforms");
   const needsInfTitles = source.length && !Object.hasOwn(source[0], "official_title_inf");
-  if ((needsPlatforms || needsInfTitles) && fs.existsSync(dataPath)) {
+  const needsAcTitles = source.length && !Object.hasOwn(source[0], "official_title_ac");
+  if ((needsPlatforms || needsInfTitles || needsAcTitles) && fs.existsSync(dataPath)) {
     const existingData = fs.readFileSync(dataPath, "utf8");
     if (existingData.includes("__CSV_BUNDLE__")) {
+      const existingAcTitles = new Map();
       for (const row of loadRows(dataPath, existingData)) {
         if (needsPlatforms) existingPlatforms.set(row.chart_id, row.platforms.join("|"));
         if (needsInfTitles) existingInfTitles.set(row.chart_id, row.official_title_inf);
+        if (needsAcTitles) existingAcTitles.set(row.chart_id, row.official_title_ac);
       }
+      if (needsAcTitles) source = source.map(row => ({ ...row, official_title_ac: existingAcTitles.get(row.chart_id) ?? "" }));
     }
   }
   let charts = normalizeRows(source, existingPlatforms, existingInfTitles);
@@ -155,13 +223,14 @@ function importDataset(directory, root = __dirname, elementsPath) {
   const stages = buildStageRows(courses, charts, context.window.__DANILABO_ROWS__);
   let bundles = null;
   const legacyElementsPath = path.join(directory, "chart_elements_48.csv");
+  const sdOnlyPath = path.join(directory, "chart_elements_48_sd_only.csv");
   const elements = elementsPath !== undefined
     ? readCsv(fs.readFileSync(elementsPath, "utf8"))
     : source.some(hasFeatureMetrics)
       ? source
-      : fs.existsSync(legacyElementsPath)
-        ? readCsv(fs.readFileSync(legacyElementsPath, "utf8"))
-        : null;
+      : fs.existsSync(sdOnlyPath)
+        ? readSource(sdOnlyPath)
+        : fs.existsSync(legacyElementsPath) ? readSource(legacyElementsPath) : null;
   if (elements) {
     const { buildFeatureDataset, serializeFeatureBundles } = require("./generate_feature_data.js");
     const result = buildFeatureDataset(charts, elements);
@@ -177,7 +246,7 @@ function importDataset(directory, root = __dirname, elementsPath) {
   console.log(`Imported ${charts.length} charts and ${courses.length} courses (${stages.length} stages including retained versions).`);
 }
 
-module.exports = { readCsv, normalizeRows, buildStageRows, serializeCsv, importDataset };
+module.exports = { readCsv, normalizeRows, buildStageRows, groupStageRows, joinRegistrySources, serializeCsv, importDataset };
 if (require.main === module) {
   if (!process.argv[2]) throw new Error("Usage: node import_dataset.js <source-directory> [private-chart-elements-csv]");
   importDataset(path.resolve(process.argv[2]), __dirname, process.argv[3] ? path.resolve(process.argv[3]) : undefined);

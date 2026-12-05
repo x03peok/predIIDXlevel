@@ -1,7 +1,7 @@
 "use strict";
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { readCsv, normalizeRows, buildStageRows, serializeCsv } = require("../import_dataset.js");
+const { readCsv, normalizeRows, buildStageRows, groupStageRows, joinRegistrySources, serializeCsv } = require("../import_dataset.js");
 
 const source = overrides => ({ chart_id: "2", title: "A", official_title: "A", official_version: "7th style",
   diff_label_from_query: "ANOTHER", level_from_query: "12", "1SD\u4ee5\u4e0a\u306e\u8981\u7d20": "",
@@ -62,4 +62,25 @@ test("updates stage skills while preserving other versions", () => {
   assert.equal(stages[4].title, "A");
   assert.throws(() => buildStageRows([{ ...course, stage_4_chart_id: "missing" }], charts, []));
   assert.throws(() => buildStageRows([course, course], charts, []));
+});
+
+test("joins split dataset files by ID and retains previous title aliases", () => {
+  const registry = [{ chart_id: "2", title: "A", version: "7th style", original_level: "12",
+    difficulty: "ANOTHER", platform: "AC,INF", published: "0", textage_url: "", textage_bpm: "" }];
+  const predictions = [{ chart_id: "2", title: "A", version: "7th style", level: "12",
+    difficulty: "ANOTHER", easy_skill: "11.66", normal_skill: "11.93", hard_skill: "" }];
+  const previous = [{ chart_id: "2", official_title: "Old common", official_title_inf: "Old INF" }];
+  const aliases = [{ chart_id: "2", title: "A", official_title_ac: "AC alias", official_title_inf: "" }];
+  const [chart] = normalizeRows(joinRegistrySources(registry, predictions, aliases, previous));
+  assert.equal(chart.official_title, "Old common");
+  assert.equal(chart.official_title_ac, "AC alias");
+  assert.equal(chart.official_title_inf, "Old INF");
+  assert.equal(chart.hard_pred_skill, "");
+  assert.throws(() => joinRegistrySources(registry, [], aliases, previous), /metadata mismatch/);
+  assert.throws(() => joinRegistrySources(registry, predictions, aliases, [...previous, { chart_id: "3" }]), /missing from registry/);
+});
+
+test("reads evaluated_skill in the new long-format stage CSV", () => {
+  const [course] = groupStageRows([{ version: "ZINRAI", course: "test", stage: "1", chart_id: "2", evaluated_skill: "8.25" }]);
+  assert.equal(course.skill_after_1, "8.25");
 });

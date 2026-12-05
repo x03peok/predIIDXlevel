@@ -1,2 +1,7 @@
 # Private source metrics; publish only generated tags and clipped vectors.
 chart_elements_*.csv
+chart_registry.csv
+chart_predictions.csv
+official_csv_title_overrides.csv
+official_csv_title_unverified.csv
+stage_skills_long.csv

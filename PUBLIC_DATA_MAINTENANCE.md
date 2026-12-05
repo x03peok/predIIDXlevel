@@ -20,6 +20,14 @@ publish or modify repository files.
 
 ### Feature data (continuous SD model)
 
+For split source folders, run `node import_dataset.js <source-directory>` with
+`chart_registry.csv`, `chart_predictions.csv`, `official_csv_title_overrides.csv`,
+`chart_elements_48_sd_only.csv`, and `stage_skills_long.csv`. Keep those files
+outside the publication checkout. The import requires a registry entry for
+every existing chart ID and does not use publication flags or pack metadata.
+The override CSV supplies edition-specific aliases; blank cells preserve
+previous aliases. The separate unverified-title list is not an import input.
+
 Keep `chart_elements_*.csv` private and out of the publication checkout. These
 source files are ignored by Git. Only generated display tags and clipped
 correction vectors are published, never the source CSV, raw values, percentiles,

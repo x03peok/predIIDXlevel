@@ -157,7 +157,7 @@ function recordBuildImportIndex(rows, aliases = window.__RECORD_IMPORT_INDEX__) 
   }
   for (const row of rows) {
     const version = recordNormalizeImportText(row.officialVersion);
-    for (const title of new Set([row.officialTitle, row.officialTitleInf, row.title])) {
+    for (const title of new Set([row.officialTitle, row.officialTitleAc, row.officialTitleInf, row.title])) {
       const titleKey = recordNormalizeImportText(title);
       add(titleKey, version, row.difficulty, row.chartId);
       const unquotedTitleKey = titleKey.replaceAll('"', "");
@@ -685,7 +685,8 @@ function recordLoadRows(platform = "ac") {
       chartId: get("chart_id"),
       title: recordNormalizeTitle(get("title")),
       officialTitle: recordNormalizeTitle(get("official_title") || get("title")),
-      officialTitleInf: recordNormalizeTitle(get("official_title_inf")),
+      officialTitleAc: platform === "ac" ? recordNormalizeTitle(get("official_title_ac")) : "",
+      officialTitleInf: platform === "inf" ? recordNormalizeTitle(get("official_title_inf")) : "",
       officialVersion: get("official_version"),
       difficulty: get("difficulty").toUpperCase(),
       level: get("original_level"),

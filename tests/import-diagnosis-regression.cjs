@@ -191,6 +191,22 @@ test("identical official titles resolve to the chart ID for the CSV edition only
   `, createContext(["record.js"]));
 });
 
+test("a shared chart uses only the selected edition's CSV alias", () => {
+  vm.runInContext(`
+    recordEntityDecoder = document.createElement('textarea');
+    window.__CSV_BUNDLE__ = [
+      'chart_id,title,official_title,official_version,difficulty,original_level,platforms,official_title_ac,official_title_inf',
+      '109,Display,Common,ZINRAI,ANOTHER,10,ac|inf,AC Name,INF Name',
+    ].join('\\n');
+    for (const [platform, own, other] of [['ac','AC Name','INF Name'], ['inf','INF Name','AC Name']]) {
+      recordImportIndex = recordBuildImportIndex(recordLoadRows(platform), null);
+      assert.deepEqual(recordGetImportChartIds(own, 'ZINRAI', 'ANOTHER'), ['109']);
+      assert.deepEqual(recordGetImportChartIds('Common', 'ZINRAI', 'ANOTHER'), ['109']);
+      assert.deepEqual(recordGetImportChartIds(other, 'ZINRAI', 'ANOTHER'), []);
+    }
+  `, createContext(["record.js"]));
+});
+
 test("INFINITAS accepts both official titles and silently skips absent charts", () => {
   vm.runInContext(`
     recordEntityDecoder = document.createElement('textarea');
