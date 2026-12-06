@@ -110,7 +110,9 @@ const mypageState = {
   storageRefreshPromise: null,
   analyticsStateTracked: false,
   updateHistoryEvents: [],
+  updateHistoryRawEvents: [],
   historyVisibleLimits: new Map(),
+  historyGrowthTieSeeds: new Map(),
 };
 
 const mypageElements = {};
@@ -1645,6 +1647,7 @@ function mypageApplyUpdateHistory(events) {
     statusRanks,
     displayStatuses,
   );
+  mypageState.updateHistoryRawEvents = mappedEvents;
 }
 
 function mypageMergeUpdateHistoryEvents(events, statusRanks, displayStatuses) {
@@ -1686,6 +1689,7 @@ function mypageRenderUpdateHistory() {
   const events = (mypagePlatform?.filterRecords(mypageState.updateHistoryEvents) ?? mypageState.updateHistoryEvents)
     .filter((event) => /^\d{4}-\d{2}-\d{2}$/.test(String(event?.cycleKey ?? "").trim()))
     .slice();
+  const dailyGrowth = mypageBuildDailyHistoryGrowth();
 
   const groups = [];
   const groupsByDate = new Map();
@@ -1722,6 +1726,7 @@ function mypageRenderUpdateHistory() {
       group.events.slice(0, visibleLimit),
       index === 0,
       bestClearUpdateEvent,
+      dailyGrowth.get(group.dateKey) ?? [],
     );
   }));
 
@@ -1730,6 +1735,120 @@ function mypageRenderUpdateHistory() {
   message.textContent = isDemo && events.length === 0
     ? "ダミー更新履歴を表示できませんでした。"
     : "過去30日間に更新履歴はありません。";
+}
+
+function mypageGetHistoryGrowthTieSeed(dateKey) {
+  const platform = mypagePlatform?.platform === "inf" ? "inf" : "ac";
+  const prefix = "cpi-mypage-history-growth-order-v1:" + platform + ":";
+  const storageKey = prefix + dateKey;
+  const cached = mypageState.historyGrowthTieSeeds.get(storageKey);
+  if (cached) return cached;
+
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (saved) {
+      mypageState.historyGrowthTieSeeds.set(storageKey, saved);
+      return saved;
+    }
+  } catch (_error) {
+    // Use the in-memory seed if persistent storage is unavailable.
+  }
+
+  const randomValues = new Uint32Array(4);
+  try {
+    window.crypto?.getRandomValues?.(randomValues);
+  } catch (_error) {
+    // The fallback below still keeps ties stable for this page session.
+  }
+  const seed = [...randomValues].some((value) => value !== 0)
+    ? [...randomValues].map((value) => value.toString(16).padStart(8, "0")).join("")
+    : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  mypageState.historyGrowthTieSeeds.set(storageKey, seed);
+  try {
+    window.localStorage.setItem(storageKey, seed);
+    const cutoff = window.cpiUpdateHistory?.getRetentionCutoffKey?.(new Date());
+    if (cutoff) {
+      for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+        const key = window.localStorage.key(index);
+        if (key?.startsWith(prefix) && key.slice(prefix.length) < cutoff) {
+          window.localStorage.removeItem(key);
+        }
+      }
+    }
+  } catch (_error) {
+    // Random ordering remains stable for the current page session.
+  }
+  return seed;
+}
+
+function mypageBuildDailyHistoryGrowth() {
+  const api = window.cpiGrowthAchievements;
+  if (!api?.buildDailyAchievements) return new Map();
+  const events = mypagePlatform?.filterRecords(mypageState.updateHistoryRawEvents)
+    ?? mypageState.updateHistoryRawEvents;
+  if (!events.length) return new Map();
+  return api.buildDailyAchievements({
+    rows: mypageState.rows,
+    records: [...mypageState.records.values()],
+    events,
+    featureNone: mypageFeatureNone,
+    randomRank: (dateKey, family, categoryKey) => api.hashTieRank(
+      mypageGetHistoryGrowthTieSeed(dateKey),
+      family + "|" + categoryKey,
+    ),
+  });
+}
+
+function mypageRenderHistoryGrowth(achievements, hasBestClearUpdate = false) {
+  const items = Array.isArray(achievements) ? achievements : [];
+  if (!items.length && !hasBestClearUpdate) return null;
+
+  const panel = document.createElement("section");
+  panel.className = "mypage-history__growth";
+  panel.setAttribute("aria-label", "この日のランプ更新による進捗");
+
+  const list = document.createElement("div");
+  list.className = "mypage-history__growth-list";
+  if (hasBestClearUpdate) list.append(mypageRenderHistoryBestClearItem());
+  const displayItems = window.cpiGrowthAchievements?.selectDailyAchievements
+    ? window.cpiGrowthAchievements.selectDailyAchievements(items, hasBestClearUpdate ? 1 : 0)
+    : items;
+  for (const achievement of displayItems) {
+    list.append(mypageRenderHistoryGrowthItem(achievement));
+  }
+  panel.append(list);
+  return panel;
+}
+
+function mypageRenderHistoryBestClearItem() {
+  const item = document.createElement("article");
+  item.className = "mypage-history__growth-item mypage-history__growth-item--best-clear";
+  item.dataset.importance = "major";
+
+  const label = document.createElement("strong");
+  label.className = "mypage-history__growth-label";
+  label.textContent = "ベストクリア更新！";
+  item.append(label);
+  return item;
+}
+
+function mypageRenderHistoryGrowthItem(achievement) {
+  const item = document.createElement("article");
+  item.className = "mypage-history__growth-item";
+  item.dataset.importance = achievement.milestone.kind;
+
+  const label = document.createElement("strong");
+  label.className = "mypage-history__growth-label";
+  label.textContent = achievement.label;
+  item.append(label);
+
+  const result = document.createElement("p");
+  result.className = "mypage-history__growth-result";
+  result.textContent = achievement.milestone.value === 1
+    ? "初クリア！"
+    : achievement.milestone.value.toLocaleString("ja-JP") + "譜面達成！";
+  item.append(result);
+  return item;
 }
 
 function mypageGetHistoryPred(row, afterStatus) {
@@ -1858,7 +1977,14 @@ function mypageBuildUpdateHistoryShareText(
   );
   return lines.join("\n");
 }
-function mypageRenderUpdateHistoryDay(dateKey, events, visibleEvents, isOpen, bestClearUpdateEvent) {
+function mypageRenderUpdateHistoryDay(
+  dateKey,
+  events,
+  visibleEvents,
+  isOpen,
+  bestClearUpdateEvent,
+  dailyGrowth,
+) {
   const details = document.createElement("details");
   details.className = "mypage-history__day";
   details.dataset.cycleKey = dateKey;
@@ -1933,7 +2059,11 @@ function mypageRenderUpdateHistoryDay(dateKey, events, visibleEvents, isOpen, be
   list.append(...visibleEvents.map((event) => (
     mypageRenderUpdateHistoryEvent(event, event === bestClearUpdateEvent)
   )));
-  const children = [summary, shareArea, list];
+  const hasBestClearUpdate = Boolean(bestClearUpdateEvent && events.includes(bestClearUpdateEvent));
+  const growthPanel = mypageRenderHistoryGrowth(dailyGrowth, hasBestClearUpdate);
+  const children = [summary];
+  if (growthPanel) children.push(growthPanel);
+  children.push(shareArea, list);
   if (visibleEvents.length < events.length) {
     const moreButton = document.createElement("button");
     moreButton.type = "button";
