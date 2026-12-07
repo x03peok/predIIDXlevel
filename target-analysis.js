@@ -34,7 +34,12 @@ window.cpiPrediction = Object.freeze({
 });
 
 window.cpiCreateTargetAnalysis = function(options) {
-  const { rows, predModes: targetPredModes, outcomes: targetPredModeOutcomes, featureNames: targetFeatureNames, featureVector: targetGetFeatureVector, number: targetGetNumericValue } = options;
+  const { rows, predModes: targetPredModes, featureNames: targetFeatureNames, featureVector: targetGetFeatureVector, number: targetGetNumericValue } = options;
+  const targetPredModeOutcomes = options.outcomes ?? {
+    easy: { clear: new Set(["easy", "clear", "hard"]), notClear: new Set(["failed", "assisted"]) },
+    normal: { clear: new Set(["clear", "hard"]), notClear: new Set(["failed", "assisted", "easy"]) },
+    hard: { clear: new Set(["hard"]), notClear: new Set(["failed", "assisted", "easy", "clear"]) },
+  };
   const targetSigmoid = window.cpiPrediction.sigmoid;
   const targetFeatureDeltaLambda = 10, targetFeatureDeltaIterations = 50, targetFeatureDeltaTolerance = 0.00001;
   const targetState = { rows, rowsByChartId: new Map(rows.map(row => [String(row.chart_id), row])), records: new Map() };

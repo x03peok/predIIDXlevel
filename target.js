@@ -30,20 +30,6 @@ const targetPredModes = {
   normal: { key: "calibrated_pred_skill", label: "ノマゲPred" },
   hard: { key: "hard_pred_skill", label: "ハードPred" },
 };
-const targetPredModeOutcomes = {
-  easy: {
-    clear: new Set(["easy", "clear", "hard"]),
-    notClear: new Set(["failed", "assisted"]),
-  },
-  normal: {
-    clear: new Set(["clear", "hard"]),
-    notClear: new Set(["failed", "assisted", "easy"]),
-  },
-  hard: {
-    clear: new Set(["hard"]),
-    notClear: new Set(["failed", "assisted", "easy", "clear"]),
-  },
-};
 function targetGetPredValue(row, mode = "normal") {
   return row[targetPredModes[mode]?.key ?? targetPredModes.normal.key] ?? null;
 }
@@ -2137,7 +2123,7 @@ function targetGetAnalysis(records) {
   if (!targetAnalysisEngine || targetAnalysisRows !== targetState.rows) {
     targetAnalysisRows = targetState.rows;
     targetAnalysisEngine = window.cpiCreateTargetAnalysis({
-      rows: targetState.rows, predModes: targetPredModes, outcomes: targetPredModeOutcomes,
+      rows: targetState.rows, predModes: targetPredModes,
       featureNames: targetFeatureNames, featureVector: targetGetFeatureVector,
       number: targetGetNumericValue,
     });

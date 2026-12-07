@@ -9,9 +9,15 @@ const predSummaryRegularFeatures = predSummaryFeatureNames.filter(name => name !
 const predSummaryFeatureLevels = ["含まない", "無印", "+", "++"];
 const predSummaryFeatureLegend = ["なし", "あり", "+", "++"];
 const predSummaryDifficulties = ["N", "H", "A", "L"];
+const predSummaryModes = {
+  easy: { key: "easy_pred_skill" },
+  normal: { key: "calibrated_pred_skill" },
+  hard: { key: "hard_pred_skill" },
+};
 
 function predSummaryDefaultSettings() {
   return {
+    adjustedPred: false,
     difficulties: [...predSummaryDifficulties],
     features: Object.fromEntries(predSummaryFeatureNames.map(name => [
       name,
@@ -29,6 +35,7 @@ function predSummaryReadSettings() {
     if (![1, 2].includes(saved?.version) || !Array.isArray(saved.difficulties)
       || saved.difficulties.length > 4 || saved.difficulties.some(value => !predSummaryDifficulties.includes(value))) return defaults;
     defaults.difficulties = [...new Set(saved.difficulties)];
+    defaults.adjustedPred = saved.adjustedPred === true;
     for (const name of predSummaryFeatureNames) {
       const value = saved.features?.[name];
       if (name === FEATURE_NONE) {
@@ -56,6 +63,69 @@ function predSummaryReadSettings() {
 }
 
 let predSummarySettings = predSummaryReadSettings();
+let predSummaryAnalysis;
+let predSummaryDeltas = null;
+let predSummaryRequest = 0;
+let predSummaryCorrectionMessage = "";
+let predSummaryFeatureLoad;
+
+function predSummaryLoadFeatures() {
+  const id = window.__FEATURE_DATA_ID__;
+  if (id && window.__FEATURE_DATA__?.id === id) return Promise.resolve();
+  if (!id) return Promise.reject(new Error("Missing Feature dataset ID"));
+  predSummaryFeatureLoad ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "feature-data.js?v=" + encodeURIComponent(id);
+    script.onload = resolve;
+    script.onerror = () => {
+      script.remove();
+      predSummaryFeatureLoad = null;
+      reject(new Error("Could not load Feature dataset"));
+    };
+    document.head.append(script);
+  });
+  return predSummaryFeatureLoad;
+}
+
+function predSummaryFeatureVector(row, mode) {
+  return window.cpiPrediction.featureVector(row, mode, predSummaryRegularFeatures);
+}
+
+async function predSummaryRefreshCorrection() {
+  const enabled = predSummarySettings.adjustedPred && Boolean(document.getElementById("predSummaryAdjustedPred"));
+  const request = ++predSummaryRequest;
+  predSummaryDeltas = null;
+  predSummaryCorrectionMessage = enabled ? "補正Predを計算中です。" : "";
+  predSummaryRender();
+  if (!enabled) return;
+  try {
+    const database = await window.cpiStorage.open(window.cpiPersonalPlatform?.platform ?? "ac");
+    const records = await new Promise((resolve, reject) => {
+      const read = database.transaction("chart-statuses").objectStore("chart-statuses").getAll();
+      read.onsuccess = () => resolve(read.result);
+      read.onerror = () => reject(read.error);
+    });
+    if (request !== predSummaryRequest) return;
+    let result;
+    if (records.length) {
+      await predSummaryLoadFeatures();
+      if (request !== predSummaryRequest) return;
+      predSummaryAnalysis ??= window.cpiCreateTargetAnalysis({
+        rows: state.rows, predModes: predSummaryModes, featureNames: predSummaryRegularFeatures,
+        featureVector: predSummaryFeatureVector, number: getNumericValue,
+      });
+      result = predSummaryAnalysis(new Map(records.map(record => [String(record.chartId), record])));
+    }
+    predSummaryDeltas = result?.model ? result.deltas : null;
+    predSummaryCorrectionMessage = predSummaryDeltas
+      ? ""
+      : "補正Predを推定できるだけのクリアランプ記録がないため、通常のPredを表示しています。";
+  } catch {
+    if (request !== predSummaryRequest) return;
+    predSummaryCorrectionMessage = "補正Predを読み込めなかったため、通常のPredを表示しています。";
+  }
+  predSummaryRender();
+}
 
 function predSummaryMatchesSettings(row) {
   const difficulty = difficultyLabels[normalizeDifficulty(row.difficulty)];
@@ -92,14 +162,17 @@ function predSummaryGetBin(value) {
     : Math.floor(numeric * 10);
 }
 
-function predSummaryBuildGroups(rows, levels, mode, direction = "asc") {
-  const predKeys = { easy: "easy_pred_skill", normal: "calibrated_pred_skill", hard: "hard_pred_skill" };
-  const key = predKeys[mode] ?? predKeys.normal;
+function predSummaryBuildGroups(rows, levels, mode, direction = "asc", deltas = null) {
+  const key = (predSummaryModes[mode] ?? predSummaryModes.normal).key;
   const groups = new Map();
   const collator = new Intl.Collator("ja", { numeric: true, sensitivity: "base" });
   for (const row of rows) {
     if (!levels.has(getNumericValue(row.original_level))) continue;
-    const bin = predSummaryGetBin(row[key]);
+    const raw = getNumericValue(row[key]);
+    const value = deltas && raw !== null
+      ? window.cpiPrediction.adjustPred(raw, predSummaryFeatureVector(row, mode), deltas)
+      : row[key];
+    const bin = predSummaryGetBin(deltas && Number.isFinite(value) ? value.toFixed(10) : value);
     if (!groups.has(bin)) groups.set(bin, []);
     groups.get(bin).push(row);
   }
@@ -140,7 +213,20 @@ function predSummaryRender() {
   const levels = new Set([...document.querySelectorAll('input[name="predSummaryLevel"]:checked')].map(input => Number(input.value)));
   const mode = document.querySelector('input[name="predSummaryLamp"]:checked')?.value ?? "normal";
   const rowsAtSelectedLevels = state.rows.filter(row => levels.has(getNumericValue(row.original_level)));
-  const groups = predSummaryBuildGroups(rowsAtSelectedLevels.filter(predSummaryMatchesSettings), levels, mode, predSummarySortDirection);
+  const groups = predSummaryBuildGroups(rowsAtSelectedLevels.filter(predSummaryMatchesSettings), levels, mode, predSummarySortDirection, predSummaryDeltas);
+  const correctionStatus = document.getElementById("predSummaryCorrectionStatus");
+  if (correctionStatus) {
+    correctionStatus.textContent = predSummaryCorrectionMessage;
+    correctionStatus.hidden = !predSummaryCorrectionMessage;
+  }
+  const sortButton = document.getElementById("predSummarySort");
+  if (sortButton) {
+    const descending = predSummarySortDirection === "desc";
+    const label = predSummaryDeltas ? "補正Pred" : "Pred";
+    sortButton.textContent = label + (descending ? " 降順↓" : " 昇順↑");
+    sortButton.setAttribute("aria-pressed", String(descending));
+    sortButton.setAttribute("aria-label", label + "の並び順を" + (descending ? "昇順" : "降順") + "に切り替える");
+  }
   const displayed = groups.reduce((total, group) => total + group.charts.length, 0);
   const total = rowsAtSelectedLevels.length;
   const count = document.getElementById("predSummaryCount");
@@ -468,6 +554,7 @@ function predSummaryInitializeSettings() {
   dialog.querySelector("[data-settings-reset]").addEventListener("click", () => fill(predSummaryDefaultSettings()));
   dialog.querySelector("[data-settings-save]").addEventListener("click", () => {
     const next = predSummaryDefaultSettings();
+    next.adjustedPred = predSummarySettings.adjustedPred;
     next.difficulties = [...dialog.querySelectorAll("input[data-pred-difficulty]:checked")].map(input => input.dataset.predDifficulty);
     rangeGroups.forEach(group => {
       next.features[group.dataset.featureName] = { min: Number(group.dataset.min), max: Number(group.dataset.max) };
@@ -493,6 +580,17 @@ function predSummaryInitializeSettings() {
 
 document.addEventListener("DOMContentLoaded", () => {
   predSummaryInitializeSettings();
+  const adjustedPredInput = document.getElementById("predSummaryAdjustedPred");
+  if (adjustedPredInput) {
+    adjustedPredInput.checked = predSummarySettings.adjustedPred;
+    adjustedPredInput.addEventListener("change", () => {
+      predSummarySettings.adjustedPred = adjustedPredInput.checked;
+      try {
+        window.localStorage.setItem(predSummarySettingsStorageKey, JSON.stringify({ version: 2, ...predSummarySettings }));
+      } catch { /* The selection still works for this page. */ }
+      predSummaryRefreshCorrection();
+    });
+  }
   const levelInputs = [...document.querySelectorAll('input[name="predSummaryLevel"]')];
   const lampInputs = [...document.querySelectorAll('input[name="predSummaryLamp"]')];
   try {
@@ -507,20 +605,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   } catch { /* Keep the default selection when storage is unavailable or invalid. */ }
   const sortButton = document.getElementById("predSummarySort");
-  const updateSortButton = () => {
-    if (!sortButton) return;
-    const descending = predSummarySortDirection === "desc";
-    sortButton.textContent = descending ? "Pred 降順↓" : "Pred 昇順↑";
-    sortButton.setAttribute("aria-pressed", String(descending));
-    sortButton.setAttribute("aria-label", descending ? "Predの並び順を昇順に切り替える" : "Predの並び順を降順に切り替える");
-  };
-  updateSortButton();
   sortButton?.addEventListener("click", () => {
     predSummarySortDirection = predSummarySortDirection === "asc" ? "desc" : "asc";
     try {
       window.localStorage.setItem(predSummarySortStorageKey, predSummarySortDirection);
     } catch { /* Keep the selected order for this page even if saving fails. */ }
-    updateSortButton();
     predSummaryRender();
   });
   [...levelInputs, ...lampInputs].forEach(input => {
@@ -535,7 +624,11 @@ document.addEventListener("DOMContentLoaded", () => {
       predSummaryRender();
     });
   });
-  predSummaryRender();
+  if (new URLSearchParams(window.location.search).get("tab") === "detail") predSummaryRender();
+  else predSummaryRefreshCorrection();
+  window.addEventListener(window.cpiPersonalPlatform?.event("cpi:storage-changed") ?? "cpi:storage-changed", () => {
+    if (adjustedPredInput?.checked && !document.getElementById("predSummaryPanel")?.hidden) predSummaryRefreshCorrection();
+  });
   const tabs = [...document.querySelectorAll(".pred-tab[role='tab']")];
   const activate = (selected, { updateUrl = true } = {}) => {
     for (const tab of tabs) {
@@ -560,6 +653,8 @@ document.addEventListener("DOMContentLoaded", () => {
       requestAnimationFrame(() => {
         if (typeof updateTableOverflowState === "function") updateTableOverflowState();
       });
+    } else {
+      predSummaryRefreshCorrection();
     }
   };
   if (new URLSearchParams(window.location.search).get("tab") === "detail") {
