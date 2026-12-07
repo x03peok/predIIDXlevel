@@ -2405,7 +2405,46 @@ function mypageSetActiveTab(tabName) {
   });
   mypageRenderActiveTab();
 }
+const mypageHistoryAchievementsPreferenceKey = "cpi-mypage-history-achievements-visible";
+
+function mypageSetHistoryAchievementsVisible(visible, persist = true) {
+  const enabled = Boolean(visible);
+  const toggle = mypageElements.historyAchievementsToggle;
+  const panel = mypageElements.historyPanel;
+  if (!toggle || !panel) return;
+
+  toggle.setAttribute("aria-checked", String(enabled));
+  const state = toggle.querySelector(".mypage-history__display-state");
+  if (state) state.textContent = enabled ? "ON" : "OFF";
+  panel.classList.toggle("is-achievements-hidden", !enabled);
+
+  if (persist) {
+    try {
+      window.localStorage.setItem(mypageHistoryAchievementsPreferenceKey, enabled ? "on" : "off");
+    } catch (_error) {
+      // Keep the selection for this page session when storage is unavailable.
+    }
+  }
+}
+
+function mypageSetupHistoryAchievementsToggle() {
+  const toggle = mypageElements.historyAchievementsToggle;
+  if (!toggle) return;
+
+  let visible = true;
+  try {
+    visible = window.localStorage.getItem(mypageHistoryAchievementsPreferenceKey) !== "off";
+  } catch (_error) {
+    // The default is visible when storage is unavailable.
+  }
+  mypageSetHistoryAchievementsVisible(visible, false);
+  toggle.addEventListener("click", () => {
+    mypageSetHistoryAchievementsVisible(toggle.getAttribute("aria-checked") !== "true");
+  });
+}
+
 function mypageBindEvents() {
+  mypageSetupHistoryAchievementsToggle();
   [mypageElements.summaryTab, mypageElements.detailTab, mypageElements.historyTab].forEach((tab) => {
     tab?.addEventListener("click", () => {
       mypageSetActiveTab(tab.dataset.mypageTab);
@@ -2791,6 +2830,7 @@ function mypageInitializeElements() {
   mypageElements.detailTab = document.getElementById("mypageDetailTab");
   mypageElements.historyTab = document.getElementById("mypageHistoryTab");
   mypageElements.historyPanel = document.getElementById("mypageHistoryPanel");
+  mypageElements.historyAchievementsToggle = document.getElementById("mypageHistoryAchievementsToggle");
   mypageElements.historyMessage = document.getElementById("mypageHistoryMessage");
   mypageElements.historyEvents = document.getElementById("mypageHistoryEvents");
   mypageElements.summaryPanel = document.getElementById("mypageSummaryPanel");

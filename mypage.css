@@ -1844,8 +1844,89 @@ body[data-page="mypage"] .chart-title-cell .chart-title-cell__name {
   min-height: 220px;
 }
 
+.mypage-history__toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.mypage-history__display-control {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+
+.mypage-history__display-label {
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.mypage-history__display-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 64px;
+  height: 30px;
+  padding: 3px;
+  border: 1px solid #94a3b8;
+  border-radius: 999px;
+  background: #94a3b8;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.mypage-history__display-toggle[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.mypage-history__display-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  outline-offset: 2px;
+}
+
+.mypage-history__display-state {
+  position: absolute;
+  inset: 0 5px 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 850;
+  pointer-events: none;
+}
+
+.mypage-history__display-toggle[aria-checked="true"] .mypage-history__display-state {
+  inset: 0 30px 0 5px;
+}
+
+.mypage-history__display-thumb {
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  transition: transform 140ms ease;
+}
+
+.mypage-history__display-toggle[aria-checked="true"] .mypage-history__display-thumb {
+  transform: translateX(34px);
+}
+
+.mypage-history-panel.is-achievements-hidden .mypage-history__growth {
+  display: none;
+}
+
 .mypage-history__note {
-  margin: 8px 0 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
   color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.6;
