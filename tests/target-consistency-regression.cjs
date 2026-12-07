@@ -5,6 +5,11 @@ const path = require("node:path");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const storage = new Map();
+const targetCss = fs.readFileSync(path.join(__dirname, "..", "target.css"), "utf8");
+assert.match(targetCss, /\.target-recommendation-card__metrics\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0,\s*max-content\)\s+minmax\(0,\s*1fr\)/s);
+assert.match(targetCss, /\.target-recommendation-card__feature \.feature-chips\s*\{[^}]*flex-wrap:\s*wrap/s);
+assert.match(targetCss, /\.target-recommendation-reason\s*\{[^}]*white-space:\s*nowrap/s);
+assert.doesNotMatch(targetCss, /@container\s*\(max-width:\s*280px\)[\s\S]*?target-recommendation-card__stage/);
 const context = vm.createContext({
   assert, Event,
   window: {

@@ -1068,7 +1068,7 @@ body.target-settings-modal-open {
   font-size: inherit;
   font-weight: 700;
   line-height: inherit;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .target-recommendation-reason--opportunity,
@@ -1165,8 +1165,8 @@ body.target-settings-modal-open {
 }
 
 .target-recommendation-card__metrics {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   align-items: center;
   gap: 5px 12px;
   color: var(--ink);
@@ -1288,8 +1288,7 @@ body.target-settings-modal-open {
 
 .target-recommendation-card__feature {
   min-width: 0;
-  max-width: 100%;
-  margin-inline-start: auto;
+  width: 100%;
 }
 
 .target-recommendation-card__feature-label {
@@ -1303,18 +1302,12 @@ body.target-settings-modal-open {
 .target-recommendation-card__feature .feature-chips {
   min-width: 0;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
-@container (max-width: 280px) {
+@container (max-width: 380px) {
   .target-recommendation-card__stage {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-    gap: 2px;
-    text-align: left;
-  }
-
-  .target-recommendation-card__stage-separator {
-    display: none;
+    font-size: clamp(0.58rem, 4.2cqi, 0.78rem);
   }
 }
 
