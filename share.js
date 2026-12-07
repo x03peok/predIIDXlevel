@@ -695,6 +695,34 @@ function shareAppendHistoryEvent(parent, best, showBestClearUpdate) {
   parent.append(article);
 }
 
+function shareAppendHistoryGrowth(parent, payload) {
+  const history = window.cpiSharePayload?.history;
+  if (!history?.decodeGrowthCard || !Array.isArray(payload.a)) return;
+  const cards = payload.a.map((entry) => history.decodeGrowthCard(entry)).filter(Boolean);
+  if (!cards.length) return;
+
+  const panel = shareCreate("section", "mypage-history__growth");
+  panel.setAttribute("aria-label", "共有されたランプ更新の実績");
+  const list = shareCreate("div", "mypage-history__growth-list");
+  for (const card of cards) {
+    const item = shareCreate("article", "mypage-history__growth-item");
+    item.dataset.importance = card.importance;
+    if (card.type === "best-clear") item.classList.add("mypage-history__growth-item--best-clear");
+
+    const label = shareCreate("strong", "mypage-history__growth-label", card.label);
+    item.append(label);
+    if (card.type === "achievement") {
+      const result = card.value === 1
+        ? "初クリア！"
+        : card.value.toLocaleString("ja-JP") + "譜面達成！";
+      item.append(shareCreate("p", "mypage-history__growth-result", result));
+    }
+    list.append(item);
+  }
+  panel.append(list);
+  parent.append(panel);
+}
+
 function shareRenderHistory(payload, content) {
   const section = shareCreate("section", "mypage-history-panel share-history-panel");
   section.append(shareCreate("p", "share-muted share-history-description", "共有したプレイヤーの" + shareFormatDate(payload.d) + "のクリア更新を表示しています。"));
@@ -717,6 +745,7 @@ function shareRenderHistory(payload, content) {
   }
   summary.append(overview);
   day.append(summary);
+  shareAppendHistoryGrowth(day, payload);
 
   const dayEvents = shareCreate("div", "mypage-history__day-events");
   const best = payload.b && typeof payload.b === "object" ? payload.b : null;

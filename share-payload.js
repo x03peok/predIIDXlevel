@@ -28,6 +28,32 @@
     return decodeHistoryEntry(entry) ? entry : null;
   }
 
+  function encodeHistoryGrowthCard(card) {
+    if (card?.type === "best-clear") return [0];
+    const importance = card?.importance === "major" ? 0 : card?.importance === "regular" ? 1 : -1;
+    const label = String(card?.label ?? "");
+    const value = Number(card?.value);
+    if (card?.type !== "achievement" || importance < 0 || !label || label.length > 120
+      || !Number.isInteger(value) || value < 1 || value > 99999) return null;
+    return [1, importance, label, value];
+  }
+
+  function decodeHistoryGrowthCard(entry) {
+    if (!Array.isArray(entry)) return null;
+    if (entry.length === 1 && entry[0] === 0) {
+      return { type: "best-clear", importance: "major", label: "ベストクリア更新！" };
+    }
+    if (entry.length !== 4 || entry[0] !== 1 || ![0, 1].includes(entry[1])
+      || typeof entry[2] !== "string" || !entry[2] || entry[2].length > 120
+      || !Number.isInteger(entry[3]) || entry[3] < 1 || entry[3] > 99999) return null;
+    return {
+      type: "achievement",
+      importance: entry[1] === 0 ? "major" : "regular",
+      label: entry[2],
+      value: entry[3],
+    };
+  }
+
   function encodeUtf8(value) {
     const text = String(value ?? "");
     if (typeof TextEncoder === "function") return new TextEncoder().encode(text);
@@ -123,6 +149,12 @@
     version,
     buildUrl,
     decodeUrl,
-    history: Object.freeze({ limit: historyLimit, encodeEntry: encodeHistoryEntry, decodeEntry: decodeHistoryEntry }),
+    history: Object.freeze({
+      limit: historyLimit,
+      encodeEntry: encodeHistoryEntry,
+      decodeEntry: decodeHistoryEntry,
+      encodeGrowthCard: encodeHistoryGrowthCard,
+      decodeGrowthCard: decodeHistoryGrowthCard,
+    }),
   });
 })();

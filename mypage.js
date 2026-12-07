@@ -1799,9 +1799,26 @@ function mypageBuildDailyHistoryGrowth() {
   });
 }
 
-function mypageRenderHistoryGrowth(achievements, hasBestClearUpdate = false) {
+function mypageGetVisibleHistoryGrowthItems(achievements, hasBestClearUpdate = false) {
   const items = Array.isArray(achievements) ? achievements : [];
-  if (!items.length && !hasBestClearUpdate) return null;
+  const displayItems = window.cpiGrowthAchievements?.selectDailyAchievements
+    ? window.cpiGrowthAchievements.selectDailyAchievements(items, hasBestClearUpdate ? 1 : 0)
+    : items;
+  return [
+    ...(hasBestClearUpdate
+      ? [{ type: "best-clear", importance: "major", label: "ベストクリア更新！" }]
+      : []),
+    ...displayItems.map((achievement) => ({
+      type: "achievement",
+      importance: achievement.milestone.kind,
+      label: achievement.label,
+      value: achievement.milestone.value,
+    })),
+  ];
+}
+
+function mypageRenderHistoryGrowth(items) {
+  if (!Array.isArray(items) || !items.length) return null;
 
   const panel = document.createElement("section");
   panel.className = "mypage-history__growth";
@@ -1809,12 +1826,10 @@ function mypageRenderHistoryGrowth(achievements, hasBestClearUpdate = false) {
 
   const list = document.createElement("div");
   list.className = "mypage-history__growth-list";
-  if (hasBestClearUpdate) list.append(mypageRenderHistoryBestClearItem());
-  const displayItems = window.cpiGrowthAchievements?.selectDailyAchievements
-    ? window.cpiGrowthAchievements.selectDailyAchievements(items, hasBestClearUpdate ? 1 : 0)
-    : items;
-  for (const achievement of displayItems) {
-    list.append(mypageRenderHistoryGrowthItem(achievement));
+  for (const item of items) {
+    list.append(item.type === "best-clear"
+      ? mypageRenderHistoryBestClearItem()
+      : mypageRenderHistoryGrowthItem(item));
   }
   panel.append(list);
   return panel;
@@ -1835,7 +1850,7 @@ function mypageRenderHistoryBestClearItem() {
 function mypageRenderHistoryGrowthItem(achievement) {
   const item = document.createElement("article");
   item.className = "mypage-history__growth-item";
-  item.dataset.importance = achievement.milestone.kind;
+  item.dataset.importance = achievement.importance;
 
   const label = document.createElement("strong");
   label.className = "mypage-history__growth-label";
@@ -1844,9 +1859,9 @@ function mypageRenderHistoryGrowthItem(achievement) {
 
   const result = document.createElement("p");
   result.className = "mypage-history__growth-result";
-  result.textContent = achievement.milestone.value === 1
+  result.textContent = achievement.value === 1
     ? "初クリア！"
-    : achievement.milestone.value.toLocaleString("ja-JP") + "譜面達成！";
+    : achievement.value.toLocaleString("ja-JP") + "譜面達成！";
   item.append(result);
   return item;
 }
@@ -1900,7 +1915,7 @@ function mypageGetHistoryShareMarker(status) {
           : "";
 }
 
-function mypageBuildHistoryShareUrl(dateKey, events, bestClearUpdateEvent) {
+function mypageBuildHistoryShareUrl(dateKey, events, bestClearUpdateEvent, growthCards = []) {
   const statusCodes = { assisted: "a", easy: "e", clear: "c", hard: "h" };
   const counts = {};
   for (const event of Array.isArray(events) ? events : []) {
@@ -1921,12 +1936,16 @@ function mypageBuildHistoryShareUrl(dateKey, events, bestClearUpdateEvent) {
   const history = window.cpiSharePayload?.history;
   const additional = history ? sorted.slice(1, history.limit)
     .map(event => history.encodeEntry(toPayload(event))).filter(Boolean) : [];
+  const sharedGrowthCards = history?.encodeGrowthCard
+    ? growthCards.map((card) => history.encodeGrowthCard(card)).filter(Boolean)
+    : [];
   const payload = {
     d: String(dateKey ?? ""),
     c: counts,
     b: bestEvent ? toPayload(bestEvent) : null,
     u: bestEvent !== null && bestEvent === bestClearUpdateEvent ? 1 : 0,
     ...(additional.length ? { l: additional } : {}),
+    ...(sharedGrowthCards.length ? { a: sharedGrowthCards } : {}),
   };
   try {
     return window.cpiSharePayload?.buildUrl?.("history", payload)
@@ -1940,6 +1959,7 @@ function mypageBuildUpdateHistoryShareText(
   events,
   bestClearUpdateEvent,
   shareUrl = mypageBuildHistoryShareUrl("", events, bestClearUpdateEvent),
+  growthCards = [],
 ) {
   const summaryCounts = new Map();
   for (const event of events) {
@@ -1954,6 +1974,16 @@ function mypageBuildUpdateHistoryShareText(
   const bestEvent = events.slice().sort(mypageCompareUpdateHistoryEvents)[0] ?? null;
   const lines = ["《" + dateLabel + "の更新》 #CPINext", "", summary];
 
+  const achievementLines = growthCards.slice(0, 2).map((card) => {
+    const medal = card.importance === "major" ? "🥇" : "🥈";
+    if (card.type === "best-clear") return medal + "ベストクリア更新！";
+    const result = card.value === 1
+      ? "初クリア！"
+      : card.value.toLocaleString("ja-JP") + "譜面達成！";
+    return medal + card.label + " " + result;
+  });
+  if (achievementLines.length) lines.push("", ...achievementLines);
+
   if (bestEvent) {
     const status = String(bestEvent.afterStatus ?? "").trim().toLowerCase();
     const marker = mypageGetHistoryShareMarker(status);
@@ -1966,9 +1996,6 @@ function mypageBuildUpdateHistoryShareText(
       "最高クリア: " + (marker ? marker + " " : "") + titleWithDifficulty,
       "Pred: " + (pred === null ? "－" : pred.toFixed(2)),
     );
-    if (bestEvent === bestClearUpdateEvent) {
-      lines.push("マイベストクリア更新🎉");
-    }
   }
 
   lines.push(
@@ -1994,6 +2021,8 @@ function mypageRenderUpdateHistoryDay(
   summary.className = "mypage-history__day-summary";
 
   const dateLabel = window.cpiUpdateHistory?.formatCycleDate?.(dateKey) ?? dateKey;
+  const hasBestClearUpdate = Boolean(bestClearUpdateEvent && events.includes(bestClearUpdateEvent));
+  const growthCards = mypageGetVisibleHistoryGrowthItems(dailyGrowth, hasBestClearUpdate);
   const summaryCounts = new Map();
   for (const event of events) {
     const status = String(event?.afterStatus ?? "").trim().toLowerCase();
@@ -2040,10 +2069,16 @@ function mypageRenderUpdateHistoryDay(
   const shareButton = document.createElement("a");
   shareButton.className = "mypage-share__button mypage-history__share-button";
   shareButton.textContent = "Xで共有";
-  const historyShareUrl = mypageBuildHistoryShareUrl(dateKey, events, bestClearUpdateEvent);
+  const historyShareUrl = mypageBuildHistoryShareUrl(dateKey, events, bestClearUpdateEvent, growthCards);
   shareButton.href = "https://x.com/intent/tweet?"
     + new URLSearchParams({
-      text: mypageBuildUpdateHistoryShareText(dateLabel, events, bestClearUpdateEvent, historyShareUrl),
+      text: mypageBuildUpdateHistoryShareText(
+        dateLabel,
+        events,
+        bestClearUpdateEvent,
+        historyShareUrl,
+        growthCards,
+      ),
     }).toString();
   shareButton.target = "_blank";
   shareButton.rel = "noopener noreferrer";
@@ -2059,8 +2094,7 @@ function mypageRenderUpdateHistoryDay(
   list.append(...visibleEvents.map((event) => (
     mypageRenderUpdateHistoryEvent(event, event === bestClearUpdateEvent)
   )));
-  const hasBestClearUpdate = Boolean(bestClearUpdateEvent && events.includes(bestClearUpdateEvent));
-  const growthPanel = mypageRenderHistoryGrowth(dailyGrowth, hasBestClearUpdate);
+  const growthPanel = mypageRenderHistoryGrowth(growthCards);
   const children = [summary];
   if (growthPanel) children.push(growthPanel);
   children.push(shareArea, list);

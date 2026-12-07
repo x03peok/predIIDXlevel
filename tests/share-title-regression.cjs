@@ -72,6 +72,20 @@ const post = context.mypageBuildUpdateHistoryShareText("2026-11-24", historyEven
 assert.ok(post.includes("Chart 25"));
 assert.ok(!post.includes("Chart 24"));
 
+const medalPost = context.mypageBuildUpdateHistoryShareText(
+  "2026-11-24",
+  [],
+  null,
+  historyUrl,
+  [
+    { type: "achievement", importance: "regular", label: "☆11 EASY", value: 120 },
+    { type: "achievement", importance: "major", label: "☆12 HARD", value: 1 },
+  ],
+);
+assert.ok(medalPost.includes("🥈☆11 EASY 120譜面達成！"));
+assert.ok(medalPost.includes("🥇☆12 HARD 初クリア！"));
+assert.ok(!medalPost.includes("🥇☆11 EASY"));
+
 vm.runInContext(read("daily-target.js"), context);
 vm.runInContext(`
   const titles = ['BLACK.by X-Cross Fade', 'D.C.fish', 'D.C.Fish'];
