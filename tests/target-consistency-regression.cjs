@@ -21,6 +21,29 @@ vm.runInContext(`
     features: '', __search: 'synthetic', easy_pred_skill: 10, calibrated_pred_skill: 10.5, hard_pred_skill: 12 };
   const dailyRow = { chartId: '1', title: 'Synthetic', level: 11, difficulty: 'A', search: 'synthetic',
     easyPred: 10, pred: 10.5, hardPred: 12 };
+  const longTitle = 'LongTitleWithoutSpaces'.repeat(8) + ' <Final>';
+  const features = ['同時押し++', 'チャージノート+', '単鍵ラッシュ', '連皿', '皿複合', 'ラスト難'];
+  const recommendation = {
+    goal: 'clear', adjustedPred: 11.4, appropriateDifference: -0.3, correctionDifference: 0.9,
+    probabilityReason: 'slight-opportunity', featureReason: 'slight-unfavorable',
+  };
+  const cardRow = { ...row, title: longTitle, features: features.join('、') };
+  targetState.recommendationPredDifferencesVisible = true;
+  const card = targetRenderRecommendationCard(cardRow, recommendation);
+  const cardSections = ['headline', 'metrics', 'stage', 'status-flow']
+    .map(name => card.indexOf('class="target-recommendation-card__' + name + '"'));
+  assert.ok(cardSections.every((index, i) => index >= 0 && (!i || index > cardSections[i - 1])));
+  assert.ok(card.includes(targetEscapeHtml(longTitle)), 'The full linked title is retained');
+  assert.ok(features.every(feature => card.includes('>' + feature + '</span>')));
+  for (const emptyFeatures of ['', '特徴なし']) {
+    const cardWithoutFeatures = targetRenderRecommendationCard({ ...row, features: emptyFeatures }, recommendation);
+    assert.doesNotMatch(cardWithoutFeatures, /target-recommendation-card__feature|feature-chip/);
+  }
+  assert.ok(card.includes('target-recommendation-card__pred-differences'));
+  assert.match(card, /status-block--goal"><span class="target-recommendation-card__status-arrow"/);
+  assert.match(card, /<select class="target-status-select"[^>]*data-chart-id="1"/);
+  targetState.recommendationPredDifferencesVisible = false;
+  assert.ok(!targetRenderRecommendationCard(cardRow, recommendation).includes('pred-differences'));
   targetState.rows = [row];
   targetState.rowsByChartId = new Map([['1', row]]);
   targetState.records = new Map([['1', { status: 'clear' }]]);

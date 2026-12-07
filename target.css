@@ -1025,28 +1025,23 @@ body.target-settings-modal-open {
 }
 
 .target-recommendation-card {
-  position: relative;
-  overflow: visible;
-  border: 1px solid var(--line);
+  container-type: inline-size;
+  min-width: 0;
+  border: 1px solid rgba(148, 163, 184, 0.48);
   border-radius: 14px;
-  background: #fff;
+  background: linear-gradient(180deg, #fff, #f5f8fc);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .target-recommendation-card__stage {
-  position: relative;
-  display: flex;
-  min-height: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 6px 12px;
-  background: #eef1f5;
-  color: #64748b;
+  justify-items: center;
+  gap: 8px;
   font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  border-radius: 13px 13px 0 0;
+  line-height: 1.4;
+  text-align: center;
 }
 .target-recommendation-card:focus-within {
   position: relative;
@@ -1054,8 +1049,9 @@ body.target-settings-modal-open {
 }
 
 .target-recommendation-card__stage-separator {
-  color: #94a3b8;
-  font-weight: 600;
+  width: 1px;
+  height: 1em;
+  background: #c5cfdd;
 }
 
 .target-recommendation-reason {
@@ -1063,16 +1059,16 @@ body.target-settings-modal-open {
   align-items: center;
   gap: 3px;
   min-width: 0;
-  padding: 2px 4px;
+  padding: 0;
   border: 0;
   border-radius: 4px;
   background: transparent;
   cursor: default;
   font: inherit;
   font-size: inherit;
-  font-weight: 400;
+  font-weight: 700;
   line-height: inherit;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .target-recommendation-reason--opportunity,
@@ -1107,25 +1103,31 @@ body.target-settings-modal-open {
 
 .target-recommendation-card__content {
   display: grid;
-  gap: 8px;
-  padding: 9px 12px 10px;
-  background: #fff;
-  border-radius: 0 0 13px 13px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.target-recommendation-card__headline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
 }
 
 .target-recommendation-card__title {
   display: block;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto;
+  box-sizing: border-box;
   padding: 3px 7px;
   border-radius: 8px;
   overflow: visible;
   color: var(--ink);
-  font-size: 0.88rem;
+  font-size: 0.98rem;
   font-weight: 500;
   line-height: 1.4;
-  text-align: center;
+  text-align: left;
   text-decoration: underline;
   text-decoration-color: rgba(37, 99, 235, 0.48);
   text-decoration-thickness: 1px;
@@ -1149,8 +1151,10 @@ body.target-settings-modal-open {
 }
 
 .target-recommendation-card__level {
-  color: var(--muted);
-  font-size: 0.82rem;
+  align-self: start;
+  padding-block: 3px;
+  color: var(--ink);
+  font-size: 1rem;
   font-weight: 700;
 }
 
@@ -1162,20 +1166,20 @@ body.target-settings-modal-open {
 
 .target-recommendation-card__metrics {
   display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
   color: var(--ink);
   font-size: 0.86rem;
   line-height: 1.2;
-  white-space: nowrap;
 }
 
 .target-recommendation-card__pred-group {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 2px;
   min-width: 0;
+  padding-inline-start: 6px;
 }
 
 .target-recommendation-card__pred-differences {
@@ -1183,8 +1187,7 @@ body.target-settings-modal-open {
   font-size: 0.68rem;
   font-weight: 500;
   line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .target-recommendation-card__pred-value {
@@ -1194,11 +1197,12 @@ body.target-settings-modal-open {
   color: var(--ink);
   font-size: 0.86rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .target-recommendation-card__pred-value strong {
   color: var(--numeric-color, var(--ink));
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
@@ -1215,6 +1219,8 @@ body.target-settings-modal-open {
   justify-content: center;
   gap: 7px;
   flex-wrap: wrap;
+  padding-top: 9px;
+  border-top: 1px solid rgba(148, 163, 184, 0.48);
 }
 
 .target-recommendation-card__status-block {
@@ -1232,13 +1238,14 @@ body.target-settings-modal-open {
 
 .target-recommendation-card__status-block .target-status-select {
   width: auto;
-  min-width: 7rem;
+  min-width: min(7rem, 100%);
+  max-width: 100%;
   padding-top: 6px;
   padding-bottom: 6px;
 }
 
 .target-recommendation-card__status-block--goal {
-  justify-content: center;
+  white-space: nowrap;
 }
 
 .target-recommendation-card__status-arrow {
@@ -1281,7 +1288,8 @@ body.target-settings-modal-open {
 
 .target-recommendation-card__feature {
   min-width: 0;
-  text-align: center;
+  max-width: 100%;
+  margin-inline-start: auto;
 }
 
 .target-recommendation-card__feature-label {
@@ -1294,7 +1302,20 @@ body.target-settings-modal-open {
 
 .target-recommendation-card__feature .feature-chips {
   min-width: 0;
-  justify-content: center;
+  justify-content: flex-end;
+}
+
+@container (max-width: 280px) {
+  .target-recommendation-card__stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 2px;
+    text-align: left;
+  }
+
+  .target-recommendation-card__stage-separator {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {
@@ -1481,52 +1502,6 @@ body.target-settings-modal-open {
   cursor: default;
 }
 
-
-.target-recommendation-card {
-  border-color: rgba(148, 163, 184, 0.48);
-  box-shadow:
-    0 10px 24px rgba(15, 23, 42, 0.08),
-    0 2px 5px rgba(15, 23, 42, 0.05);
-}
-
-
-.target-recommendation-card__stage {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
-  background: linear-gradient(180deg, #f8fafc 0%, #e9eef5 100%);
-}
-
-.target-recommendation-card__content {
-  padding: 12px 14px 14px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-}
-
-
-.target-recommendation-card__status-flow {
-  margin-top: 2px;
-  padding-top: 9px;
-  border-top: 1px dashed rgba(148, 163, 184, 0.5);
-}
-
-/* Keep the two reason labels balanced around a fixed center separator. */
-.target-recommendation-card__stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 7px;
-}
-
-.target-recommendation-card__stage > .target-recommendation-reason:first-child {
-  justify-self: center;
-  text-align: center;
-}
-
-.target-recommendation-card__stage > .target-recommendation-reason:last-child {
-  justify-self: center;
-  text-align: center;
-}
-
-.target-recommendation-card__stage-separator {
-  justify-self: center;
-}
 
 /* Keep tabs on one line and separate the left summary from the regenerate action. */
 .target-mode-switch {

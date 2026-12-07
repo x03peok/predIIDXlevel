@@ -760,8 +760,7 @@ function targetGetDifficultyClass(difficulty) {
   return targetDifficultyClasses[difficulty] ?? "";
 }
 
-function targetRenderFeatureChips(row) {
-  const features = targetGetRawRowFeatures(row);
+function targetRenderFeatureChips(row, features = targetGetRawRowFeatures(row)) {
   if (features.length === 0) {
     return "";
   }
@@ -1102,24 +1101,23 @@ function targetRenderRecommendationCard(row, candidate) {
       + '<span>補正' + targetEscapeHtml(targetFormatPredDifference(correctionDifference)) + '</span>'
       + '</div>'
     : "";
-  const featureMarkup = targetRenderFeatureChips(row)
-    || '<div class="feature-chips"><span class="feature-chip feature-chip--none">特徴なし</span></div>';
+  const features = targetGetRawRowFeatures(row).filter(feature => feature !== targetFeatureNone);
+  const featureMarkup = features.length
+    ? '<div class="target-recommendation-card__feature">' + targetRenderFeatureChips(row, features) + '</div>'
+    : "";
   return '<article class="target-recommendation-card" data-chart-id="'
     + targetEscapeHtml(row.chart_id) + '">'
-    + '<div class="target-recommendation-card__stage">'
-    + targetRenderRecommendationReasonTag("probability", candidate.probabilityReason)
-    + '<span class="target-recommendation-card__stage-separator" aria-hidden="true">｜</span>'
-    + targetRenderRecommendationReasonTag("feature", candidate.featureReason)
-    + '</div>'
     + '<div class="target-recommendation-card__content">'
+    + '<div class="target-recommendation-card__headline">'
     + '<a class="target-recommendation-card__title chart-link ' + targetGetDifficultyClass(difficulty) + '" href="'
     + targetEscapeHtml(targetGetChartHref(row)) + '">'
     + '<span class="target-recommendation-card__name">' + targetEscapeHtml(row.title) + '</span> '
     + '<span class="target-recommendation-card__difficulty">[' + targetEscapeHtml(difficulty) + ']</span>'
     + '</a>'
-    + '<div class="target-recommendation-card__metrics">'
-    + '<span class="mono numeric-value numeric-value--level"'
+    + '<span class="target-recommendation-card__level mono numeric-value numeric-value--level"'
     + targetGetNumericColorStyle(row.original_level) + '>' + targetEscapeHtml(levelText) + '</span>'
+    + '</div>'
+    + '<div class="target-recommendation-card__metrics">'
     + '<div class="target-recommendation-card__pred-group">'
     + '<span class="target-recommendation-card__pred-value"><span>補正Pred</span> '
     + '<strong class="mono numeric-value numeric-value--pred"'
@@ -1128,14 +1126,20 @@ function targetRenderRecommendationCard(row, candidate) {
     + '</span>'
     + predDifferenceMarkup
     + '</div>'
+    + featureMarkup
     + '</div>'
-    + '<div class="target-recommendation-card__feature">' + featureMarkup + '</div>'
+    + '<div class="target-recommendation-card__stage">'
+    + targetRenderRecommendationReasonTag("probability", candidate.probabilityReason)
+    + '<span class="target-recommendation-card__stage-separator" aria-hidden="true"></span>'
+    + targetRenderRecommendationReasonTag("feature", candidate.featureReason)
+    + '</div>'
     + '<div class="target-recommendation-card__status-flow">'
     + '<div class="target-recommendation-card__status-block">'
     + targetRenderStatusSelect(row)
     + '</div>'
+    + '<div class="target-recommendation-card__status-block target-recommendation-card__status-block--goal">'
     + '<span class="target-recommendation-card__status-arrow" aria-hidden="true">→</span>'
-    + '<div class="target-recommendation-card__status-block target-recommendation-card__status-block--goal"><span class="target-recommendation-card__status-label">目標</span>'
+    + '<span class="target-recommendation-card__status-label">目標</span>'
     + '<span class="target-recommendation-status target-recommendation-status--goal target-recommendation-status--'
     + targetEscapeHtml(goal) + '">' + targetEscapeHtml(goalLabel) + '</span>'
     + '</div>'
