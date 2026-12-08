@@ -356,13 +356,13 @@ body:has(.pred-summary-settings[open]) {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: var(--lamp-bg, #fff);
   color: var(--lamp-fg, #fff);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 750;
   line-height: 1;
 }
@@ -385,7 +385,7 @@ body:has(.pred-summary-settings[open]) {
 
 .pred-summary__lamp-chip[data-status="unowned"] {
   --lamp-fg: #bd293a;
-  font-size: 1.125rem;
+  font-size: 1rem;
 }
 
 .pred-summary__status-choice .pred-summary__lamp-chip[data-status="unowned"] {
