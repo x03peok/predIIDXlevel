@@ -29,7 +29,7 @@
   <script defer src="analytics.js?v=20261013-1"></script>
   <link rel="stylesheet" href="styles.css?v=20261122-1">
   <link rel="stylesheet" href="menu.css?v=20261207-3">
-  <link rel="stylesheet" href="pred-tabs.css?v=20261208-2">
+  <link rel="stylesheet" href="pred-tabs.css?v=20261208-13">
   <link rel="stylesheet" href="personal-platform.css?v=20261121-4">
   <script defer src="menu.js?v=20261207-3"></script>
   <script defer src="personal-platform.js?v=20261121-3"></script>
@@ -37,7 +37,7 @@
   <script defer src="app.js?v=20261203-1"></script>
   <script defer src="storage.js?v=20261121-1"></script>
   <script defer src="target-analysis.js?v=20261207-1"></script>
-  <script defer src="pred-tabs.js?v=20261208-2"></script>
+  <script defer src="pred-tabs.js?v=20261208-4"></script>
   <script defer src="platform-migration.js?v=20261122-1"></script>
 </head>
 <body data-page="main">
@@ -74,7 +74,7 @@
           <button id="predDetailTab" class="pred-tab" type="button" role="tab" aria-selected="false" aria-controls="predDetailPanel" tabindex="-1">詳細一覧</button>
         </div>
         <section id="predSummaryPanel" class="pred-tab-panel pred-tab-panel--summary" role="tabpanel" aria-labelledby="predSummaryTab">
-          <div class="pred-summary__filters">
+          <div class="pred-summary__filters pred-summary__filters--personal">
             <div class="pred-summary__filter pred-summary__filter--correction">
               <label class="pred-summary__correction">
                 <span>補正Pred</span>
@@ -82,8 +82,9 @@
                 <span class="pred-summary__correction-track" aria-hidden="true"></span>
               </label>
             </div>
+            <div class="pred-summary__filter-divider" aria-hidden="true"></div>
             <fieldset class="pred-summary__filter pred-summary__filter--level">
-              <legend>Level <span class="pred-summary__selection-hint">複数選択可</span></legend>
+              <legend>Level</legend>
               <div class="pred-summary__choices pred-summary__choices--level">
                 <label class="pred-summary__choice"><input type="checkbox" name="predSummaryLevel" value="8" checked>☆8</label>
                 <label class="pred-summary__choice"><input type="checkbox" name="predSummaryLevel" value="9">☆9</label>
@@ -93,12 +94,18 @@
               </div>
             </fieldset>
             <fieldset class="pred-summary__filter pred-summary__filter--lamp">
-              <legend>クリアランプ <span class="pred-summary__selection-hint">1つ選択</span></legend>
+              <legend>クリアランプ</legend>
               <div class="pred-summary__choices pred-summary__choices--lamp">
                 <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" value="easy">イージー</label>
                 <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" value="normal" checked>ノマゲ</label>
                 <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" value="hard">ハード</label>
               </div>
+            </fieldset>
+            <div class="pred-summary__filter-divider pred-summary__filter-divider--status" aria-hidden="true"></div>
+            <fieldset id="predSummaryCurrentStatus" class="pred-summary__filter pred-summary__filter--current-status" disabled>
+              <legend>現在Status <span class="pred-summary__selection-hint">クリックで表示・非表示を切り替え</span></legend>
+              <div id="predSummaryCurrentStatusChoices" class="pred-summary__status-choices"></div>
+              <p id="predSummaryCurrentStatusMessage" class="pred-summary__status-message" role="status" hidden></p>
             </fieldset>
           </div>
           <div class="pred-summary__order">

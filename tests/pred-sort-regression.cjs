@@ -79,6 +79,72 @@ test("home summary ignores the saved adjustment setting when no switch is presen
   `, contextFor(["app.js", "pred-tabs.js"]));
 });
 
+test("difficulty summary reads the active platform's lamps with correction off and filters by status", async () => {
+  await vm.runInContext(`
+    const makeElement = () => ({
+      attributes: {}, children: [], dataset: {}, events: {}, style: { setProperty() {} },
+      append(...children) { this.children.push(...children); },
+      replaceChildren(...children) { this.children = children; },
+      setAttribute(key, value) { this.attributes[key] = value; },
+      addEventListener(key, listener) { this.events[key] = listener; },
+    });
+    const elements = Object.fromEntries([
+      "predSummaryCurrentStatus", "predSummaryCurrentStatusChoices", "predSummaryCurrentStatusMessage",
+      "predSummaryGroups", "predSummaryEmpty", "predSummaryCount",
+    ].map(id => [id, makeElement()]));
+    document.getElementById = id => elements[id] ?? null;
+    document.createElement = document.createDocumentFragment = makeElement;
+    document.querySelectorAll = () => [{ value: "10" }];
+    document.querySelector = () => ({ value: "hard" });
+    window.cpiPersonalPlatform = { platform: "inf", chartHref: path => path };
+    const saved = new Map();
+    window.localStorage.setItem = (key, value) => saved.set(key, value);
+    const [clear, unowned, unregistered] = [
+      { ...fixtureRows[1], title: "Clear chart" },
+      { ...fixtureRows[2], title: "Locked chart" },
+      { ...fixtureRows[3], title: "Unregistered chart" },
+    ];
+    state.rows = [clear, unowned, unregistered];
+    let reads = 0;
+    window.cpiStorage = { async open(platform) {
+      assert.equal(platform, "inf");
+      reads++;
+      return { transaction: name => ({ objectStore: store => ({ getAll() {
+        assert.equal(name, "chart-statuses");
+        assert.equal(store, name);
+        const request = { result: [{ chartId: clear.chart_id, status: "clear" }, { chartId: unowned.chart_id, status: "unowned" }] };
+        Promise.resolve().then(() => request.onsuccess());
+        return request;
+      } }) }) };
+    } };
+    predSummaryInitializeCurrentStatus();
+    const { predSummaryCurrentStatus: field, predSummaryCurrentStatusChoices: choices, predSummaryCount: count } = elements;
+    assert.equal(choices.children.length, 8);
+    assert.deepEqual(choices.children.map(button => button.attributes["aria-pressed"]), [
+      "true", "false", "true", "true", "true", "true", "true", "true",
+    ]);
+    (async () => {
+      await predSummaryRefreshCorrection();
+      assert.equal(reads, 1);
+      assert.equal(field.disabled, false);
+      assert.equal(count.textContent, "2件表示 / 3件中");
+      const list = predSummaryRenderSongList(state.rows);
+      assert.deepEqual(list.children.map(item => item.children[1].textContent), ["C", "×", "未"]);
+      assert.match(list.children[0].children[0].attributes["aria-label"], /現在Status: CLEAR/);
+      choices.children[1].events.click();
+      assert.equal(choices.children[1].attributes["aria-pressed"], "true");
+      assert.equal(count.textContent, "3件表示 / 3件中");
+      assert.ok(JSON.parse(saved.get("cpi-next-pred-summary-current-status-v1:inf")).includes("unowned"));
+      assert.equal(reads, 1, "Changing a filter should not query IndexedDB again");
+      window.cpiStorage.open = async () => { throw new Error("unavailable"); };
+      await predSummaryRefreshCorrection();
+      assert.equal(field.disabled, true);
+      assert.equal(count.textContent, "3件表示 / 3件中");
+      assert.equal(predSummaryRenderSongList(state.rows).children[0].children.length, 1);
+    })();
+  `, contextFor(["app.js", "pred-tabs.js"]));
+});
+
 test("My Page current-lamp Pred keeps unknown values and unplayed lamps last", () => {
   vm.runInContext(`
     mypageState.rows = fixtureRows;

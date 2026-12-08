@@ -14,6 +14,71 @@ const predSummaryModes = {
   normal: { key: "calibrated_pred_skill" },
   hard: { key: "hard_pred_skill" },
 };
+const predSummaryStatusTypes = new Map([
+  ["unregistered", { mark: "未", label: "未登録" }],
+  ["unowned", { mark: "×", label: "未所持・未解禁" }],
+  ["no-play", { mark: "N", label: "NO PLAY" }],
+  ["failed", { mark: "F", label: "FAILED" }],
+  ["assisted", { mark: "A", label: "ASSISTED" }],
+  ["easy", { mark: "E", label: "EASY" }],
+  ["clear", { mark: "C", label: "CLEAR" }],
+  ["hard", { mark: "H", label: "HARD以上" }],
+]);
+let predSummarySelectedStatuses = new Set([...predSummaryStatusTypes.keys()].filter(status => status !== "unowned"));
+let predSummaryStatusRecords = null;
+let predSummaryHasRegisteredStatuses = false;
+let predSummaryStatusMessage = "";
+
+function predSummaryGetCurrentStatus(row) {
+  const status = String(predSummaryStatusRecords?.get(String(row.chart_id))?.status ?? "").toLowerCase();
+  return predSummaryStatusTypes.has(status) ? status : "unregistered";
+}
+
+function predSummaryMatchesCurrentStatus(row) {
+  return predSummaryStatusRecords === null || predSummarySelectedStatuses.has(predSummaryGetCurrentStatus(row));
+}
+
+function predSummaryCreateStatusChip(status) {
+  const chip = document.createElement("span");
+  chip.className = "pred-summary__lamp-chip";
+  chip.dataset.status = status;
+  chip.textContent = predSummaryStatusTypes.get(status).mark;
+  chip.setAttribute("aria-hidden", "true");
+  return chip;
+}
+
+function predSummaryInitializeCurrentStatus() {
+  const choices = document.getElementById("predSummaryCurrentStatusChoices");
+  if (!choices) return;
+  const platform = window.cpiPersonalPlatform?.platform ?? "ac";
+  const storageKey = "cpi-next-pred-summary-current-status-v1:" + platform;
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    const saved = raw && raw.length <= 512 ? JSON.parse(raw) : null;
+    if (Array.isArray(saved) && saved.every(status => predSummaryStatusTypes.has(status))) {
+      predSummarySelectedStatuses = new Set(saved);
+    }
+  } catch { /* Keep the initial selection when storage is unavailable. */ }
+  for (const [status, { label }] of predSummaryStatusTypes) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pred-summary__status-choice";
+    button.setAttribute("aria-pressed", String(predSummarySelectedStatuses.has(status)));
+    const caption = document.createElement("span");
+    caption.textContent = label;
+    button.append(predSummaryCreateStatusChip(status), caption);
+    choices.append(button);
+    button.addEventListener("click", () => {
+      if (predSummarySelectedStatuses.has(status)) predSummarySelectedStatuses.delete(status);
+      else predSummarySelectedStatuses.add(status);
+      button.setAttribute("aria-pressed", String(predSummarySelectedStatuses.has(status)));
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify([...predSummarySelectedStatuses]));
+      } catch { /* Filtering still works when saving is unavailable. */ }
+      predSummaryRender();
+    });
+  }
+}
 
 function predSummaryDefaultSettings() {
   return {
@@ -93,11 +158,13 @@ function predSummaryFeatureVector(row, mode) {
 
 async function predSummaryRefreshCorrection() {
   const enabled = predSummarySettings.adjustedPred && Boolean(document.getElementById("predSummaryAdjustedPred"));
+  const statusFilter = document.getElementById("predSummaryCurrentStatus");
   const request = ++predSummaryRequest;
   predSummaryDeltas = null;
   predSummaryCorrectionMessage = enabled ? "補正Predを計算中です。" : "";
   predSummaryRender();
-  if (!enabled) return;
+  if (!enabled && !statusFilter) return;
+  let recordsById;
   try {
     const database = await window.cpiStorage.open(window.cpiPersonalPlatform?.platform ?? "ac");
     const records = await new Promise((resolve, reject) => {
@@ -106,15 +173,33 @@ async function predSummaryRefreshCorrection() {
       read.onerror = () => reject(read.error);
     });
     if (request !== predSummaryRequest) return;
+    recordsById = new Map(records.map(record => [String(record.chartId), record]));
+    if (statusFilter) {
+      predSummaryStatusRecords = recordsById;
+      predSummaryHasRegisteredStatuses = state.rows.some(row => predSummaryGetCurrentStatus(row) !== "unregistered");
+      predSummaryStatusMessage = "";
+    }
+  } catch {
+    if (request !== predSummaryRequest) return;
+    predSummaryStatusRecords = null;
+    predSummaryHasRegisteredStatuses = false;
+    predSummaryStatusMessage = "現在Statusを読み込めなかったため、ランプ表示と絞り込みを適用していません。";
+    predSummaryCorrectionMessage = enabled ? "通常のPredを表示しています。" : "";
+    predSummaryRender();
+    return;
+  }
+  if (statusFilter) predSummaryRender();
+  if (!enabled) return;
+  try {
     let result;
-    if (records.length) {
+    if (recordsById.size) {
       await predSummaryLoadFeatures();
       if (request !== predSummaryRequest) return;
       predSummaryAnalysis ??= window.cpiCreateTargetAnalysis({
         rows: state.rows, predModes: predSummaryModes, featureNames: predSummaryRegularFeatures,
         featureVector: predSummaryFeatureVector, number: getNumericValue,
       });
-      result = predSummaryAnalysis(new Map(records.map(record => [String(record.chartId), record])));
+      result = predSummaryAnalysis(recordsById);
     }
     predSummaryDeltas = result?.model ? result.deltas : null;
     predSummaryCorrectionMessage = predSummaryDeltas
@@ -198,9 +283,16 @@ function predSummaryRenderSongList(charts) {
     link.className = "pred-summary__song chart-link " + (difficultyClasses[difficulty] ?? "");
     link.href = getChartPageHref(row.chart_id);
     link.textContent = row.title;
-    link.setAttribute("aria-label", row.title + " [" + (difficultyLabels[difficulty] ?? difficulty) + "]");
+    let accessibleLabel = row.title + " [" + (difficultyLabels[difficulty] ?? difficulty) + "]";
     link.dataset.chartId = row.chart_id;
     item.append(link);
+    if (predSummaryHasRegisteredStatuses) {
+      const status = predSummaryGetCurrentStatus(row);
+      item.className = "pred-summary__song-item--with-status";
+      item.append(predSummaryCreateStatusChip(status));
+      accessibleLabel += "、現在Status: " + predSummaryStatusTypes.get(status).label;
+    }
+    link.setAttribute("aria-label", accessibleLabel);
     list.append(item);
   });
   return list;
@@ -213,7 +305,15 @@ function predSummaryRender() {
   const levels = new Set([...document.querySelectorAll('input[name="predSummaryLevel"]:checked')].map(input => Number(input.value)));
   const mode = document.querySelector('input[name="predSummaryLamp"]:checked')?.value ?? "normal";
   const rowsAtSelectedLevels = state.rows.filter(row => levels.has(getNumericValue(row.original_level)));
-  const groups = predSummaryBuildGroups(rowsAtSelectedLevels.filter(predSummaryMatchesSettings), levels, mode, predSummarySortDirection, predSummaryDeltas);
+  const groups = predSummaryBuildGroups(rowsAtSelectedLevels.filter(row => predSummaryMatchesSettings(row)
+    && predSummaryMatchesCurrentStatus(row)), levels, mode, predSummarySortDirection, predSummaryDeltas);
+  const statusFilter = document.getElementById("predSummaryCurrentStatus");
+  if (statusFilter) statusFilter.disabled = predSummaryStatusRecords === null;
+  const statusMessage = document.getElementById("predSummaryCurrentStatusMessage");
+  if (statusMessage) {
+    statusMessage.hidden = !predSummaryStatusMessage;
+    statusMessage.textContent = predSummaryStatusMessage;
+  }
   const correctionStatus = document.getElementById("predSummaryCorrectionStatus");
   if (correctionStatus) {
     correctionStatus.textContent = predSummaryCorrectionMessage;
@@ -580,6 +680,7 @@ function predSummaryInitializeSettings() {
 
 document.addEventListener("DOMContentLoaded", () => {
   predSummaryInitializeSettings();
+  predSummaryInitializeCurrentStatus();
   const adjustedPredInput = document.getElementById("predSummaryAdjustedPred");
   if (adjustedPredInput) {
     adjustedPredInput.checked = predSummarySettings.adjustedPred;
@@ -626,9 +727,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   if (new URLSearchParams(window.location.search).get("tab") === "detail") predSummaryRender();
   else predSummaryRefreshCorrection();
-  window.addEventListener(window.cpiPersonalPlatform?.event("cpi:storage-changed") ?? "cpi:storage-changed", () => {
-    if (adjustedPredInput?.checked && !document.getElementById("predSummaryPanel")?.hidden) predSummaryRefreshCorrection();
-  });
+  if (document.getElementById("predSummaryCurrentStatus") || adjustedPredInput) {
+    const refreshVisibleSummary = () => {
+      if (!document.getElementById("predSummaryPanel")?.hidden) predSummaryRefreshCorrection();
+    };
+    window.addEventListener(window.cpiPersonalPlatform?.event("cpi:storage-changed") ?? "cpi:storage-changed", refreshVisibleSummary);
+    window.addEventListener("pageshow", event => { if (event.persisted) refreshVisibleSummary(); });
+  }
   const tabs = [...document.querySelectorAll(".pred-tab[role='tab']")];
   const activate = (selected, { updateUrl = true } = {}) => {
     for (const tab of tabs) {

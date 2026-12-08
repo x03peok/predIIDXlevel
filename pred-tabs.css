@@ -59,6 +59,20 @@
   background: linear-gradient(120deg, #f7faff, #f1f5fa);
 }
 
+.pred-summary__filters.pred-summary__filters--personal {
+  row-gap: 8px;
+}
+
+.pred-summary__filter-divider {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: #d5dfeb;
+}
+
+.pred-summary__filter-divider--status {
+  margin-block: 3px;
+}
+
 .pred-summary__filter {
   min-width: 0;
   margin: 0;
@@ -123,6 +137,9 @@
   border-color: var(--accent);
   background: var(--accent);
   color: #fff;
+}
+
+.pred-summary__filters:not(.pred-summary__filters--personal) .pred-summary__choices--level .pred-summary__choice:has(input:checked) {
   box-shadow: 0 3px 8px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
@@ -273,10 +290,131 @@ body:has(.pred-summary-settings[open]) {
   grid-column: 1 / -1;
 }
 
+.pred-summary__filter--current-status {
+  grid-column: 1 / -1;
+}
+
+.pred-summary__status-choices {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px 3px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.pred-summary__status-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #334c67;
+  font: inherit;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.pred-summary__status-choice [data-status="unowned"] + span {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.pred-summary__status-choice[aria-pressed="false"] .pred-summary__lamp-chip {
+  filter: grayscale(1);
+  opacity: 0.48;
+}
+
+.pred-summary__status-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.pred-summary__status-choice:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pred-summary__status-message {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.pred-summary__lamp-chip {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--lamp-bg, #fff);
+  color: var(--lamp-fg, #fff);
+  font-size: 0.8125rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.pred-summary__status-choice .pred-summary__lamp-chip {
+  width: 26px;
+  height: 26px;
+  font-size: 1rem;
+}
+
+.pred-summary__lamp-chip[data-status="unregistered"],
+.pred-summary__lamp-chip[data-status="unowned"] {
+  border-color: #8292a9;
+}
+
+.pred-summary__lamp-chip[data-status="unregistered"] {
+  border-style: dashed;
+  --lamp-fg: #475569;
+}
+
+.pred-summary__lamp-chip[data-status="unowned"] {
+  --lamp-fg: #bd293a;
+  font-size: 1.125rem;
+}
+
+.pred-summary__status-choice .pred-summary__lamp-chip[data-status="unowned"] {
+  font-size: 1.375rem;
+}
+
+.pred-summary__lamp-chip[data-status="no-play"] {
+  --lamp-bg: #d9e5f3;
+  --lamp-fg: #294664;
+  border-color: #8ba3bf;
+}
+
+.pred-summary__lamp-chip[data-status="failed"] { --lamp-bg: #253142; }
+.pred-summary__lamp-chip[data-status="assisted"] { --lamp-bg: #7536c5; }
+.pred-summary__lamp-chip[data-status="easy"] { --lamp-bg: #3b7715; }
+.pred-summary__lamp-chip[data-status="clear"] { --lamp-bg: #216fbd; }
+.pred-summary__lamp-chip[data-status="hard"] { --lamp-bg: #bd293a; }
+
+@media (max-width: 640px) {
+  .pred-summary__status-choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .pred-summary__correction {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   min-height: 36px;
   color: #334c67;
@@ -676,6 +814,16 @@ body:has(.pred-summary-settings[open]) {
 
 .pred-summary__songs li {
   max-width: 100%;
+  min-width: 0;
+}
+
+.pred-summary__song-item--with-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pred-summary__song-item--with-status .pred-summary__song {
   min-width: 0;
 }
 
