@@ -73,3 +73,13 @@ test("INFINITAS shows its stage estimates, not chart Pred or the course average"
   assert.doesNotMatch(html, /ノマゲPred/);
 });
 
+test("chart links preserve the selected platform", () => {
+  const row = { ...stage("10.5"), chart_id: "1234", version: "INFINITAS" };
+  const infinitasHtml = render([row], "INFINITAS");
+  assert.equal((infinitasHtml.match(/href="chart-pages\/1234\.html\?platform=inf"/g) ?? []).length, 1);
+
+  const zinraiHtml = render([{ ...row, version: "ZINRAI" }], "ZINRAI");
+  assert.equal((zinraiHtml.match(/href="chart-pages\/1234\.html"/g) ?? []).length, 1);
+  assert.doesNotMatch(zinraiHtml, /platform=inf/);
+});
+

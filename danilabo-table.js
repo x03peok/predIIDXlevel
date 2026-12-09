@@ -135,7 +135,8 @@
   }
 
   function chartPageHref(chartId) {
-    return "chart-pages/" + encodeURIComponent(String(chartId).trim()) + ".html";
+    const platformQuery = selectedVersion === "INFINITAS" ? "?platform=inf" : "";
+    return "chart-pages/" + encodeURIComponent(String(chartId).trim()) + ".html" + platformQuery;
   }
 
   function formatPred(value) {
