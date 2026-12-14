@@ -1132,7 +1132,6 @@ function renderChart() {
     if (typeof window.addEventListener === "function") {
       window.addEventListener("resize", updateSimilarTableOverflowState, { passive: true });
     }
-    document.title = row.title + " | 譜面詳細";
     window.cpiAnalytics?.track("chart_view", {
       chart_id: chartId,
       level: row.original_level,

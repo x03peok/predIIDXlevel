@@ -24,6 +24,12 @@ test("generated detail pages use the song name as the primary heading", () => {
   assert.doesNotMatch(page, /id="chartTitle"/);
 });
 
+test("runtime chart loading preserves the descriptive browser title", () => {
+  const chartScript = read("chart.js");
+  assert.match(chartScript, /document\.title = row\.title[\s\S]*推定難易度・譜面傾向 \| CPI:Next/);
+  assert.doesNotMatch(chartScript, /document\.title\s*=\s*row\.title\s*\+\s*" \| 譜面詳細"/);
+});
+
 test("chart platform declarations resolve to AC, INFINITAS, or both", () => {
   assert.deepEqual(readChartPlatforms("AC"), ["ac"]);
   assert.deepEqual(readChartPlatforms("INF"), ["inf"]);
