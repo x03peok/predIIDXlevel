@@ -1086,8 +1086,11 @@ function renderChart() {
       manualMemoButton.dataset.bound = "true";
       manualMemoButton.addEventListener("click", chartHandleManualMemo);
     }
-    const titleElement = document.getElementById("chartTitle");
-    titleElement.textContent = row.title;
+    const titleElement = document.getElementById("chartMainTitle");
+    if (titleElement) titleElement.textContent = row.title;
+    const difficultyLabel = chartDifficultyLabels[difficulty] ?? difficulty;
+    document.title = row.title + (difficultyLabel ? " [" + difficultyLabel + "]" : "")
+      + " | 推定難易度・譜面傾向 | CPI:Next";
 
     const numericScale = getChartNumericScale(rows);
     const chartLevelElement = document.getElementById("chartLevel");

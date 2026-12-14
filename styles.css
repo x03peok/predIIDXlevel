@@ -91,6 +91,44 @@ body::before {
   white-space: nowrap;
 }
 
+body .masthead__bar .chart-page-heading {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: clamp(1.2rem, 2.6vw, 2rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.chart-page-heading__meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2em;
+  margin-inline-start: 0.2em;
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+.chart-page-heading__meta .chart-detail__difficulty {
+  margin: 0;
+  padding: 0.14em 0.42em;
+  font-size: 0.82em;
+  vertical-align: baseline;
+}
+
+.chart-page-heading__meta #chartLevel {
+  font-size: 1em;
+  font-weight: 700;
+}
+
+body .masthead__bar > .chart-platform-badge {
+  flex: 0 0 5.5rem;
+  margin-inline-start: 0;
+}
+
 /* Wrap the badge as a unit, using the same width in both modes. */
 :is(h1, h2):has(> :is(.personal-platform-badge, .record-platform-badge, .chart-platform-badge)) {
   display: flex;

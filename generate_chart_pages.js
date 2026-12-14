@@ -16,6 +16,12 @@ const difficultyLabels = {
   ANOTHER: "A",
   LEGGENDARIA: "L",
 };
+const difficultyClasses = {
+  NORMAL: "difficulty--normal",
+  HYPER: "difficulty--hyper",
+  ANOTHER: "difficulty--another",
+  LEGGENDARIA: "difficulty--leggendaria",
+};
 
 function parseCsv(text) {
   const rows = [];
@@ -189,7 +195,8 @@ function createPage(template, row) {
 
   const title = normalizeTitle(row.title);
   const level = `\u2606${row.original_level}`;
-  const difficulty = difficultyLabels[String(row.difficulty).trim().toUpperCase()] ?? "";
+  const difficultyName = String(row.difficulty).trim().toUpperCase();
+  const difficulty = difficultyLabels[difficultyName] ?? "";
   const predDescription = [
     `イージーPred ${formatPred(row.easy_pred_skill)}`,
     `ノマゲPred ${formatPred(row.calibrated_pred_skill)}`,
@@ -198,7 +205,7 @@ function createPage(template, row) {
   const bpm = formatBpm(row);
   const feature = String(row.features ?? "").trim() || "\u7279\u5fb4\u306a\u3057";
   const displayTitle = `${level} ${title}${difficulty ? ` [${difficulty}]` : ""}`;
-  const pageTitle = `${displayTitle}｜${siteTitle}`;
+  const pageTitle = `${title}${difficulty ? ` [${difficulty}]` : ""} | 推定難易度・譜面傾向 | ${siteTitle}`;
   const description = `${displayTitle}。${predDescription} / BPM ${bpm} / Feature ${feature}`;
   const canonicalUrl = `${publicBaseUrl}chart-pages/${encodeURIComponent(chartId)}.html`;
   const metadata = [
@@ -219,6 +226,10 @@ function createPage(template, row) {
   page = page.replace(/  <title>[\s\S]*?<\/title>/, `  <title>${escapeHtml(pageTitle)}</title>`);
   page = page.replace(/  <meta name="description"[^>]*>/, `  <meta name="description" content="${escapeHtml(description)}">`);
   page = replaceOnce(page, "  <!-- Google Analytics -->", `${metadata}\n  <!-- Google Analytics -->`, "OGP");
+  page = replaceOnce(page, "<!-- CHART_MAIN_TITLE -->", escapeHtml(title), "chart heading title");
+  page = replaceOnce(page, "<!-- CHART_MAIN_DIFFICULTY -->", escapeHtml(difficultyName), "chart heading difficulty");
+  page = replaceOnce(page, "<!-- CHART_MAIN_DIFFICULTY_CLASS -->", difficultyClasses[difficultyName] ?? "", "chart heading difficulty class");
+  page = replaceOnce(page, "<!-- CHART_MAIN_LEVEL -->", escapeHtml(row.original_level), "chart heading level");
   page = page.replace('<body data-page="chart">', `<body data-page="chart" data-static-chart-page="true" data-chart-id="${escapeHtml(chartId)}">`);
   page = page.replace('href="styles.css?', 'href="../styles.css?');
   page = page.replace('href="personal-platform.css?', 'href="../personal-platform.css?');

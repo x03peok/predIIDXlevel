@@ -11,6 +11,19 @@ const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8").replace(/\r\n/g, "\n");
 const rows = loadRows();
 
+test("generated detail pages use the song name as the primary heading", () => {
+  const row = rows.find(candidate => candidate.chart_id === "2216");
+  assert.ok(row, "chart 2216 should exist in the catalog");
+  const page = createPage(read("chart.html"), row);
+
+  assert.ok(page.includes("<title>IIDX RED Ending (Ryu☆Remix) [A] | 推定難易度・譜面傾向 | CPI:Next</title>"));
+  assert.ok(page.includes('<span id="chartMainTitle">IIDX RED Ending (Ryu☆Remix)</span>'));
+  assert.ok(page.includes('<span id="chartDifficulty" class="chart-detail__difficulty difficulty--another">ANOTHER</span>'));
+  assert.ok(page.includes('class="chart-page-heading__level numeric-value numeric-value--level">☆9</span>'));
+  assert.match(page, /<h1 id="chartPageHeading"[\s\S]*?<\/h1>\s*<button id="chartPlatformBadge"/);
+  assert.doesNotMatch(page, /id="chartTitle"/);
+});
+
 test("chart platform declarations resolve to AC, INFINITAS, or both", () => {
   assert.deepEqual(readChartPlatforms("AC"), ["ac"]);
   assert.deepEqual(readChartPlatforms("INF"), ["inf"]);
