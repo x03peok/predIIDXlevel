@@ -256,9 +256,13 @@ function createPage(template, row) {
 function updateChartSitemap(rows) {
   const sitemapPath = path.join(rootDir, "sitemap.xml");
   const existing = fs.readFileSync(sitemapPath, "utf8");
-  const withoutCharts = existing.replace(/^[ \t]*<url><loc>https:\/\/cpi-next\.com\/chart-pages\/\d+\.html<\/loc><\/url>\r?\n/gm, "");
-  const entries = rows.map(row => `  <url><loc>${publicBaseUrl}chart-pages/${row.chart_id}.html</loc></url>`).join("\n");
-  fs.writeFileSync(sitemapPath, withoutCharts.replace("</urlset>", `${entries}\n</urlset>`), "utf8");
+  const withoutGeneratedPages = existing
+    .replace(/^[ \t]*<url><loc>https:\/\/cpi-next\.com\/chart-pages\/\d+\.html<\/loc><\/url>\r?\n/gm, "")
+    .replace(/^[ \t]*<url><loc>https:\/\/cpi-next\.com\/difficulty\/sp(?:8|9|10|11|12)\.html<\/loc><\/url>\r?\n/gm, "");
+  const chartEntries = rows.map(row => `  <url><loc>${publicBaseUrl}chart-pages/${row.chart_id}.html</loc></url>`);
+  const difficultyEntries = [8, 9, 10, 11, 12]
+    .map(level => `  <url><loc>${publicBaseUrl}difficulty/sp${level}.html</loc></url>`);
+  fs.writeFileSync(sitemapPath, withoutGeneratedPages.replace("</urlset>", `${[...chartEntries, ...difficultyEntries].join("\n")}\n</urlset>`), "utf8");
 }
 
 module.exports = { createPage, loadRows, normalizeTitle, readChartPlatforms };
@@ -269,6 +273,7 @@ if (require.main === module) {
   const requestedIds = process.argv.find(argument => argument.startsWith("--ids="));
   const selectedIds = requestedIds ? new Set(requestedIds.slice(6).split(",")) : null;
   const rows = loadRows().filter(row => !selectedIds || selectedIds.has(String(row.chart_id)));
+  if (!selectedIds) require("./generate_difficulty_pages.js").generateDifficultyPages(rows, rootDir);
   fs.mkdirSync(outputDir, { recursive: true });
   for (const row of rows) {
     const chartId = String(row.chart_id).trim();

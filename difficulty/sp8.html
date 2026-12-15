@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>IIDX SP ☆8 難易度表 | CPI:Next</title>
+  <meta name="description" content="beatmania IIDX SP ☆8の譜面を、AC・INFINITAS別、イージー・ノマゲ・ハードPred別に一覧します。">
+  <link rel="canonical" href="https://cpi-next.com/difficulty/sp8.html">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CPI:Next">
+  <meta property="og:title" content="IIDX SP ☆8 難易度表 | CPI:Next">
+  <meta property="og:description" content="beatmania IIDX SP ☆8の譜面を、AC・INFINITAS別、イージー・ノマゲ・ハードPred別に一覧します。">
+  <meta property="og:url" content="https://cpi-next.com/difficulty/sp8.html">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://cpi-next.com/site-icon.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="IIDX SP ☆8 難易度表 | CPI:Next">
+  <meta name="twitter:description" content="beatmania IIDX SP ☆8の譜面を、AC・INFINITAS別、イージー・ノマゲ・ハードPred別に一覧します。">
+  <meta name="twitter:image" content="https://cpi-next.com/site-icon.jpg">
+  <link rel="icon" type="image/jpeg" href="../site-icon.jpg">
+  <link rel="apple-touch-icon" href="../site-icon.jpg">
+  <script defer src="../analytics.js?v=20261013-1"></script>
+  <link rel="stylesheet" href="../styles.css?v=20261214-1">
+  <link rel="stylesheet" href="../menu.css?v=20261207-3">
+  <link rel="stylesheet" href="../personal-platform.css?v=20261121-4">
+  <link rel="stylesheet" href="../pred-tabs.css?v=20261208-14">
+  <link rel="stylesheet" href="../difficulty-pages.css?v=20261215-4">
+  <script defer src="../menu.js?v=20261215-4"></script>
+  <script defer src="../difficulty-pages-core.js?v=20261215-2"></script>
+  <script defer src="charts.js?v=d608f1a6a99e"></script>
+  <script defer src="../difficulty-pages.js?v=20261215-5"></script>
+</head>
+<body data-page="difficulty" data-platform="ac" data-difficulty-level="8">
+  <main class="app difficulty-page">
+    <header class="masthead">
+      <div class="masthead__bar">
+        <div class="site-menu" id="menuRoot">
+          <button id="menuButton" class="menu-button" type="button" aria-label="メニューを開く" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div id="siteMenu" class="menu-popover" hidden></div>
+        </div>
+        <h1 id="difficultyPageHeading">IIDX SP ☆8 難易度表 <span class="difficulty-page__brand">| CPI:Next</span></h1>
+      </div>
+    </header>
+
+    <section class="panel difficulty-page__panel">
+      <fieldset class="difficulty-page__edition">
+        <legend class="difficulty-page__edition-label">対象バージョン</legend>
+        <div class="difficulty-page__edition-options" role="group" aria-label="対象バージョン">
+          <button type="button" data-difficulty-platform="ac" aria-pressed="true">AC</button>
+          <button type="button" data-difficulty-platform="inf" aria-pressed="false">INFINITAS</button>
+        </div>
+      </fieldset>
+
+      <div class="pred-summary__filters">
+        <fieldset class="pred-summary__filter pred-summary__filter--level">
+          <legend>Level</legend>
+          <div class="pred-summary__choices pred-summary__choices--level">
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="8" checked>☆8</label>
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="9">☆9</label>
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="10">☆10</label>
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="11">☆11</label>
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="12">☆12</label>
+          </div>
+        </fieldset>
+        <fieldset class="pred-summary__filter pred-summary__filter--lamp">
+          <legend>クリアランプ <span class="pred-summary__selection-hint">1つ選択</span></legend>
+          <div class="pred-summary__choices pred-summary__choices--lamp">
+            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="easy" value="easy">イージー</label>
+            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="normal" value="normal" checked>ノマゲ</label>
+            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="hard" value="hard">ハード</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <nav class="difficulty-page__help-links" aria-label="難易度表の関連情報">
+        <a href="../about.html">この表の難易度基準について</a>
+        <a href="../record.html" data-difficulty-record-link>クリアランプを登録して個人差傾向を反映させる</a>
+      </nav>
+
+      <div class="pred-summary__order">
+        <div class="pred-summary__status"><span id="difficultyPageCount" class="pred-summary__count" role="status"></span></div>
+        <button id="difficultyPageSort" class="pred-summary__sort" type="button" aria-pressed="false" aria-label="Predの並び順を降順に切り替える">Pred 昇順↑</button>
+      </div>
+      <p id="difficultyPageEmpty" class="pred-summary__empty" role="status" hidden></p>
+      <div id="difficultyPageGroups" class="pred-summary__groups" aria-live="polite">
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup0">
+          <h2 id="predSummaryGroup0" class="pred-summary__heading" style="--numeric-color:rgb(58, 101, 214)">8.1</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup0">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6013.html" aria-label="恋愛観測 [HYPER]">恋愛観測</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup1">
+          <h2 id="predSummaryGroup1" class="pred-summary__heading" style="--numeric-color:rgb(79, 102, 192)">8.2</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup1">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/902.html" aria-label="Breakin&#39; Chain [HYPER]">Breakin&#39; Chain</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/203.html" aria-label="KOTONOHA ft. Kotoha [HYPER]">KOTONOHA ft. Kotoha</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3090.html" aria-label="PALETTE [HYPER]">PALETTE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/279.html" aria-label="Plazma [HYPER]">Plazma</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/3445.html" aria-label="reunion [NORMAL]">reunion</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3787.html" aria-label="Skywalking [HYPER]">Skywalking</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4144.html" aria-label="That Feeling [HYPER]">That Feeling</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4241.html" aria-label="The Smile of You [ANOTHER]">The Smile of You</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/580.html" aria-label="ドーナツホール 2024 [HYPER]">ドーナツホール 2024</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5418.html" aria-label="閃と雷管とロープ [HYPER]">閃と雷管とロープ</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup2">
+          <h2 id="predSummaryGroup2" class="pred-summary__heading" style="--numeric-color:rgb(101, 104, 171)">8.3</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup2">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/964.html" aria-label="Calvados Queen [HYPER]">Calvados Queen</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1560.html" aria-label="era (nostalmix) [HYPER]">era (nostalmix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1752.html" aria-label="Follow Tomorrow [HYPER]">Follow Tomorrow</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1758.html" aria-label="Forgetting Machine [HYPER]">Forgetting Machine</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1879.html" aria-label="Get Wicked [HYPER]">Get Wicked</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2346.html" aria-label="Just a Little Smile [HYPER]">Just a Little Smile</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2425.html" aria-label="La dolce primavera [HYPER]">La dolce primavera</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2775.html" aria-label="Miracle 5ympho X [HYPER]">Miracle 5ympho X</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2780.html" aria-label="mnemoniq [ANOTHER]">mnemoniq</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3106.html" aria-label="PARANOIA MAX～DIRTY MIX～ [ANOTHER]">PARANOIA MAX～DIRTY MIX～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3125.html" aria-label="PENDUAL TALISMAN [HYPER]">PENDUAL TALISMAN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3240.html" aria-label="prompt [HYPER]">prompt</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3861.html" aria-label="SOMETHING WONDERFUL [HYPER]">SOMETHING WONDERFUL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4134.html" aria-label="Tell me what you wish feat.らっぷびと [HYPER]">Tell me what you wish feat.らっぷびと</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4167.html" aria-label="The Commanders [HYPER]">The Commanders</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4915.html" aria-label="アルストロメリア [HYPER]">アルストロメリア</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5543.html" aria-label="デビルじゃないもん [HYPER]">デビルじゃないもん</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5751.html" aria-label="ビューティフルレシート [HYPER]">ビューティフルレシート</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5918.html" aria-label="もんめためたもん [HYPER]">もんめためたもん</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5629.html" aria-label="夏の匂い。キミの残像。 ft. Kanae Asaba [HYPER]">夏の匂い。キミの残像。 ft. Kanae Asaba</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5324.html" aria-label="次葉 -turn the page- [HYPER]">次葉 -turn the page-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5560.html" aria-label="電子になりたい [HYPER]">電子になりたい</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup3">
+          <h2 id="predSummaryGroup3" class="pred-summary__heading" style="--numeric-color:rgb(122, 105, 150)">8.4</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup3">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5190.html" aria-label="■□模様 [HYPER]">■□模様</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/184.html" aria-label="Ah Hah Yeah [HYPER]">Ah Hah Yeah</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/278.html" aria-label="Almace [HYPER]">Almace</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/342.html" aria-label="Amor De Verao [HYPER]">Amor De Verao</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/581.html" aria-label="Attitude [HYPER]">Attitude</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/736.html" aria-label="beatAffection [HYPER]">beatAffection</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/766.html" aria-label="Best of Me [HYPER]">Best of Me</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/890.html" aria-label="BRAVE OUT [HYPER]">BRAVE OUT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1146.html" aria-label="connective [ANOTHER]">connective</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1494.html" aria-label="Eine Haube ～聖地の果てにあるもの～ [HYPER]">Eine Haube ～聖地の果てにあるもの～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1541.html" aria-label="EMPTY OF THE SKY [ANOTHER]">EMPTY OF THE SKY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1622.html" aria-label="Expanded !! [HYPER]">Expanded !!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1653.html" aria-label="Fantasia [HYPER]">Fantasia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1827.html" aria-label="Game Changers [HYPER]">Game Changers</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2125.html" aria-label="HORIZON BEATZ [HYPER]">HORIZON BEATZ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2303.html" aria-label="into the battlefield [HYPER]">into the battlefield</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2488.html" aria-label="LETHEBOLG ～双神威に斬り咲けり～ [HYPER]">LETHEBOLG ～双神威に斬り咲けり～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2509.html" aria-label="Lift Us High [HYPER]">Lift Us High</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2749.html" aria-label="Midnight Drive [HYPER]">Midnight Drive</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2976.html" aria-label="nostos [HYPER]">nostos</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3095.html" aria-label="PAPAYAPA BASS [HYPER]">PAPAYAPA BASS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/602.html" aria-label="ＰＡＳＴＥＬＩＳＭ [HYPER]">ＰＡＳＴＥＬＩＳＭ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3537.html" aria-label="route 80s [HYPER]">route 80s</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3700.html" aria-label="Several Words [HYPER]">Several Words</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3988.html" aria-label="Stepper [HYPER]">Stepper</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/4468.html" aria-label="VANESSA [NORMAL]">VANESSA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5171.html" aria-label="グラナダの風 [HYPER]">グラナダの風</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5253.html" aria-label="サヨナラ・ヘヴン-Celtic Chip Dance Mix- [HYPER]">サヨナラ・ヘヴン-Celtic Chip Dance Mix-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5857.html" aria-label="ミストレス・アンに花束を [ANOTHER]">ミストレス・アンに花束を</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5904.html" aria-label="メイメツ、フラグメンツ [HYPER]">メイメツ、フラグメンツ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5623.html" aria-label="夏色のセレナーデ [HYPER]">夏色のセレナーデ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/655.html" aria-label="我ら完全無敵のアイドル!! [HYPER]">我ら完全無敵のアイドル!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5952.html" aria-label="楽園追放 [HYPER]">楽園追放</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5512.html" aria-label="月とミルク [HYPER]">月とミルク</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5794.html" aria-label="閉塞的フレーション [HYPER]">閉塞的フレーション</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5923.html" aria-label="勇者 [HYPER]">勇者</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup4">
+          <h2 id="predSummaryGroup4" class="pred-summary__heading" style="--numeric-color:rgb(143, 107, 129)">8.5</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup4">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4817.html" aria-label="250bpm [HYPER]">250bpm</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/140.html" aria-label="Aeterna [HYPER]">Aeterna</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/354.html" aria-label="AMRITA -不滅ノ花- [HYPER]">AMRITA -不滅ノ花-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1056.html" aria-label="Chemical Cookie [HYPER]">Chemical Cookie</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1088.html" aria-label="Cleopatrysm [HYPER]">Cleopatrysm</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1272.html" aria-label="DAZZLE ATTACK [HYPER]">DAZZLE ATTACK</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/1378.html" aria-label="Do it!! Do it!! [NORMAL]">Do it!! Do it!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1399.html" aria-label="Don&#39;t let it go [HYPER]">Don&#39;t let it go</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1530.html" aria-label="EMOTiON TRiPPER [HYPER]">EMOTiON TRiPPER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1582.html" aria-label="Euphoric Lagoon [HYPER]">Euphoric Lagoon</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1641.html" aria-label="Fading Stars [HYPER]">Fading Stars</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1885.html" aria-label="GHOST [HYPER]">GHOST</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/179.html" aria-label="Good Looking [HYPER]">Good Looking</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2586.html" aria-label="LOVE B.B.B [HYPER]">LOVE B.B.B</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2618.html" aria-label="Lucky Days [HYPER]">Lucky Days</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/245.html" aria-label="MVP [HYPER]">MVP</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2958.html" aria-label="No Limit 2 dAnce feat. 大山愛未 [HYPER]">No Limit 2 dAnce feat. 大山愛未</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3027.html" aria-label="Only for now [HYPER]">Only for now</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3165.html" aria-label="PIRATES BLADE [HYPER]">PIRATES BLADE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3212.html" aria-label="Praludium [HYPER]">Praludium</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3236.html" aria-label="PROMISE FOR LIFE [ANOTHER]">PROMISE FOR LIFE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3306.html" aria-label="R5 [HYPER]">R5</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3337.html" aria-label="Rainstorm [HYPER]">Rainstorm</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3614.html" aria-label="scar in the earth [ANOTHER]">scar in the earth</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3633.html" aria-label="SCORE [HYPER]">SCORE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3724.html" aria-label="Shining World [HYPER]">Shining World</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3809.html" aria-label="smooooch・∀・ (Snail&#39;s House Remix) [HYPER]">smooooch・∀・ (Snail&#39;s House Remix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3823.html" aria-label="Snow Goose [HYPER]">Snow Goose</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3898.html" aria-label="SPARK IN THE NIGHT [HYPER]">SPARK IN THE NIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3901.html" aria-label="Sparkle Smilin&#39; [HYPER]">Sparkle Smilin&#39;</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3913.html" aria-label="SPEED DEMON [HYPER]">SPEED DEMON</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3964.html" aria-label="starmine [HYPER]">starmine</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3968.html" aria-label="State Of The Art [HYPER]">State Of The Art</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4054.html" aria-label="Surf on the Light [HYPER]">Surf on the Light</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4125.html" aria-label="Technicolour Dreams [HYPER]">Technicolour Dreams</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4258.html" aria-label="Theory [HYPER]">Theory</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4308.html" aria-label="TITANIUM RIDERS [HYPER]">TITANIUM RIDERS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4342.html" aria-label="toy boxer [HYPER]">toy boxer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4374.html" aria-label="Tripping Jumping [HYPER]">Tripping Jumping</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4479.html" aria-label="Ventriloquist [HYPER]">Ventriloquist</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/4556.html" aria-label="VOX UP [NORMAL]">VOX UP</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4640.html" aria-label="With You [HYPER]">With You</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4680.html" aria-label="XANADU OF TWO [HYPER]">XANADU OF TWO</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4888.html" aria-label="アクマフカ [HYPER]">アクマフカ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/457.html" aria-label="エクスプロウル [HYPER]">エクスプロウル</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/463.html" aria-label="えだまめカレークッキング [HYPER]">えだまめカレークッキング</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4975.html" aria-label="エディブルフラワーの独白 [HYPER]">エディブルフラワーの独白</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5120.html" aria-label="かわいいだけじゃだめですか？ [HYPER]">かわいいだけじゃだめですか？</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/498.html" aria-label="きみのせかい [HYPER]">きみのせかい</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/507.html" aria-label="きゅうくらりん [HYPER]">きゅうくらりん</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5180.html" aria-label="クルクル☆ラブ～Opioid Peptide MIX～ [HYPER]">クルクル☆ラブ～Opioid Peptide MIX～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5221.html" aria-label="コスモス [HYPER]">コスモス</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5607.html" aria-label="ナイトフィクション [HYPER]">ナイトフィクション</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/595.html" aria-label="ハオ [HYPER]">ハオ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5820.html" aria-label="ポラリスノウタ [HYPER]">ポラリスノウタ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6058.html" aria-label="メルト CPK! Remix (初音ミク ver.) [HYPER]">メルト CPK! Remix (初音ミク ver.)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5118.html" aria-label="華麗なる！音戯探偵ひなビタ [HYPER]">華麗なる！音戯探偵ひなビタ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/425.html" aria-label="朱と碧のランページ [HYPER]">朱と碧のランページ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5320.html" aria-label="純真可憐デザイア [HYPER]">純真可憐デザイア</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5102.html" aria-label="神っぽいな [HYPER]">神っぽいな</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5749.html" aria-label="百恋ラブラスター [HYPER]">百恋ラブラスター</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6033.html" aria-label="罠 [HYPER]">罠</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup5">
+          <h2 id="predSummaryGroup5" class="pred-summary__heading" style="--numeric-color:rgb(164, 109, 107)">8.6</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup5">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4267.html" aria-label="(This Is Not) The Angels [HYPER]">(This Is Not) The Angels</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4850.html" aria-label="50th Memorial Songs -二人の時 ～under the cherry blossoms～- [HYPER]">50th Memorial Songs -二人の時 ～under the cherry blossoms～-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4785.html" aria-label="1001 -ESCAPE- [HYPER]">1001 -ESCAPE-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/226.html" aria-label="ALBA -黎明- [HYPER]">ALBA -黎明-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/828.html" aria-label="Bloom [HYPER]">Bloom</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/893.html" aria-label="Brave Spirits [HYPER]">Brave Spirits</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/905.html" aria-label="Breaking the ground [HYPER]">Breaking the ground</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/966.html" aria-label="CAN&#39;T STOP FALLIN&#39;IN LOVE [HYPER]">CAN&#39;T STOP FALLIN&#39;IN LOVE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/979.html" aria-label="CaptivAte～裁き～ [HYPER]">CaptivAte～裁き～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/1216.html" aria-label="D [NORMAL]">D</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1253.html" aria-label="Darling my LUV [ANOTHER]">Darling my LUV</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1491.html" aria-label="Egret and Willow [HYPER]">Egret and Willow</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1563.html" aria-label="era (step mix) [HYPER]">era (step mix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1575.html" aria-label="Erosion Mark [HYPER]">Erosion Mark</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1598.html" aria-label="Everlasting Last [HYPER]">Everlasting Last</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1667.html" aria-label="Farewell to Marrakech [HYPER]">Farewell to Marrakech</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/137.html" aria-label="FERMI PARADOX [HYPER]">FERMI PARADOX</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1746.html" aria-label="Fly you to the star [HYPER]">Fly you to the star</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1807.html" aria-label="FUTURE is Dead [HYPER]">FUTURE is Dead</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1851.html" aria-label="GENERATE feat.綾倉盟 [HYPER]">GENERATE feat.綾倉盟</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/167.html" aria-label="get set mind [HYPER]">get set mind</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2057.html" aria-label="HAT TRICK [HYPER]">HAT TRICK</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2110.html" aria-label="Hold My Hand [HYPER]">Hold My Hand</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2274.html" aria-label="Infinity Mirror [HYPER]">Infinity Mirror</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2468.html" aria-label="Leaving... [HYPER]">Leaving...</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2574.html" aria-label="Lost wing at.0 [HYPER]">Lost wing at.0</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2768.html" aria-label="minimalian [HYPER]">minimalian</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2828.html" aria-label="Music is The Answer [HYPER]">Music is The Answer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2873.html" aria-label="NEEDLESS MY LOVE FOR YOU [HYPER]">NEEDLESS MY LOVE FOR YOU</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2980.html" aria-label="Nothing but Theory [HYPER]">Nothing but Theory</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3030.html" aria-label="Onyx [HYPER]">Onyx</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3078.html" aria-label="Override [HYPER]">Override</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3101.html" aria-label="Para siempre [HYPER]">Para siempre</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3159.html" aria-label="Pink Rose [ANOTHER]">Pink Rose</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3215.html" aria-label="Presto [HYPER]">Presto</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3214.html" aria-label="Presto [ANOTHER]">Presto</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3426.html" aria-label="Remedy feat. Kanae Asaba [HYPER]">Remedy feat. Kanae Asaba</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3432.html" aria-label="REPLAY [HYPER]">REPLAY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3492.html" aria-label="Rock It [HYPER]">Rock It</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3501.html" aria-label="Romanticが止まらない [HYPER]">Romanticが止まらない</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3531.html" aria-label="Roulette [HYPER]">Roulette</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3574.html" aria-label="SA.YO.NA.RA. SUPER STAR [HYPER]">SA.YO.NA.RA. SUPER STAR</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/323.html" aria-label="Secret Rouge [HYPER]">Secret Rouge</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3758.html" aria-label="Silly Love [HYPER]">Silly Love</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3762.html" aria-label="Silvia Drive [HYPER]">Silvia Drive</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3935.html" aria-label="SPLASH!!!!!!!!! [HYPER]">SPLASH!!!!!!!!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3973.html" aria-label="Stay my side [ANOTHER]">Stay my side</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3977.html" aria-label="Steel Edge [HYPER]">Steel Edge</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4120.html" aria-label="Take My Life [HYPER]">Take My Life</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4239.html" aria-label="The Sky of Sadness [HYPER]">The Sky of Sadness</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4486.html" aria-label="Vermilion [HYPER]">Vermilion</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/401.html" aria-label="Vibing! Shake it! [HYPER]">Vibing! Shake it!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4549.html" aria-label="Voo Doo Bamboleo [HYPER]">Voo Doo Bamboleo</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4578.html" aria-label="WAR GAME [HYPER]">WAR GAME</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4668.html" aria-label="Wuv U [HYPER]">Wuv U</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4765.html" aria-label="ZEROIN ON THE LIGHT [HYPER]">ZEROIN ON THE LIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4902.html" aria-label="アタシ完全絶対正義ちゃん！ [HYPER]">アタシ完全絶対正義ちゃん！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5025.html" aria-label="お願いアインシュタイン [HYPER]">お願いアインシュタイン</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5075.html" aria-label="カジノファイヤーことみちゃん [HYPER]">カジノファイヤーことみちゃん</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/503.html" aria-label="ギャ・ギャ・ギャ・ギャラクシー！ [HYPER]">ギャ・ギャ・ギャ・ギャラクシー！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5154.html" aria-label="ギョギョっと人魚 爆婚ブライダル [HYPER]">ギョギョっと人魚 爆婚ブライダル</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5313.html" aria-label="シュッパツシンコウ・シサカンコ [HYPER]">シュッパツシンコウ・シサカンコ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5371.html" aria-label="シンデレラ [HYPER]">シンデレラ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5680.html" aria-label="バスルーム ロマンス [HYPER]">バスルーム ロマンス</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5912.html" aria-label="めでてえ [HYPER]">めでてえ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5515.html" aria-label="月と夢の跡 ft. マナ [HYPER]">月と夢の跡 ft. マナ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5160.html" aria-label="口カラ凸ゲキ [HYPER]">口カラ凸ゲキ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/537.html" aria-label="消極的セツナイズム [HYPER]">消極的セツナイズム</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5468.html" aria-label="打打打打打打打打打打 [HYPER]">打打打打打打打打打打</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/635.html" aria-label="無双 [HYPER]">無双</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5202.html" aria-label="恋する☆宇宙戦争っ！！ [HYPER]">恋する☆宇宙戦争っ！！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/5665.html" aria-label="儚キ戀ノ幻想譚 [NORMAL]">儚キ戀ノ幻想譚</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup6">
+          <h2 id="predSummaryGroup6" class="pred-summary__heading" style="--numeric-color:rgb(185, 110, 86)">8.7</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup6">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5737.html" aria-label="!Viva! [HYPER]">!Viva!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/267.html" aria-label="ALL RIGHT [HYPER]">ALL RIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/336.html" aria-label="AMICABLE [HYPER]">AMICABLE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/538.html" aria-label="As You Want [HYPER]">As You Want</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/733.html" aria-label="Beat Radiance [HYPER]">Beat Radiance</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/739.html" aria-label="beatchic☆仮面～好き、でいさせて～ [HYPER]">beatchic☆仮面～好き、でいさせて～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/834.html" aria-label="BLOSSOM [HYPER]">BLOSSOM</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/863.html" aria-label="BLUST OF WIND [HYPER]">BLUST OF WIND</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/43.html" aria-label="Butterfly Twist [HYPER]">Butterfly Twist</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/960.html" aria-label="CALL [ANOTHER]">CALL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1022.html" aria-label="Central Station [HYPER]">Central Station</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1248.html" aria-label="Danza Aestas [HYPER]">Danza Aestas</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1269.html" aria-label="DAYDREAMER [HYPER]">DAYDREAMER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1280.html" aria-label="Dazzlin&#39; Darlin-秋葉工房mix- [HYPER]">Dazzlin&#39; Darlin-秋葉工房mix-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1380.html" aria-label="do the thing feat. Kanae Asaba [HYPER]">do the thing feat. Kanae Asaba</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/113.html" aria-label="ELYSIUM [HYPER]">ELYSIUM</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1632.html" aria-label="EXTREME MACH COLLIDER [HYPER]">EXTREME MACH COLLIDER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6084.html" aria-label="FIZZY FIZZY POP [HYPER]">FIZZY FIZZY POP</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1844.html" aria-label="Geirskogul [HYPER]">Geirskogul</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1925.html" aria-label="Globe Glitter [HYPER]">Globe Glitter</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1975.html" aria-label="Golden Palms [HYPER]">Golden Palms</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1978.html" aria-label="GRADIUS -FULL SPEED- [HYPER]">GRADIUS -FULL SPEED-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2036.html" aria-label="Hard Breaker [HYPER]">Hard Breaker</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2456.html" aria-label="Last Message [HYPER]">Last Message</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2734.html" aria-label="Mermaid girl [HYPER]">Mermaid girl</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2843.html" aria-label="N.O. [HYPER]">N.O.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2900.html" aria-label="never… [ANOTHER]">never…</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2989.html" aria-label="Nyan Nyan University [HYPER]">Nyan Nyan University</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3067.html" aria-label="OVER TIME [ANOTHER]">OVER TIME</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3171.html" aria-label="planarian [HYPER]">planarian</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3407.html" aria-label="Re:GENERATION [HYPER]">Re:GENERATION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3466.html" aria-label="RISE [HYPER]">RISE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3543.html" aria-label="Rowdy [HYPER]">Rowdy</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3565.html" aria-label="S!ck [HYPER]">S!ck</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6099.html" aria-label="Second Heaven(Mamonis Remix) [HYPER]">Second Heaven(Mamonis Remix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3706.html" aria-label="Shadow World [HYPER]">Shadow World</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3805.html" aria-label="smooooch・∀・ [HYPER]">smooooch・∀・</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3832.html" aria-label="So Fabulous !! [HYPER]">So Fabulous !!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3863.html" aria-label="sometime [ANOTHER]">sometime</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3889.html" aria-label="SPACE FIGHT [HYPER]">SPACE FIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4026.html" aria-label="Sugarplum [HYPER]">Sugarplum</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4137.html" aria-label="Temple of Anubis [HYPER]">Temple of Anubis</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4147.html" aria-label="The Best of Both Worlds [HYPER]">The Best of Both Worlds</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4189.html" aria-label="THE EARTH LIGHT [ANOTHER]">THE EARTH LIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4193.html" aria-label="THE FALLEN [HYPER]">THE FALLEN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4255.html" aria-label="The Wind of China Express(The 4th Mashup) [HYPER]">The Wind of China Express(The 4th Mashup)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4273.html" aria-label="thunder [HYPER]">thunder</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/4384.html" aria-label="Tropical April [NORMAL]">Tropical April</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4574.html" aria-label="Wanna Party? [ANOTHER]">Wanna Party?</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4593.html" aria-label="Watermelon Explosion [HYPER]">Watermelon Explosion</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4642.html" aria-label="With your Smile [ANOTHER]">With your Smile</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4722.html" aria-label="yellow head joe [HYPER]">yellow head joe</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4742.html" aria-label="ZED [HYPER]">ZED</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5164.html" aria-label="グッバイ宣言 [HYPER]">グッバイ宣言</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5217.html" aria-label="ここからよろしく大作戦143 [HYPER]">ここからよろしく大作戦143</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5307.html" aria-label="シャムシールの舞 [HYPER]">シャムシールの舞</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5459.html" aria-label="たからもの [HYPER]">たからもの</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5686.html" aria-label="バッドエンド・シンドローム [HYPER]">バッドエンド・シンドローム</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5962.html" aria-label="ラブキラ☆スプラッシュ [HYPER]">ラブキラ☆スプラッシュ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4934.html" aria-label="異心前進♪ぴょんぴょんぴょん [HYPER]">異心前進♪ぴょんぴょんぴょん</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5236.html" aria-label="罪過の聖堂 [HYPER]">罪過の聖堂</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5051.html" aria-label="蛇神 [HYPER]">蛇神</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/5311.html" aria-label="終焔のClaudia [NORMAL]">終焔のClaudia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5870.html" aria-label="水無月の雫 ft. 小林まな [HYPER]">水無月の雫 ft. 小林まな</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5455.html" aria-label="太陽～T・A・I・Y・O～ [HYPER]">太陽～T・A・I・Y・O～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/569.html" aria-label="弾幕信仰 [HYPER]">弾幕信仰</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/562.html" aria-label="断罪の一花 [HYPER]">断罪の一花</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5484.html" aria-label="中華急行 [HYPER]">中華急行</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5635.html" aria-label="虹色 [HYPER]">虹色</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5210.html" aria-label="恋はどう？モロ◎波動OK☆方程式!! [HYPER]">恋はどう？モロ◎波動OK☆方程式!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6026.html" aria-label="惑星☆ロリポップ [HYPER]">惑星☆ロリポップ</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup7">
+          <h2 id="predSummaryGroup7" class="pred-summary__heading" style="--numeric-color:rgb(207, 112, 65)">8.8</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup7">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4842.html" aria-label="50th Memorial Songs -Beginning Story- [HYPER]">50th Memorial Songs -Beginning Story-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/134.html" aria-label="Aegis [HYPER]">Aegis</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/499.html" aria-label="Arcana [HYPER]">Arcana</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4965.html" aria-label="ATHER [HYPER]">ATHER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/716.html" aria-label="Be OK [HYPER]">Be OK</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/742.html" aria-label="beatonic nation [HYPER]">beatonic nation</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/748.html" aria-label="Beautiful Harmony (IIDX Mix) [HYPER]">Beautiful Harmony (IIDX Mix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/800.html" aria-label="BLACK JACKAL [HYPER]">BLACK JACKAL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/813.html" aria-label="Blaze it UP! [HYPER]">Blaze it UP!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1076.html" aria-label="Chronos [HYPER]">Chronos</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1176.html" aria-label="Cradle [HYPER]">Cradle</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1188.html" aria-label="crew [HYPER]">crew</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1195.html" aria-label="CROSSROAD ～Left Story～ [HYPER]">CROSSROAD ～Left Story～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1233.html" aria-label="Daisuke [HYPER]">Daisuke</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1554.html" aria-label="Engraved Mark [HYPER]">Engraved Mark</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6079.html" aria-label="ESPRIT ONE [HYPER]">ESPRIT ONE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1713.html" aria-label="FLARE -炎舞- ft.Nana Takahashi [HYPER]">FLARE -炎舞- ft.Nana Takahashi</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1771.html" aria-label="FREEDOM [HYPER]">FREEDOM</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/1814.html" aria-label="G2 [NORMAL]">G2</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1882.html" aria-label="Get&#39;em up to R.A.V.E [HYPER]">Get&#39;em up to R.A.V.E</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2025.html" aria-label="Happy Wedding [ANOTHER]">Happy Wedding</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2119.html" aria-label="Honey Trap [HYPER]">Honey Trap</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2193.html" aria-label="I&#39;m so Happy [HYPER]">I&#39;m so Happy</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2211.html" aria-label="If [HYPER]">If</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2349.html" aria-label="Just Gimme [HYPER]">Just Gimme</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2678.html" aria-label="MARIA (I believe... ) [HYPER]">MARIA (I believe... )</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2924.html" aria-label="Next Level [HYPER]">Next Level</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2970.html" aria-label="Non Stop Rock [HYPER]">Non Stop Rock</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2986.html" aria-label="NPC World [HYPER]">NPC World</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3009.html" aria-label="On the FM [HYPER]">On the FM</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3110.html" aria-label="PARANOIA survivor MAX [HYPER]">PARANOIA survivor MAX</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3140.html" aria-label="Pharaoh [HYPER]">Pharaoh</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3174.html" aria-label="PLASMA [HYPER]">PLASMA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3234.html" aria-label="Prohibited Props [HYPER]">Prohibited Props</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3559.html" aria-label="Ruler or Loser [HYPER]">Ruler or Loser</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3580.html" aria-label="Sakura Mirage [HYPER]">Sakura Mirage</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3586.html" aria-label="sakura storm [HYPER]">sakura storm</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/329.html" aria-label="Shirdal [HYPER]">Shirdal</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3730.html" aria-label="Shiva [HYPER]">Shiva</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3907.html" aria-label="SPECIAL SUMMER CAMPAIGN! [HYPER]">SPECIAL SUMMER CAMPAIGN!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3927.html" aria-label="Spin the disc [ANOTHER]">Spin the disc</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3940.html" aria-label="Squeeze [HYPER]">Squeeze</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3946.html" aria-label="STAR FIELD [HYPER]">STAR FIELD</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4021.html" aria-label="Substance [HYPER]">Substance</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4045.html" aria-label="Super Duper Racers [HYPER]">Super Duper Racers</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4099.html" aria-label="Synergy For Angels [HYPER]">Synergy For Angels</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4232.html" aria-label="THE SHINING POLARIS [ANOTHER]">THE SHINING POLARIS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4312.html" aria-label="TITANS RETURN [HYPER]">TITANS RETURN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6104.html" aria-label="Wizards! [HYPER]">Wizards!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4718.html" aria-label="yamabiko (SINOBUZ Edition) [HYPER]">yamabiko (SINOBUZ Edition)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/471.html" aria-label="オッドラヴィ [HYPER]">オッドラヴィ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5080.html" aria-label="かずあそび [ANOTHER]">かずあそび</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5248.html" aria-label="サヨナラ・ヘヴン [ANOTHER]">サヨナラ・ヘヴン</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/553.html" aria-label="スキッテイエェエエェ!!!! [NORMAL]">スキッテイエェエエェ!!!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5442.html" aria-label="それが、ボクの使命～レスキュー隊長 メンキュー～ [HYPER]">それが、ボクの使命～レスキュー隊長 メンキュー～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5582.html" aria-label="ドッキン☆サマーあばんちゅーる [HYPER]">ドッキン☆サマーあばんちゅーる</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5864.html" aria-label="ミッドナイト☆WAR [HYPER]">ミッドナイト☆WAR</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5977.html" aria-label="リグレット [HYPER]">リグレット</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5699.html" aria-label="華爛漫 -Flowers- [HYPER]">華爛漫 -Flowers-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5213.html" aria-label="高高度降下低高度開傘 [HYPER]">高高度降下低高度開傘</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/525.html" aria-label="最強頂戴girl [HYPER]">最強頂戴girl</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5331.html" aria-label="少女アリスと箱庭幻想コンチェルト [HYPER]">少女アリスと箱庭幻想コンチェルト</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5334.html" aria-label="湘南ロンリーMIDNIGHT RAIN [HYPER]">湘南ロンリーMIDNIGHT RAIN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/543.html" aria-label="進捗ダメダメです [HYPER]">進捗ダメダメです</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6002.html" aria-label="流桜ノ門 [HYPER]">流桜ノ門</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5408.html" aria-label="零 - ZERO - [HYPER]">零 - ZERO -</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6020.html" aria-label="錬成人間トリコロイダー [HYPER]">錬成人間トリコロイダー</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup8">
+          <h2 id="predSummaryGroup8" class="pred-summary__heading" style="--numeric-color:rgb(228, 113, 43)">8.9</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup8">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4846.html" aria-label="50th Memorial Songs -Flagship medley- [HYPER]">50th Memorial Songs -Flagship medley-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/360.html" aria-label="ANAGMA [HYPER]">ANAGMA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/586.html" aria-label="Aublia [HYPER]">Aublia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/838.html" aria-label="Blue Bird feat. Kanae Asaba [ANOTHER]">Blue Bird feat. Kanae Asaba</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1025.html" aria-label="Chain of pain [HYPER]">Chain of pain</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1098.html" aria-label="Close my Eyes for Me [HYPER]">Close my Eyes for Me</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1179.html" aria-label="Cranberry City ft. Luschel [HYPER]">Cranberry City ft. Luschel</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1299.html" aria-label="Deep Sea Mystery [HYPER]">Deep Sea Mystery</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1471.html" aria-label="e-motion 2003  -romantic extra- [HYPER]">e-motion 2003  -romantic extra-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1484.html" aria-label="Echoes of Sunfall [HYPER]">Echoes of Sunfall</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1507.html" aria-label="elemental bender feat. Kanae Asaba [ANOTHER]">elemental bender feat. Kanae Asaba</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1787.html" aria-label="Frisk And Squeak [HYPER]">Frisk And Squeak</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1900.html" aria-label="GIGA VIOLATE [HYPER]">GIGA VIOLATE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1981.html" aria-label="GRADIUS 2012 [HYPER]">GRADIUS 2012</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2045.html" aria-label="Harmony and Lovely [HYPER]">Harmony and Lovely</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2048.html" aria-label="Hat Surprise [HYPER]">Hat Surprise</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2073.html" aria-label="HELL SCAPER -Last Escape Remix- [HYPER]">HELL SCAPER -Last Escape Remix-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2082.html" aria-label="Here We Are [HYPER]">Here We Are</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2135.html" aria-label="Hydrogen Blueback [HYPER]">Hydrogen Blueback</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2245.html" aria-label="In the Blackest Den [HYPER]">In the Blackest Den</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/2292.html" aria-label="Innocent Walls [NORMAL]">Innocent Walls</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2306.html" aria-label="Into The Madness [HYPER]">Into The Madness</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2473.html" aria-label="LESSON 5 [HYPER]">LESSON 5</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2552.html" aria-label="Little Star [HYPER]">Little Star</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2891.html" aria-label="Neonlights [HYPER]">Neonlights</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2898.html" aria-label="Never Fade Away [HYPER]">Never Fade Away</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/2965.html" aria-label="No.13 [NORMAL]">No.13</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2983.html" aria-label="Nowhere [HYPER]">Nowhere</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2995.html" aria-label="O/D*20 [HYPER]">O/D*20</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/271.html" aria-label="PIT A PAT [HYPER]">PIT A PAT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3508.html" aria-label="R∞tAge [HYPER]">R∞tAge</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/3310.html" aria-label="ra&#39;am [NORMAL]">ra&#39;am</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3349.html" aria-label="Raspberry Heart(English version) [HYPER]">Raspberry Heart(English version)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3694.html" aria-label="Set U Free feat. Kanae Asaba [HYPER]">Set U Free feat. Kanae Asaba</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3870.html" aria-label="Sorrows [HYPER]">Sorrows</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3961.html" aria-label="STARLIGHT JUNCTION [HYPER]">STARLIGHT JUNCTION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4005.html" aria-label="STRAIGHT TO THE STARS [HYPER]">STRAIGHT TO THE STARS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4031.html" aria-label="Summerblue [HYPER]">Summerblue</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4264.html" aria-label="This is Love [HYPER]">This is Love</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4361.html" aria-label="TRIP THE DEEP [HYPER]">TRIP THE DEEP</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4470.html" aria-label="vault of heaven [HYPER]">vault of heaven</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4505.html" aria-label="Violet Pulse [HYPER]">Violet Pulse</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4537.html" aria-label="Volcanic Dragon [HYPER]">Volcanic Dragon</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4619.html" aria-label="Wing of Hearts [HYPER]">Wing of Hearts</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4647.html" aria-label="Wolf 1061 [HYPER]">Wolf 1061</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5955.html" aria-label="ラストセンチュリーメランコリック [HYPER]">ラストセンチュリーメランコリック</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6060.html" aria-label="三日天下モンキー [HYPER]">三日天下モンキー</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5378.html" aria-label="水上の提督(Short mix from 幻想水滸伝V) [HYPER]">水上の提督(Short mix from 幻想水滸伝V)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5811.html" aria-label="牧神笛吹きて [HYPER]">牧神笛吹きて</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup9">
+          <h2 id="predSummaryGroup9" class="pred-summary__heading" style="--numeric-color:rgb(249, 115, 22)">9.0</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup9">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/42.html" aria-label="ABSOLUTE [HYPER]">ABSOLUTE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/81.html" aria-label="ACCELERATE [HYPER]">ACCELERATE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/128.html" aria-label="Advent Infamous [HYPER]">Advent Infamous</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/146.html" aria-label="AFRO KNUCKLE [HYPER]">AFRO KNUCKLE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/544.html" aria-label="Ascalon [HYPER]">Ascalon</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/605.html" aria-label="AVE DE RAPINA [HYPER]">AVE DE RAPINA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/687.html" aria-label="BALLAD THE FEATHERS [ANOTHER]">BALLAD THE FEATHERS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/745.html" aria-label="BEAUTIFUL ANGEL [HYPER]">BEAUTIFUL ANGEL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/760.html" aria-label="Believe in you [HYPER]">Believe in you</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/849.html" aria-label="Blue Rain [HYPER]">Blue Rain</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/886.html" aria-label="BRAVE GLOW [HYPER]">BRAVE GLOW</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/983.html" aria-label="CaptivAte～裁き～(SUBLIME TECHNO MIX) [HYPER]">CaptivAte～裁き～(SUBLIME TECHNO MIX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1008.html" aria-label="Catch Me [HYPER]">Catch Me</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1432.html" aria-label="DREAM OF SPACE UFO ABDUCTION [HYPER]">DREAM OF SPACE UFO ABDUCTION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1523.html" aria-label="Emera [HYPER]">Emera</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1613.html" aria-label="EXE [HYPER]">EXE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1643.html" aria-label="fairy cocktail [ANOTHER]">fairy cocktail</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1755.html" aria-label="foreplay [HYPER]">foreplay</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1873.html" aria-label="GET UP AGAIN [HYPER]">GET UP AGAIN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2018.html" aria-label="Halfway of promise [HYPER]">Halfway of promise</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2157.html" aria-label="Hypersonik [HYPER]">Hypersonik</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2166.html" aria-label="I am [HYPER]">I am</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2227.html" aria-label="illuminate [HYPER]">illuminate</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2379.html" aria-label="KEY [HYPER]">KEY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2459.html" aria-label="Lawes&#39;s Parotia [HYPER]">Lawes&#39;s Parotia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2795.html" aria-label="Monkey Dance &#39;09 [HYPER]">Monkey Dance &#39;09</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2840.html" aria-label="n&#39;pa pa BBQ [HYPER]">n&#39;pa pa BBQ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3092.html" aria-label="pandora [HYPER]">pandora</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3222.html" aria-label="Programmed Genom [HYPER]">Programmed Genom</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3378.html" aria-label="Red Determination [HYPER]">Red Determination</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3609.html" aria-label="SAY BAY [HYPER]">SAY BAY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3657.html" aria-label="Second Heaven [HYPER]">Second Heaven</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3709.html" aria-label="Shamshir [HYPER]">Shamshir</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3736.html" aria-label="SHOOTING STAR [HYPER]">SHOOTING STAR</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3892.html" aria-label="Space Time [HYPER]">Space Time</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3943.html" aria-label="STAR BEAT [HYPER]">STAR BEAT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4072.html" aria-label="Sweet Sweet Magic [HYPER]">Sweet Sweet Magic</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4108.html" aria-label="TA・DA ☆ YO・SHI [HYPER]">TA・DA ☆ YO・SHI</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4131.html" aria-label="TECHNOPHOBIA [HYPER]">TECHNOPHOBIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4199.html" aria-label="The Hope of Tomorrow [HYPER]">The Hope of Tomorrow</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4245.html" aria-label="The Story Begins [HYPER]">The Story Begins</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4407.html" aria-label="Uh-Oh [HYPER]">Uh-Oh</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4438.html" aria-label="Urban Constellations [HYPER]">Urban Constellations</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4542.html" aria-label="Voltage (feat. Hidemaru) [ANOTHER]">Voltage (feat. Hidemaru)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4634.html" aria-label="WISH(EUROBEAT MIX) [HYPER]">WISH(EUROBEAT MIX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5563.html" aria-label="Ｘ↑Ｘ↓ [HYPER]">Ｘ↑Ｘ↓</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5010.html" aria-label="お米の美味しい炊き方、そしてお米を食べることによるその効果。 [HYPER]">お米の美味しい炊き方、そしてお米を食べることによるその効果。</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5946.html" aria-label="ラキラキ [HYPER]">ラキラキ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5625.html" aria-label="夏風邪デスコ [HYPER]">夏風邪デスコ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4881.html" aria-label="蒼い衝動 [ANOTHER]">蒼い衝動</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5988.html" aria-label="龍と少女とデコヒーレンス [HYPER]">龍と少女とデコヒーレンス</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup10">
+          <h2 id="predSummaryGroup10" class="pred-summary__heading" style="--numeric-color:rgb(226, 120, 27)">9.1</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup10">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4787.html" aria-label="19,November [ANOTHER]">19,November</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/47.html" aria-label="ABSOLUTE (kors k Remix) [HYPER]">ABSOLUTE (kors k Remix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/188.html" aria-label="Air Bell [ANOTHER]">Air Bell</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/989.html" aria-label="Caramel Pain [ANOTHER]">Caramel Pain</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1199.html" aria-label="CUE CUE RESCUE [HYPER]">CUE CUE RESCUE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1551.html" aria-label="Energy Drive [HYPER]">Energy Drive</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2151.html" aria-label="HYPER EUROBEAT (2DX style) [HYPER]">HYPER EUROBEAT (2DX style)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2323.html" aria-label="IXION [HYPER]">IXION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2328.html" aria-label="Jam&amp;Marmalade [ANOTHER]">Jam&amp;Marmalade</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2528.html" aria-label="lights [ANOTHER]">lights</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/239.html" aria-label="Mighty Cutie [HYPER]">Mighty Cutie</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2784.html" aria-label="MOCHIMOCHI DREAMIN!! [HYPER]">MOCHIMOCHI DREAMIN!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3084.html" aria-label="P.O.W.E.R. [HYPER]">P.O.W.E.R.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3199.html" aria-label="POODLE [HYPER]">POODLE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3254.html" aria-label="Punch Love 仮面 [HYPER]">Punch Love 仮面</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3288.html" aria-label="Queen&#39;s Tragedy [HYPER]">Queen&#39;s Tragedy</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3364.html" aria-label="Real [HYPER]">Real</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3679.html" aria-label="Sephirot [HYPER]">Sephirot</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3919.html" aria-label="SPEEDY CAT [HYPER]">SPEEDY CAT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4038.html" aria-label="Sun Field [HYPER]">Sun Field</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4063.html" aria-label="Swarm Of Scarabs [HYPER]">Swarm Of Scarabs</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4581.html" aria-label="Warrior [HYPER]">Warrior</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4615.html" aria-label="Why did you go away [HYPER]">Why did you go away</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4948.html" aria-label="うさ☆かめ 大戦争！ [HYPER]">うさ☆かめ 大戦争！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5036.html" aria-label="オレはビートマニア！お前は何マニア？ [HYPER]">オレはビートマニア！お前は何マニア？</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5598.html" aria-label="とろぴかる倶楽部 [HYPER]">とろぴかる倶楽部</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5709.html" aria-label="バビロニア [ANOTHER]">バビロニア</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5198.html" aria-label="月光 [HYPER]">月光</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5092.html" aria-label="合体せよ！ストロングイェーガー！！ (Ryu☆ remix) [HYPER]">合体せよ！ストロングイェーガー！！ (Ryu☆ remix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5594.html" aria-label="取り残された美術(Arranged:HiZuMi) [HYPER]">取り残された美術(Arranged:HiZuMi)</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup11">
+          <h2 id="predSummaryGroup11" class="pred-summary__heading" style="--numeric-color:rgb(204, 125, 32)">9.2</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup11">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/272.html" aria-label="alla turca con passione [HYPER]">alla turca con passione</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/392.html" aria-label="ANDROMEDA [HYPER]">ANDROMEDA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/550.html" aria-label="AsiaN distractive [HYPER]">AsiaN distractive</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/787.html" aria-label="bit mania [ANOTHER]">bit mania</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/917.html" aria-label="Broadbanded [HYPER]">Broadbanded</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1585.html" aria-label="EURO-ROMANCE [HYPER]">EURO-ROMANCE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1675.html" aria-label="Feedback [HYPER]">Feedback</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1733.html" aria-label="Fly Above [ANOTHER]">Fly Above</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1742.html" aria-label="fly through the night [ANOTHER]">fly through the night</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1971.html" aria-label="Golden Horn [HYPER]">Golden Horn</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2004.html" aria-label="GUILTY [HYPER]">GUILTY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2121.html" aria-label="HORIZON [ANOTHER]">HORIZON</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2422.html" aria-label="L&#39;amour et la liberte [HYPER]">L&#39;amour et la liberte</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2741.html" aria-label="METALLIC MIND [HYPER]">METALLIC MIND</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2789.html" aria-label="Monkey Business [HYPER]">Monkey Business</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3074.html" aria-label="Overload Frontier [HYPER]">Overload Frontier</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3119.html" aria-label="passionate fate [HYPER]">passionate fate</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3621.html" aria-label="Scars of FAUNA [HYPER]">Scars of FAUNA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/4000.html" aria-label="stoic [NORMAL]">stoic</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4205.html" aria-label="THE LAST STRIKER [HYPER]">THE LAST STRIKER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5694.html" aria-label="花吹雪 ～ IIDX LIMITED ～ [ANOTHER]">花吹雪 ～ IIDX LIMITED ～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/5618.html" aria-label="嘆きの樹 [NORMAL]">嘆きの樹</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5837.html" aria-label="摩天楼 [HYPER]">摩天楼</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4943.html" aria-label="命の標本 [HYPER]">命の標本</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup12">
+          <h2 id="predSummaryGroup12" class="pred-summary__heading" style="--numeric-color:rgb(181, 129, 38)">9.3</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup12">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/166.html" aria-label="AGEHA [HYPER]">AGEHA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/866.html" aria-label="BOOM BOOM DISCO NIGHT [HYPER]">BOOM BOOM DISCO NIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/914.html" aria-label="BRIGHTNESS DARKNESS [HYPER]">BRIGHTNESS DARKNESS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1018.html" aria-label="CELEBRATE NITE [ANOTHER]">CELEBRATE NITE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1532.html" aria-label="empathy [ANOTHER]">empathy</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1717.html" aria-label="Flash Back 90&#39;s [HYPER]">Flash Back 90&#39;s</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2000.html" aria-label="GRID KNIGHT [HYPER]">GRID KNIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2409.html" aria-label="kors k&#39;s Let&#39;s make an Image Song! [HYPER]">kors k&#39;s Let&#39;s make an Image Song!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2441.html" aria-label="LASER CRUSTER (IGNITE REMIX) [HYPER]">LASER CRUSTER (IGNITE REMIX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2561.html" aria-label="Logic Board [HYPER]">Logic Board</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2697.html" aria-label="MAX LOVE [HYPER]">MAX LOVE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2816.html" aria-label="Moving on [HYPER]">Moving on</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/353.html" aria-label="Slumber☆Party [HYPER]">Slumber☆Party</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4041.html" aria-label="Sunny Day Vibes [HYPER]">Sunny Day Vibes</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4187.html" aria-label="THE DOOR INTO RAINBOW [HYPER]">THE DOOR INTO RAINBOW</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--normal" href="../chart-pages/5043.html" aria-label="X-DEN [NORMAL]">X-DEN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5833.html" aria-label="マチ子の唄 [ANOTHER]">マチ子の唄</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5639.html" aria-label="廿 [HYPER]">廿</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup13">
+          <h2 id="predSummaryGroup13" class="pred-summary__heading" style="--numeric-color:rgb(158, 134, 43)">9.4</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup13">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/66.html" aria-label="Abyss [ANOTHER]">Abyss</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1191.html" aria-label="Critical Crystal [HYPER]">Critical Crystal</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1223.html" aria-label="D2R [ANOTHER]">D2R</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1359.html" aria-label="DISPARATE [HYPER]">DISPARATE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1364.html" aria-label="DIVE ～INTO YOUR HEART～ [HYPER]">DIVE ～INTO YOUR HEART～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1754.html" aria-label="foreplay [ANOTHER]">foreplay</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1996.html" aria-label="GREEN EYES [HYPER]">GREEN EYES</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2145.html" aria-label="HYPER BOUNDARY GATE [HYPER]">HYPER BOUNDARY GATE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2261.html" aria-label="Indigo Vision(full flavour hide around mix) [ANOTHER]">Indigo Vision(full flavour hide around mix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2300.html" aria-label="INSOMNIA [HYPER]">INSOMNIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2592.html" aria-label="LOVE IS ORANGE [ANOTHER]">LOVE IS ORANGE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3449.html" aria-label="REVOLVER [HYPER]">REVOLVER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3455.html" aria-label="RIDE ON THE LIGHT (HI GREAT MIX) [ANOTHER]">RIDE ON THE LIGHT (HI GREAT MIX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3518.html" aria-label="rottel-da-sun [HYPER]">rottel-da-sun</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3651.html" aria-label="Scripted Connection⇒ N mix [HYPER]">Scripted Connection⇒ N mix</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4093.html" aria-label="sync [HYPER]">sync</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup14">
+          <h2 id="predSummaryGroup14" class="pred-summary__heading" style="--numeric-color:rgb(136, 139, 48)">9.5</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup14">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/819.html" aria-label="Blind Justice ～Torn souls， Hurt Faiths ～ [HYPER]">Blind Justice ～Torn souls， Hurt Faiths ～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2798.html" aria-label="Monopole. [HYPER]">Monopole.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/3268.html" aria-label="QQQ [HYPER]">QQQ</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup15">
+          <h2 id="predSummaryGroup15" class="pred-summary__heading" style="--numeric-color:rgb(113, 144, 53)">9.6</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup15">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/665.html" aria-label="BAD BOY BASS!! (dj Remo-con MIX) [ANOTHER]">BAD BOY BASS!! (dj Remo-con MIX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2600.html" aria-label="Love Magic [HYPER]">Love Magic</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3626.html" aria-label="Schlagwerk [ANOTHER]">Schlagwerk</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5718.html" aria-label="ハリツヤランデヴー [HYPER]">ハリツヤランデヴー</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup16">
+          <h2 id="predSummaryGroup16" class="pred-summary__heading" style="--numeric-color:rgb(90, 149, 58)">9.7</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup16">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3063.html" aria-label="outer wall [ANOTHER]">outer wall</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup17">
+          <h2 id="predSummaryGroup17" class="pred-summary__heading" style="--numeric-color:rgb(67, 153, 64)">9.8</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup17">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1319.html" aria-label="DESTINY [ANOTHER]">DESTINY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5276.html" aria-label="システムロマンス [ANOTHER]">システムロマンス</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup18">
+          <h2 id="predSummaryGroup18" class="pred-summary__heading" style="--numeric-color:rgb(45, 158, 69)">9.9</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup18">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/858.html" aria-label="Blueberry Stream [ANOTHER]">Blueberry Stream</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1764.html" aria-label="four-leaf [ANOTHER]">four-leaf</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup19">
+          <h2 id="predSummaryGroup19" class="pred-summary__heading" style="--numeric-color:rgb(22, 163, 74)">10.0</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup19">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/246.html" aria-label="ALIEN TEMPLE [ANOTHER]">ALIEN TEMPLE</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup20">
+          <h2 id="predSummaryGroup20" class="pred-summary__heading">未算出</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup20">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6717.html" aria-label="After the Storm [HYPER]">After the Storm</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6727.html" aria-label="Gluttony [HYPER]">Gluttony</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6190.html" aria-label="GOLD RUSH (all-or-nothing MIX) [HYPER]">GOLD RUSH (all-or-nothing MIX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6194.html" aria-label="I&#39;m so Happy (20th Anniv.Mix) [HYPER]">I&#39;m so Happy (20th Anniv.Mix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6198.html" aria-label="Mellow Diary [HYPER]">Mellow Diary</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6200.html" aria-label="moffing 猫叉Master meets β2 黒パカミックス [HYPER]">moffing 猫叉Master meets β2 黒パカミックス</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6202.html" aria-label="NOMAD (feat. らっぷびと) [HYPER]">NOMAD (feat. らっぷびと)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6208.html" aria-label="Rise Beyond [HYPER]">Rise Beyond</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6210.html" aria-label="Samurai Sword [HYPER]">Samurai Sword</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6229.html" aria-label="The Echo of UNI [HYPER]">The Echo of UNI</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6729.html" aria-label="Wide Awake [HYPER]">Wide Awake</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6152.html" aria-label="でぃすこみゅーたんと！ [HYPER]">でぃすこみゅーたんと！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6160.html" aria-label="ラブパラ [HYPER]">ラブパラ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6154.html" aria-label="映夢雪花抄 [HYPER]">映夢雪花抄</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6170.html" aria-label="泡沫と月 [HYPER]">泡沫と月</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6162.html" aria-label="雷霆の如し [HYPER]">雷霆の如し</a></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+  </main>
+  <button id="scrollTopButton" class="scroll-top-button" type="button" aria-label="ページ上部へ戻る" hidden>↑</button>
+</body>
+</html>

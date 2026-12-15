@@ -38,3 +38,4 @@ jobs:
           node tests/platform-backup-browser.cjs
           node tests/pred-summary-browser.cjs
           PRED_TEST_PAGE=main.html node tests/pred-summary-browser.cjs
+          node tests/difficulty-pages-browser.cjs

@@ -9,9 +9,11 @@ open-data license to the generated data.
 ## Generation
 
 A full run of `node generate_chart_pages.js` removes obsolete numeric detail
-pages and refreshes the sitemap. An `--ids` run only updates the selected pages.
-After regenerating, check the complete output with
-`node --test tests/catalog-integrity-regression.cjs`.
+pages, generates the five static level difficulty pages at `difficulty/sp8.html`
+through `difficulty/sp12.html`, and refreshes the sitemap. An `--ids` run only
+updates the selected chart detail pages. After regenerating, check the complete
+output with `node --test tests/catalog-integrity-regression.cjs` and
+`node --test tests/difficulty-pages-regression.cjs`.
 
 The `Site checks` GitHub Actions workflow runs on pull requests, pushes to
 `main`, and manual dispatch. It checks the published catalog, CSV matching,

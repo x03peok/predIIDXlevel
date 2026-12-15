@@ -8,7 +8,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const currentPage = document.body.dataset.page || "";
-  const staticPrefix = document.body.dataset.staticChartPage === "true" ? "../" : "";
+  const staticPrefix = document.body.dataset.staticChartPage === "true" || currentPage === "difficulty"
+    ? "../"
+    : "";
   const menuGroups = [
     {
       label: "データ・診断",

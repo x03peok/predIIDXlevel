@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>IIDX SP ☆12 難易度表 | CPI:Next</title>
+  <meta name="description" content="beatmania IIDX SP ☆12の譜面を、AC・INFINITAS別、イージー・ノマゲ・ハードPred別に一覧します。">
+  <link rel="canonical" href="https://cpi-next.com/difficulty/sp12.html">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CPI:Next">
+  <meta property="og:title" content="IIDX SP ☆12 難易度表 | CPI:Next">
+  <meta property="og:description" content="beatmania IIDX SP ☆12の譜面を、AC・INFINITAS別、イージー・ノマゲ・ハードPred別に一覧します。">
+  <meta property="og:url" content="https://cpi-next.com/difficulty/sp12.html">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://cpi-next.com/site-icon.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="IIDX SP ☆12 難易度表 | CPI:Next">
+  <meta name="twitter:description" content="beatmania IIDX SP ☆12の譜面を、AC・INFINITAS別、イージー・ノマゲ・ハードPred別に一覧します。">
+  <meta name="twitter:image" content="https://cpi-next.com/site-icon.jpg">
+  <link rel="icon" type="image/jpeg" href="../site-icon.jpg">
+  <link rel="apple-touch-icon" href="../site-icon.jpg">
+  <script defer src="../analytics.js?v=20261013-1"></script>
+  <link rel="stylesheet" href="../styles.css?v=20261214-1">
+  <link rel="stylesheet" href="../menu.css?v=20261207-3">
+  <link rel="stylesheet" href="../personal-platform.css?v=20261121-4">
+  <link rel="stylesheet" href="../pred-tabs.css?v=20261208-14">
+  <link rel="stylesheet" href="../difficulty-pages.css?v=20261215-4">
+  <script defer src="../menu.js?v=20261215-4"></script>
+  <script defer src="../difficulty-pages-core.js?v=20261215-2"></script>
+  <script defer src="charts.js?v=d608f1a6a99e"></script>
+  <script defer src="../difficulty-pages.js?v=20261215-5"></script>
+</head>
+<body data-page="difficulty" data-platform="ac" data-difficulty-level="12">
+  <main class="app difficulty-page">
+    <header class="masthead">
+      <div class="masthead__bar">
+        <div class="site-menu" id="menuRoot">
+          <button id="menuButton" class="menu-button" type="button" aria-label="メニューを開く" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div id="siteMenu" class="menu-popover" hidden></div>
+        </div>
+        <h1 id="difficultyPageHeading">IIDX SP ☆12 難易度表 <span class="difficulty-page__brand">| CPI:Next</span></h1>
+      </div>
+    </header>
+
+    <section class="panel difficulty-page__panel">
+      <fieldset class="difficulty-page__edition">
+        <legend class="difficulty-page__edition-label">対象バージョン</legend>
+        <div class="difficulty-page__edition-options" role="group" aria-label="対象バージョン">
+          <button type="button" data-difficulty-platform="ac" aria-pressed="true">AC</button>
+          <button type="button" data-difficulty-platform="inf" aria-pressed="false">INFINITAS</button>
+        </div>
+      </fieldset>
+
+      <div class="pred-summary__filters">
+        <fieldset class="pred-summary__filter pred-summary__filter--level">
+          <legend>Level</legend>
+          <div class="pred-summary__choices pred-summary__choices--level">
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="8">☆8</label>
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="9">☆9</label>
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="10">☆10</label>
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="11">☆11</label>
+                <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="12" checked>☆12</label>
+          </div>
+        </fieldset>
+        <fieldset class="pred-summary__filter pred-summary__filter--lamp">
+          <legend>クリアランプ <span class="pred-summary__selection-hint">1つ選択</span></legend>
+          <div class="pred-summary__choices pred-summary__choices--lamp">
+            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="easy" value="easy">イージー</label>
+            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="normal" value="normal" checked>ノマゲ</label>
+            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="hard" value="hard">ハード</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <nav class="difficulty-page__help-links" aria-label="難易度表の関連情報">
+        <a href="../about.html">この表の難易度基準について</a>
+        <a href="../record.html" data-difficulty-record-link>クリアランプを登録して個人差傾向を反映させる</a>
+      </nav>
+
+      <div class="pred-summary__order">
+        <div class="pred-summary__status"><span id="difficultyPageCount" class="pred-summary__count" role="status"></span></div>
+        <button id="difficultyPageSort" class="pred-summary__sort" type="button" aria-pressed="false" aria-label="Predの並び順を降順に切り替える">Pred 昇順↑</button>
+      </div>
+      <p id="difficultyPageEmpty" class="pred-summary__empty" role="status" hidden></p>
+      <div id="difficultyPageGroups" class="pred-summary__groups" aria-live="polite">
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup0">
+          <h2 id="predSummaryGroup0" class="pred-summary__heading" style="--numeric-color:rgb(176, 46, 156)">11.6</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup0">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3217.html" aria-label="Primitive Vibes [ANOTHER]">Primitive Vibes</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6165.html" aria-label="月下散刄 [ANOTHER]">月下散刄</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup1">
+          <h2 id="predSummaryGroup1" class="pred-summary__heading" style="--numeric-color:rgb(169, 47, 175)">11.7</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup1">
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2291.html" aria-label="Innocent Walls [HYPER]">Innocent Walls</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3826.html" aria-label="snow storm [LEGGENDARIA]">snow storm</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4214.html" aria-label="The Onlyonez [ANOTHER]">The Onlyonez</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup2">
+          <h2 id="predSummaryGroup2" class="pred-summary__heading" style="--numeric-color:rgb(162, 48, 195)">11.8</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup2">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2.html" aria-label="A [ANOTHER]">A</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1998.html" aria-label="GRID KNIGHT [LEGGENDARIA]">GRID KNIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6191.html" aria-label="History of dj TAKA - single style collection - [ANOTHER]">History of dj TAKA - single style collection -</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2938.html" aria-label="NINJA IS DEAD IIDX ver. [ANOTHER]">NINJA IS DEAD IIDX ver.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3635.html" aria-label="SCREAM SQUAD [ANOTHER]">SCREAM SQUAD</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/555.html" aria-label="スパークリング☆彡ハイパーチューン！！ [ANOTHER]">スパークリング☆彡ハイパーチューン！！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/529.html" aria-label="灼熱 Lost Summer Dayz [ANOTHER]">灼熱 Lost Summer Dayz</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup3">
+          <h2 id="predSummaryGroup3" class="pred-summary__heading" style="--numeric-color:rgb(154, 50, 214)">11.9</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup3">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5783.html" aria-label="《PL|RAYER》 [ANOTHER]">《PL|RAYER》</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1197.html" aria-label="CUE CUE RESCUE [LEGGENDARIA]">CUE CUE RESCUE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1544.html" aria-label="encounter [ANOTHER]">encounter</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1696.html" aria-label="Fire Beat [ANOTHER]">Fire Beat</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1903.html" aria-label="gigadelic [HYPER]">gigadelic</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1918.html" aria-label="glacia [ANOTHER]">glacia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2050.html" aria-label="Hat Surprise (Season 2) [ANOTHER]">Hat Surprise (Season 2)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2290.html" aria-label="Innocent Walls [ANOTHER]">Innocent Walls</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2315.html" aria-label="invoker [ANOTHER]">invoker</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3351.html" aria-label="Raspberry Railgun [ANOTHER]">Raspberry Railgun</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3383.html" aria-label="RED ZONE [LEGGENDARIA]">RED ZONE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3585.html" aria-label="sakura storm [ANOTHER]">sakura storm</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3645.html" aria-label="Scripted Connection⇒ H mix [LEGGENDARIA]">Scripted Connection⇒ H mix</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3906.html" aria-label="SPECIAL SUMMER CAMPAIGN! [ANOTHER]">SPECIAL SUMMER CAMPAIGN!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3976.html" aria-label="Steel Edge [ANOTHER]">Steel Edge</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5238.html" aria-label="最小三倍完全数 [ANOTHER]">最小三倍完全数</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5264.html" aria-label="残像ニ繋ガレタ追憶ノHIDEAWAY [ANOTHER]">残像ニ繋ガレタ追憶ノHIDEAWAY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4978.html" aria-label="ΕΛΠΙΣ [ANOTHER]">ΕΛΠΙΣ</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup4">
+          <h2 id="predSummaryGroup4" class="pred-summary__heading" style="--numeric-color:rgb(147, 51, 234)">12.0</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup4">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/466.html" aria-label="Apocalypse [ANOTHER]">Apocalypse</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/777.html" aria-label="BIGソムタム [ANOTHER]">BIGソムタム</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/998.html" aria-label="Carry Me Away [ANOTHER]">Carry Me Away</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6175.html" aria-label="Citroforte [ANOTHER]">Citroforte</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1343.html" aria-label="dica dica [ANOTHER]">dica dica</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1780.html" aria-label="frequent [ANOTHER]">frequent</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1913.html" aria-label="Gimme a Big Beat(青龍 Remix) [ANOTHER]">Gimme a Big Beat(青龍 Remix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2754.html" aria-label="Mighty Beat Monsterz [ANOTHER]">Mighty Beat Monsterz</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3642.html" aria-label="Scripted Connection⇒ A mix [ANOTHER]">Scripted Connection⇒ A mix</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4089.html" aria-label="Symmetry [ANOTHER]">Symmetry</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4318.html" aria-label="Todestrieb [ANOTHER]">Todestrieb</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4443.html" aria-label="V [ANOTHER]">V</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4466.html" aria-label="VANESSA [ANOTHER]">VANESSA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5796.html" aria-label="紅牡丹 [ANOTHER]">紅牡丹</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4894.html" aria-label="紫陽花 -AZISAI- [ANOTHER]">紫陽花 -AZISAI-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5420.html" aria-label="千年ノ理 [ANOTHER]">千年ノ理</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup5">
+          <h2 id="predSummaryGroup5" class="pred-summary__heading" style="--numeric-color:rgb(143, 50, 232)">12.1</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup5">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/103.html" aria-label="ACT0 [ANOTHER]">ACT0</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/378.html" aria-label="Ancient Scapes [ANOTHER]">Ancient Scapes</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6066.html" aria-label="Any％ [ANOTHER]">Any％</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/815.html" aria-label="BLAZING_LAZER [ANOTHER]">BLAZING_LAZER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1015.html" aria-label="Caterpillar [ANOTHER]">Caterpillar</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6722.html" aria-label="Cosmic ERA [ANOTHER]">Cosmic ERA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1265.html" aria-label="DAY DREAM [ANOTHER]">DAY DREAM</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6179.html" aria-label="Deathstalker [ANOTHER]">Deathstalker</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1458.html" aria-label="DUE TOMORROW [ANOTHER]">DUE TOMORROW</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1637.html" aria-label="F [ANOTHER]">F</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1659.html" aria-label="FANTASTIC THREE [ANOTHER]">FANTASTIC THREE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1690.html" aria-label="fffff [ANOTHER]">fffff</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1699.html" aria-label="FIRE FIRE [ANOTHER]">FIRE FIRE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1829.html" aria-label="GAME ON [ANOTHER]">GAME ON</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2232.html" aria-label="IMPLANTATION [ANOTHER]">IMPLANTATION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2311.html" aria-label="Invitation from Mr.C [ANOTHER]">Invitation from Mr.C</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2353.html" aria-label="JUSTICE/GUILTY feat. Nana Takahashi &amp; 709sec. [ANOTHER]">JUSTICE/GUILTY feat. Nana Takahashi &amp; 709sec.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2391.html" aria-label="KING [LEGGENDARIA]">KING</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2399.html" aria-label="Konzert V [ANOTHER]">Konzert V</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2410.html" aria-label="Kung-fu Empire [LEGGENDARIA]">Kung-fu Empire</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2437.html" aria-label="LASER CRUSTER [ANOTHER]">LASER CRUSTER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2524.html" aria-label="LIGHTNING STRIKES [ANOTHER]">LIGHTNING STRIKES</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2544.html" aria-label="Lisa-RICCIA [ANOTHER]">Lisa-RICCIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2551.html" aria-label="Little Star [ANOTHER]">Little Star</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2652.html" aria-label="MAD ATTACK [LEGGENDARIA]">MAD ATTACK</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2711.html" aria-label="Megalara Garuda [ANOTHER]">Megalara Garuda</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3020.html" aria-label="one or eight [ANOTHER]">one or eight</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3051.html" aria-label="Out of Control [ANOTHER]">Out of Control</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3115.html" aria-label="Parvati [ANOTHER]">Parvati</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3183.html" aria-label="PLEASE DON&#39;T GO [ANOTHER]">PLEASE DON&#39;T GO</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3201.html" aria-label="POSSESSION [ANOTHER]">POSSESSION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3342.html" aria-label="RALLY &#39;25 [ANOTHER]">RALLY &#39;25</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3345.html" aria-label="Rampage [ANOTHER]">Rampage</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3552.html" aria-label="ruin of opals [ANOTHER]">ruin of opals</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3611.html" aria-label="Say YEEEAHH [ANOTHER]">Say YEEEAHH</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3773.html" aria-label="Sirius [ANOTHER]">Sirius</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/339.html" aria-label="SISYPHUS [ANOTHER]">SISYPHUS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4047.html" aria-label="Super Freak [ANOTHER]">Super Freak</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4083.html" aria-label="Sword of Vengeance [ANOTHER]">Sword of Vengeance</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4226.html" aria-label="The Sampling Paradise [ANOTHER]">The Sampling Paradise</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4321.html" aria-label="TOGAKUSHI [ANOTHER]">TOGAKUSHI</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4475.html" aria-label="Venom [ANOTHER]">Venom</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5067.html" aria-label="カゴノトリ～弐式～ [ANOTHER]">カゴノトリ～弐式～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5761.html" aria-label="フォニイ [LEGGENDARIA]">フォニイ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5087.html" aria-label="華蝶風雪 [LEGGENDARIA]">華蝶風雪</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5133.html" aria-label="九尾狐夜行 [ANOTHER]">九尾狐夜行</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5186.html" aria-label="黒髪乱れし修羅となりて [ANOTHER]">黒髪乱れし修羅となりて</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5244.html" aria-label="桜 [ANOTHER]">桜</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5105.html" aria-label="神のシナリオ [ANOTHER]">神のシナリオ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5387.html" aria-label="聖人の塔 [ANOTHER]">聖人の塔</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5438.html" aria-label="即席！脳直★ミュージックシステム [ANOTHER]">即席！脳直★ミュージックシステム</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5553.html" aria-label="電光 [ANOTHER]">電光</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5565.html" aria-label="電人、暁に斃れる。 [ANOTHER]">電人、暁に斃れる。</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5755.html" aria-label="表裏一体！？怪盗いいんちょの悩み [ANOTHER]">表裏一体！？怪盗いいんちょの悩み</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5860.html" aria-label="禊 [ANOTHER]">禊</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup6">
+          <h2 id="predSummaryGroup6" class="pred-summary__heading" style="--numeric-color:rgb(139, 49, 231)">12.2</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup6">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5108.html" aria-label="#CMFLG [ANOTHER]">#CMFLG</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5830.html" aria-label="#MAGiCVLGiRL_TRVP_B3VTZ [ANOTHER]">#MAGiCVLGiRL_TRVP_B3VTZ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/11.html" aria-label="A MINSTREL ～ ver. short-scape ～ [LEGGENDARIA]">A MINSTREL ～ ver. short-scape ～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/112.html" aria-label="Adularia [ANOTHER]">Adularia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/7.html" aria-label="Aqvion [ANOTHER]">Aqvion</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/491.html" aria-label="Arca [ANOTHER]">Arca</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4963.html" aria-label="ATHER [LEGGENDARIA]">ATHER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6718.html" aria-label="Beyond Illusion [ANOTHER]">Beyond Illusion</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/955.html" aria-label="Caldwell 99 [LEGGENDARIA]">Caldwell 99</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1010.html" aria-label="Catch Our Fire! [ANOTHER]">Catch Our Fire!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1036.html" aria-label="Chaotoxin [ANOTHER]">Chaotoxin</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1078.html" aria-label="cinder [ANOTHER]">cinder</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1123.html" aria-label="Colors (radio edit) [ANOTHER]">Colors (radio edit)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1226.html" aria-label="Dahlia [ANOTHER]">Dahlia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1250.html" aria-label="DARK LEGACY [ANOTHER]">DARK LEGACY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/77.html" aria-label="destination [ANOTHER]">destination</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6074.html" aria-label="Digitized Ocean [ANOTHER]">Digitized Ocean</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1355.html" aria-label="Disco Killer Music Lover [ANOTHER]">Disco Killer Music Lover</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1389.html" aria-label="DOMINION [ANOTHER]">DOMINION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1413.html" aria-label="Double Dribble [ANOTHER]">Double Dribble</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1449.html" aria-label="DRUNK MONKY [ANOTHER]">DRUNK MONKY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1461.html" aria-label="Dusk Endir [ANOTHER]">Dusk Endir</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1565.html" aria-label="eRAseRmOToRpHAntOM [ANOTHER]">eRAseRmOToRpHAntOM</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1669.html" aria-label="Fascination MAXX [ANOTHER]">Fascination MAXX</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/153.html" aria-label="FlyAway [ANOTHER]">FlyAway</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1783.html" aria-label="Friction[!]Function [ANOTHER]">Friction[!]Function</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1818.html" aria-label="GAIA [ANOTHER]">GAIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1902.html" aria-label="gigadelic [ANOTHER]">gigadelic</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2092.html" aria-label="Highcharge Divolt [ANOTHER]">Highcharge Divolt</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2207.html" aria-label="Idola [ANOTHER]">Idola</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2287.html" aria-label="innocent revolver [ANOTHER]">innocent revolver</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2396.html" aria-label="King of Tribe [ANOTHER]">King of Tribe</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2484.html" aria-label="Lethal Weapon [ANOTHER]">Lethal Weapon</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2505.html" aria-label="Liberation [ANOTHER]">Liberation</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/225.html" aria-label="MARLIN [ANOTHER]">MARLIN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2687.html" aria-label="Matt Silver [ANOTHER]">Matt Silver</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2693.html" aria-label="MAX 360 [ANOTHER]">MAX 360</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2714.html" aria-label="Meissa [ANOTHER]">Meissa</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/231.html" aria-label="Mid-Corner (Magic Maker) [ANOTHER]">Mid-Corner (Magic Maker)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2756.html" aria-label="Million Dollar [ANOTHER]">Million Dollar</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2806.html" aria-label="moon_child [ANOTHER]">moon_child</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2935.html" aria-label="Nightmare before oversleep [ANOTHER]">Nightmare before oversleep</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2944.html" aria-label="NNRT [ANOTHER]">NNRT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2978.html" aria-label="Nothing but Theory [LEGGENDARIA]">Nothing but Theory</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3011.html" aria-label="ONE AND ONLY [ANOTHER]">ONE AND ONLY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3039.html" aria-label="oratio [ANOTHER]">oratio</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6203.html" aria-label="OTOROSHI [ANOTHER]">OTOROSHI</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5002.html" aria-label="Ou Legends [ANOTHER]">Ou Legends</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3112.html" aria-label="PARANOiA ～HADES～ [ANOTHER]">PARANOiA ～HADES～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/275.html" aria-label="Plazma [LEGGENDARIA]">Plazma</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3314.html" aria-label="rage against usual [ANOTHER]">rage against usual</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3354.html" aria-label="Rave Cannon [ANOTHER]">Rave Cannon</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3360.html" aria-label="Rave Patroller [ANOTHER]">Rave Patroller</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3357.html" aria-label="Rave*it!! Rave*it!! [ANOTHER]">Rave*it!! Rave*it!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3480.html" aria-label="Ristaccia [ANOTHER]">Ristaccia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3879.html" aria-label="Sounds Of Summer [ANOTHER]">Sounds Of Summer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3894.html" aria-label="SpaceLand☆TOYBOX [ANOTHER]">SpaceLand☆TOYBOX</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4034.html" aria-label="Summerlights(IIDX Edition) [ANOTHER]">Summerlights(IIDX Edition)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4201.html" aria-label="The Last Apocalypse [ANOTHER]">The Last Apocalypse</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4207.html" aria-label="The Least 100sec [ANOTHER]">The Least 100sec</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4279.html" aria-label="Thunderbolt [ANOTHER]">Thunderbolt</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4284.html" aria-label="TIEFSEE [ANOTHER]">TIEFSEE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4366.html" aria-label="Triple Cross [ANOTHER]">Triple Cross</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4379.html" aria-label="TROOPERS [ANOTHER]">TROOPERS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4510.html" aria-label="Viridian [ANOTHER]">Viridian</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4774.html" aria-label="ZZ [ANOTHER]">ZZ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4927.html" aria-label="イザナミノナゲキ [ANOTHER]">イザナミノナゲキ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5383.html" aria-label="スーパー戦湯ババンバーン [ANOTHER]">スーパー戦湯ババンバーン</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5803.html" aria-label="ベンガル vs. アムール Battle [ANOTHER]">ベンガル vs. アムール Battle</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6035.html" aria-label="ワルツ第17番 ト短調”大犬のワルツ” [ANOTHER]">ワルツ第17番 ト短調”大犬のワルツ”</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5619.html" aria-label="夏色DIARY - L.E.D.-G STYLE MIX - [ANOTHER]">夏色DIARY - L.E.D.-G STYLE MIX -</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5733.html" aria-label="火影 [ANOTHER]">火影</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5176.html" aria-label="狂イ咲ケ焔ノ華 [ANOTHER]">狂イ咲ケ焔ノ華</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5336.html" aria-label="少年A [ANOTHER]">少年A</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5356.html" aria-label="深淵に捧ぐレクイエム [ANOTHER]">深淵に捧ぐレクイエム</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5396.html" aria-label="雪月花 [ANOTHER]">雪月花</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5399.html" aria-label="雪上断火 [ANOTHER]">雪上断火</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5423.html" aria-label="旋律のドグマ～Miserables～ [ANOTHER]">旋律のドグマ～Miserables～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5201.html" aria-label="恋する☆宇宙戦争っ！！ [ANOTHER]">恋する☆宇宙戦争っ！！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6145.html" aria-label="ΛИ0MΛLY [ANOTHER]">ΛИ0MΛLY</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup7">
+          <h2 id="predSummaryGroup7" class="pred-summary__heading" style="--numeric-color:rgb(136, 48, 229)">12.3</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup7">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4810.html" aria-label="24h Endurance Race [ANOTHER]">24h Endurance Race</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/19.html" aria-label="AA [ANOTHER]">AA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/210.html" aria-label="AKASHIC BREAK [ANOTHER]">AKASHIC BREAK</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/300.html" aria-label="Always We Trust In You [ANOTHER]">Always We Trust In You</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/483.html" aria-label="Arabian Rave Night [LEGGENDARIA]">Arabian Rave Night</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/731.html" aria-label="Beat Radiance [LEGGENDARIA]">Beat Radiance</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/750.html" aria-label="Begin [ANOTHER]">Begin</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/923.html" aria-label="Broken [ANOTHER]">Broken</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1139.html" aria-label="Concertino in Blue [ANOTHER]">Concertino in Blue</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/65.html" aria-label="COSMIC V3LOCITY [ANOTHER]">COSMIC V3LOCITY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1256.html" aria-label="dAuntl3ss [ANOTHER]">dAuntl3ss</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/90.html" aria-label="DIVINE JUDGEMENT [ANOTHER]">DIVINE JUDGEMENT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6076.html" aria-label="Dolphin Kick [ANOTHER]">Dolphin Kick</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1428.html" aria-label="Drastic Dramatic [ANOTHER]">Drastic Dramatic</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1587.html" aria-label="EVANESCENT [ANOTHER]">EVANESCENT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1590.html" aria-label="Evans [ANOTHER]">Evans</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/129.html" aria-label="EYE OF THE HEAVEN [ANOTHER]">EYE OF THE HEAVEN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1681.html" aria-label="Feel The Beat [ANOTHER]">Feel The Beat</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1684.html" aria-label="Fegrix [ANOTHER]">Fegrix</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/147.html" aria-label="Flamingo [ANOTHER]">Flamingo</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1720.html" aria-label="Flashes [ANOTHER]">Flashes</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1748.html" aria-label="Flying Castle [ANOTHER]">Flying Castle</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1789.html" aria-label="From Human Blood [ANOTHER]">From Human Blood</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1809.html" aria-label="FUZIN RIZIN [ANOTHER]">FUZIN RIZIN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1836.html" aria-label="garden [LEGGENDARIA]">garden</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1887.html" aria-label="Ghost Pulse [ANOTHER]">Ghost Pulse</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1989.html" aria-label="Gravigazer [ANOTHER]">Gravigazer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/189.html" aria-label="hora de verdad [ANOTHER]">hora de verdad</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2159.html" aria-label="HyperTwist [ANOTHER]">HyperTwist</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2299.html" aria-label="INSOMNIA [ANOTHER]">INSOMNIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2418.html" aria-label="L.F.O [ANOTHER]">L.F.O</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6093.html" aria-label="Limelight [ANOTHER]">Limelight</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2554.html" aria-label="LIVE DRIVING!! feat. 花たん [ANOTHER]">LIVE DRIVING!! feat. 花たん</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2639.html" aria-label="M4K3 1T B0UNC3 [ANOTHER]">M4K3 1T B0UNC3</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2809.html" aria-label="mosaic [ANOTHER]">mosaic</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2903.html" aria-label="New Castle Legions [ANOTHER]">New Castle Legions</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2947.html" aria-label="No Border [ANOTHER]">No Border</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3014.html" aria-label="One for All [ANOTHER]">One for All</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3017.html" aria-label="One More Lovely [ANOTHER]">One More Lovely</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3097.html" aria-label="Papilio ulysses [ANOTHER]">Papilio ulysses</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3121.html" aria-label="Peaktime Booster [ANOTHER]">Peaktime Booster</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3136.html" aria-label="Persephone [ANOTHER]">Persephone</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3256.html" aria-label="PUNISHER [ANOTHER]">PUNISHER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3259.html" aria-label="Push on Beats!～音ゲの国のeX-ストリーマー～ [ANOTHER]">Push on Beats!～音ゲの国のeX-ストリーマー～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3462.html" aria-label="RINNE [ANOTHER]">RINNE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3489.html" aria-label="RIZING-GAMERS. [ANOTHER]">RIZING-GAMERS.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3608.html" aria-label="SAY BAY [ANOTHER]">SAY BAY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3638.html" aria-label="SCREW // owo // SCREW [ANOTHER]">SCREW // owo // SCREW</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3764.html" aria-label="Silver Bullet [ANOTHER]">Silver Bullet</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3844.html" aria-label="SOLID STATE SQUAD [ANOTHER]">SOLID STATE SQUAD</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3990.html" aria-label="Stereo Beasts [ANOTHER]">Stereo Beasts</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4007.html" aria-label="StrayedCatz [ANOTHER]">StrayedCatz</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4275.html" aria-label="thunder HOUSE NATION Remix [LEGGENDARIA]">thunder HOUSE NATION Remix</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4282.html" aria-label="THUNDERSTRIKE [ANOTHER]">THUNDERSTRIKE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4354.html" aria-label="Trill auf G [ANOTHER]">Trill auf G</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4385.html" aria-label="True Blue [ANOTHER]">True Blue</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/387.html" aria-label="u gotta beat [ANOTHER]">u gotta beat</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4583.html" aria-label="Watch Out Pt.2 [ANOTHER]">Watch Out Pt.2</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4601.html" aria-label="We&#39;re so Happy (P*Light Remix) IIDX ver. [ANOTHER]">We&#39;re so Happy (P*Light Remix) IIDX ver.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6730.html" aria-label="WiTH [ANOTHER]">WiTH</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4711.html" aria-label="Y&amp;Co. is dead or alive [ANOTHER]">Y&amp;Co. is dead or alive</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4733.html" aria-label="Ypsilon [LEGGENDARIA]">Ypsilon</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/6054.html" aria-label="かわいいだけじゃだめですか？ [LEGGENDARIA]">かわいいだけじゃだめですか？</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5162.html" aria-label="グッバイ宣言 [LEGGENDARIA]">グッバイ宣言</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5183.html" aria-label="クレッシェンド [ANOTHER]">クレッシェンド</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5289.html" aria-label="〆 [ANOTHER]">〆</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5315.html" aria-label="シュレーディンガーの猫 [ANOTHER]">シュレーディンガーの猫</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5443.html" aria-label="それは花火のような恋 [ANOTHER]">それは花火のような恋</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5590.html" aria-label="トリカゴノ鳳凰 [ANOTHER]">トリカゴノ鳳凰</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5739.html" aria-label="ビビッド ☆+*。キラキライム [ANOTHER]">ビビッド ☆+*。キラキライム</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5877.html" aria-label="ミラージュ・レジデンス [LEGGENDARIA]">ミラージュ・レジデンス</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5900.html" aria-label="めいさいアイドル☆あいむちゃん♪ [ANOTHER]">めいさいアイドル☆あいむちゃん♪</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6029.html" aria-label="海神 [ANOTHER]">海神</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5280.html" aria-label="疾風迅雷 [ANOTHER]">疾風迅雷</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5365.html" aria-label="新宝島 [LEGGENDARIA]">新宝島</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5100.html" aria-label="神っぽいな [LEGGENDARIA]">神っぽいな</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5676.html" aria-label="刃図羅 [ANOTHER]">刃図羅</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5842.html" aria-label="魔法のかくれんぼ [ANOTHER]">魔法のかくれんぼ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5854.html" aria-label="未完成ノ蒸氣驅動乙女 [ANOTHER]">未完成ノ蒸氣驅動乙女</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5982.html" aria-label="龍王の霊廟(Mausoleum Of The Primal Dragon) [LEGGENDARIA]">龍王の霊廟(Mausoleum Of The Primal Dragon)</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup8">
+          <h2 id="predSummaryGroup8" class="pred-summary__heading" style="--numeric-color:rgb(132, 47, 227)">12.4</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup8">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/417.html" aria-label="1116 [ANOTHER]">1116</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/25.html" aria-label="AA -rebuild- [ANOTHER]">AA -rebuild-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/230.html" aria-label="ALBIDA [ANOTHER]">ALBIDA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/416.html" aria-label="Angel&#39;s Ladder [ANOTHER]">Angel&#39;s Ladder</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/442.html" aria-label="Antigravity [ANOTHER]">Antigravity</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/448.html" aria-label="AO-1 [ANOTHER]">AO-1</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/512.html" aria-label="Arkadia [ANOTHER]">Arkadia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/554.html" aria-label="ASIAN VIRTUAL REALITIES (MELTING TOGETHER IN DAZZLING DARKNESS) [ANOTHER]">ASIAN VIRTUAL REALITIES (MELTING TOGETHER IN DAZZLING DARKNESS)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/561.html" aria-label="Astra Blaze [ANOTHER]">Astra Blaze</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/781.html" aria-label="BIGWAVERS [ANOTHER]">BIGWAVERS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/36.html" aria-label="Bring The Fire [ANOTHER]">Bring The Fire</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/942.html" aria-label="Burning Flame [LEGGENDARIA]">Burning Flame</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/6140.html" aria-label="Calvados Queen [LEGGENDARIA]">Calvados Queen</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/968.html" aria-label="Candy Galy [ANOTHER]">Candy Galy</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1101.html" aria-label="Close the World feat.a☆ru [ANOTHER]">Close the World feat.a☆ru</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1241.html" aria-label="Dances with Snow Fairies [ANOTHER]">Dances with Snow Fairies</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1331.html" aria-label="Devilz Staircase [ANOTHER]">Devilz Staircase</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1422.html" aria-label="Dr. Chemical &amp; Killing Machine [ANOTHER]">Dr. Chemical &amp; Killing Machine</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/101.html" aria-label="Drop Syndicate [ANOTHER]">Drop Syndicate</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1446.html" aria-label="DropZ-Line- [ANOTHER]">DropZ-Line-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1477.html" aria-label="EBONY &amp; IVORY [ANOTHER]">EBONY &amp; IVORY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1518.html" aria-label="Ember Lights [LEGGENDARIA]">Ember Lights</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1556.html" aria-label="entelecheia [ANOTHER]">entelecheia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/122.html" aria-label="EX-MASSIVE FIGHTER [ANOTHER]">EX-MASSIVE FIGHTER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1832.html" aria-label="Ganymede [LEGGENDARIA]">Ganymede</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2002.html" aria-label="GUILTY [LEGGENDARIA]">GUILTY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/183.html" aria-label="Here We Go Now [ANOTHER]">Here We Go Now</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2162.html" aria-label="I [ANOTHER]">I</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2229.html" aria-label="Illusionary Waterlily [ANOTHER]">Illusionary Waterlily</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2267.html" aria-label="Inferno of Fomalhaut [ANOTHER]">Inferno of Fomalhaut</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2405.html" aria-label="kors k&#39;s How to make OTOGE CORE 「LONG」 [ANOTHER]">kors k&#39;s How to make OTOGE CORE 「LONG」</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2449.html" aria-label="Last Dance [ANOTHER]">Last Dance</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2570.html" aria-label="LOST TECHNOLOGIE [ANOTHER]">LOST TECHNOLOGIE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2690.html" aria-label="MAX 300 [ANOTHER]">MAX 300</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2797.html" aria-label="Monopole. [ANOTHER]">Monopole.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2880.html" aria-label="NEO GENERATOR SEVEN [ANOTHER]">NEO GENERATOR SEVEN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2893.html" aria-label="neu [ANOTHER]">neu</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3023.html" aria-label="ONIGOROSHI [ANOTHER]">ONIGOROSHI</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/263.html" aria-label="Pinky Happy Crazy [ANOTHER]">Pinky Happy Crazy</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3308.html" aria-label="ra&#39;am [ANOTHER]">ra&#39;am</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3321.html" aria-label="RAIN [ANOTHER]">RAIN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3410.html" aria-label="Regina vespaE [ANOTHER]">Regina vespaE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/309.html" aria-label="Roar of Chronos [ANOTHER]">Roar of Chronos</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3504.html" aria-label="rommmo [ANOTHER]">rommmo</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3675.html" aria-label="Sense 2007 [ANOTHER]">Sense 2007</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3690.html" aria-label="Session 9 -Chronicles- [ANOTHER]">Session 9 -Chronicles-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3696.html" aria-label="Seven Times Four [ANOTHER]">Seven Times Four</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3811.html" aria-label="Snake Stick [ANOTHER]">Snake Stick</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3814.html" aria-label="Snakey Kung-fu [ANOTHER]">Snakey Kung-fu</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3847.html" aria-label="SOLID STATE SQUAD -RISEN RELIC REMIX- [ANOTHER]">SOLID STATE SQUAD -RISEN RELIC REMIX-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3885.html" aria-label="Space Battleship S4TO [ANOTHER]">Space Battleship S4TO</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3930.html" aria-label="spiral galaxy [LEGGENDARIA]">spiral galaxy</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4010.html" aria-label="STULTI [ANOTHER]">STULTI</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4043.html" aria-label="Super Duper Racers [LEGGENDARIA]">Super Duper Racers</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4050.html" aria-label="Super Rush [ANOTHER]">Super Rush</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4101.html" aria-label="T-REX vs Velociraptor (In the Far east euphoria) [ANOTHER]">T-REX vs Velociraptor (In the Far east euphoria)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4127.html" aria-label="TECHNO Style Essentials [ANOTHER]">TECHNO Style Essentials</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4338.html" aria-label="TOXIC VIBRATION [ANOTHER]">TOXIC VIBRATION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4392.html" aria-label="Twelfth Style [LEGGENDARIA]">Twelfth Style</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4412.html" aria-label="Umbral [LEGGENDARIA]">Umbral</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4420.html" aria-label="Unbelief [ANOTHER]">Unbelief</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4429.html" aria-label="UNDO THE NIGHT [ANOTHER]">UNDO THE NIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4451.html" aria-label="Valanga [ANOTHER]">Valanga</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4482.html" aria-label="Verflucht [ANOTHER]">Verflucht</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4488.html" aria-label="Vermilion Carol [ANOTHER]">Vermilion Carol</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4500.html" aria-label="Vinculum stellarum [ANOTHER]">Vinculum stellarum</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4522.html" aria-label="Vitrum [ANOTHER]">Vitrum</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4655.html" aria-label="WONDER WALKER [ANOTHER]">WONDER WALKER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4670.html" aria-label="X [ANOTHER]">X</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/435.html" aria-label="アラビアン ハイパー ナイト [ANOTHER]">アラビアン ハイパー ナイト</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5654.html" aria-label="ハイテックトキオ [LEGGENDARIA]">ハイテックトキオ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5964.html" aria-label="ラブコメトキドキシリアス [ANOTHER]">ラブコメトキドキシリアス</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6163.html" aria-label="斎戒 [ANOTHER]">斎戒</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5226.html" aria-label="子供の落書き帳 [ANOTHER]">子供の落書き帳</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5300.html" aria-label="灼熱Beach Side Bunny (かめりあ&#39;s Summertime D&#39;n&#39;B Remix) [ANOTHER]">灼熱Beach Side Bunny (かめりあ&#39;s Summertime D&#39;n&#39;B Remix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5309.html" aria-label="終焔のClaudia [ANOTHER]">終焔のClaudia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4904.html" aria-label="天邪鬼 [ANOTHER]">天邪鬼</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5578.html" aria-label="童話回廊 [ANOTHER]">童話回廊</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5771.html" aria-label="不沈艦CANDY [ANOTHER]">不沈艦CANDY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5461.html" aria-label="抱きしめてモナムール [ANOTHER]">抱きしめてモナムール</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6009.html" aria-label="恋愛＝精度×認識力 [ANOTHER]">恋愛＝精度×認識力</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4977.html" aria-label="ΕΛΠΙΣ [LEGGENDARIA]">ΕΛΠΙΣ</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup9">
+          <h2 id="predSummaryGroup9" class="pred-summary__heading" style="--numeric-color:rgb(128, 46, 226)">12.5</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup9">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4796.html" aria-label="2 Be Continued [ANOTHER]">2 Be Continued</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4819.html" aria-label="255 [ANOTHER]">255</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/156.html" aria-label="Aftermath [ANOTHER]">Aftermath</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/306.html" aria-label="Amazing Mirage [LEGGENDARIA]">Amazing Mirage</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/370.html" aria-label="ANCHOR [ANOTHER]">ANCHOR</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/841.html" aria-label="BLUE DRAGON(雷龍RemixIIDX) [ANOTHER]">BLUE DRAGON(雷龍RemixIIDX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/844.html" aria-label="BLUE MIRAGE [ANOTHER]">BLUE MIRAGE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/974.html" aria-label="CaptivAte～浄化～ [LEGGENDARIA]">CaptivAte～浄化～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1111.html" aria-label="CODE:1 [revision1.0.1] [ANOTHER]">CODE:1 [revision1.0.1]</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1119.html" aria-label="Colorful Cookie [ANOTHER]">Colorful Cookie</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1156.html" aria-label="Cosmic Cat [LEGGENDARIA]">Cosmic Cat</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1301.html" aria-label="Demon March [ANOTHER]">Demon March</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1455.html" aria-label="DUAL STRIKER [ANOTHER]">DUAL STRIKER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1847.html" aria-label="GENE [ANOTHER]">GENE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1958.html" aria-label="Godspeed [ANOTHER]">Godspeed</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1967.html" aria-label="GOLDEN CROSS [ANOTHER]">GOLDEN CROSS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1992.html" aria-label="GRAVITON [ANOTHER]">GRAVITON</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2032.html" aria-label="HARD BRAIN [ANOTHER]">HARD BRAIN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2115.html" aria-label="Hollywood Galaxy [ANOTHER]">Hollywood Galaxy</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2197.html" aria-label="ICARUS [ANOTHER]">ICARUS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2331.html" aria-label="JOMANDA [ANOTHER]">JOMANDA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2440.html" aria-label="LASER CRUSTER (IGNITE REMIX) [ANOTHER]">LASER CRUSTER (IGNITE REMIX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2490.html" aria-label="Level 2 [ANOTHER]">Level 2</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/206.html" aria-label="Lightspeed [ANOTHER]">Lightspeed</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2941.html" aria-label="NITROUS CANNON [ANOTHER]">NITROUS CANNON</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3042.html" aria-label="ORCA [ANOTHER]">ORCA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3086.html" aria-label="Painful Fate [ANOTHER]">Painful Fate</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3242.html" aria-label="Proof of the existence [ANOTHER]">Proof of the existence</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3264.html" aria-label="Purple Perplex [ANOTHER]">Purple Perplex</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3273.html" aria-label="QUANTUM TELEPORTATION [LEGGENDARIA]">QUANTUM TELEPORTATION</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3388.html" aria-label="Red. by Full Metal Jacket [ANOTHER]">Red. by Full Metal Jacket</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3403.html" aria-label="refrain [ANOTHER]">refrain</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3437.html" aria-label="Resonant [ANOTHER]">Resonant</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3443.html" aria-label="reunion [ANOTHER]">reunion</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3794.html" aria-label="Smalt #28598F [ANOTHER]">Smalt #28598F</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6096.html" aria-label="Smintheus [ANOTHER]">Smintheus</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3837.html" aria-label="Sol Cosine Job 2 [ANOTHER]">Sol Cosine Job 2</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4016.html" aria-label="Submerge Serenade [LEGGENDARIA]">Submerge Serenade</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4095.html" aria-label="SYNC-ANTHEM [ANOTHER]">SYNC-ANTHEM</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4130.html" aria-label="TECHNOPHOBIA [ANOTHER]">TECHNOPHOBIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4139.html" aria-label="THANK YOU FOR PLAYING [LEGGENDARIA]">THANK YOU FOR PLAYING</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4153.html" aria-label="THE BRAVE MUST DIE [ANOTHER]">THE BRAVE MUST DIE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4172.html" aria-label="THE DAY OF JUBILATIONS [ANOTHER]">THE DAY OF JUBILATIONS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4211.html" aria-label="The Limbo [ANOTHER]">The Limbo</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4220.html" aria-label="The Rebellion of Sequencer [ANOTHER]">The Rebellion of Sequencer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4301.html" aria-label="Timepiece phase II [ANOTHER]">Timepiece phase II</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/393.html" aria-label="Uaigh Gealai [ANOTHER]">Uaigh Gealai</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4402.html" aria-label="Ubertreffen [LEGGENDARIA]">Ubertreffen</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6223.html" aria-label="Vairocana [ANOTHER]">Vairocana</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4516.html" aria-label="Visterhv [ANOTHER]">Visterhv</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/405.html" aria-label="Without Heaven [ANOTHER]">Without Heaven</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4682.html" aria-label="Xb10r [ANOTHER]">Xb10r</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4704.html" aria-label="Xperanza [ANOTHER]">Xperanza</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4714.html" aria-label="YAKSHA [ANOTHER]">YAKSHA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4720.html" aria-label="yellow head joe [LEGGENDARIA]">yellow head joe</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4898.html" aria-label="アストライアの双皿 [ANOTHER]">アストライアの双皿</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5494.html" aria-label="ちょえちょえまぎか [LEGGENDARIA]">ちょえちょえまぎか</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5038.html" aria-label="音楽 [ANOTHER]">音楽</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5587.html" aria-label="轟け！恋のビーンボール！！ [ANOTHER]">轟け！恋のビーンボール！！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5229.html" aria-label="今宵、ロマンス横丁。 [ANOTHER]">今宵、ロマンス横丁。</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5339.html" aria-label="少年は空を辿る [ANOTHER]">少年は空を辿る</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/6040.html" aria-label="寝起きヤシの木 [LEGGENDARIA]">寝起きヤシの木</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5359.html" aria-label="神謳 -RESONANCE- [ANOTHER]">神謳 -RESONANCE-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6044.html" aria-label="断罪のミメシス [ANOTHER]">断罪のミメシス</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5574.html" aria-label="東京神話 [ANOTHER]">東京神話</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5768.html" aria-label="二人ノ廃城幽踊宴 [ANOTHER]">二人ノ廃城幽踊宴</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5836.html" aria-label="摩天楼 [ANOTHER]">摩天楼</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5986.html" aria-label="龍と少女とデコヒーレンス [LEGGENDARIA]">龍と少女とデコヒーレンス</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6157.html" aria-label="恋する☆宇宙戦争っ!! (恋する★ハードコアRemix) [ANOTHER]">恋する☆宇宙戦争っ!! (恋する★ハードコアRemix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5663.html" aria-label="儚キ戀ノ幻想譚 [ANOTHER]">儚キ戀ノ幻想譚</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup10">
+          <h2 id="predSummaryGroup10" class="pred-summary__heading" style="--numeric-color:rgb(124, 44, 224)">12.6</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup10">
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/194.html" aria-label="AIR RAID FROM THA UNDAGROUND [LEGGENDARIA]">AIR RAID FROM THA UNDAGROUND</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/222.html" aria-label="ALBA -黎明- [LEGGENDARIA]">ALBA -黎明-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/376.html" aria-label="Ancient Scapes [LEGGENDARIA]">Ancient Scapes</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/620.html" aria-label="B.O.D.Y. [ANOTHER]">B.O.D.Y.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/790.html" aria-label="BitRacer [ANOTHER]">BitRacer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/796.html" aria-label="BITTER CHOCOLATE STRIKER [ANOTHER]">BITTER CHOCOLATE STRIKER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/802.html" aria-label="BLACK or WHITE? [ANOTHER]">BLACK or WHITE?</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/932.html" aria-label="Broken Sword [ANOTHER]">Broken Sword</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1039.html" aria-label="chaplet -IIDX re:build- [ANOTHER]">chaplet -IIDX re:build-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1042.html" aria-label="ChaserXX [LEGGENDARIA]">ChaserXX</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1535.html" aria-label="Empire of Fury [ANOTHER]">Empire of Fury</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1646.html" aria-label="FAKE TIME [ANOTHER]">FAKE TIME</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1649.html" aria-label="fallen leaves -IIDX edition- [ANOTHER]">fallen leaves -IIDX edition-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1719.html" aria-label="Flashes [LEGGENDARIA]">Flashes</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1760.html" aria-label="four pieces of heaven [LEGGENDARIA]">four pieces of heaven</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6187.html" aria-label="gigadelic (WILD STYLE) [ANOTHER]">gigadelic (WILD STYLE)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1921.html" aria-label="Glitch N Ride [ANOTHER]">Glitch N Ride</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1942.html" aria-label="Go Beyond!! [ANOTHER]">Go Beyond!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1986.html" aria-label="Grand Chariot [ANOTHER]">Grand Chariot</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2010.html" aria-label="HADES [ANOTHER]">HADES</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2257.html" aria-label="INAZUMA [LEGGENDARIA]">INAZUMA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2276.html" aria-label="INHERITANCE [LEGGENDARIA]">INHERITANCE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6089.html" aria-label="Iridescent Memories [ANOTHER]">Iridescent Memories</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2388.html" aria-label="KILL EACH OTHER [ANOTHER]">KILL EACH OTHER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2511.html" aria-label="Life Is A Game ft.DDナカタMetal [ANOTHER]">Life Is A Game ft.DDナカタMetal</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2680.html" aria-label="Marie Antoinette [LEGGENDARIA]">Marie Antoinette</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2699.html" aria-label="MAXIMUM CHEAT GIRL [ANOTHER]">MAXIMUM CHEAT GIRL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2721.html" aria-label="Memoria Obscura [ANOTHER]">Memoria Obscura</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2773.html" aria-label="Miracle 5ympho X [LEGGENDARIA]">Miracle 5ympho X</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2910.html" aria-label="NEW GENERATION -もう、お前しか見えない- [LEGGENDARIA]">NEW GENERATION -もう、お前しか見えない-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2993.html" aria-label="O/D*20 [LEGGENDARIA]">O/D*20</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3006.html" aria-label="OMEGA [ANOTHER]">OMEGA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3045.html" aria-label="OTENAMI Hurricane [ANOTHER]">OTENAMI Hurricane</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3176.html" aria-label="PLASMA SOUL NIGHT feat. Nana Takahashi / 709sec. [ANOTHER]">PLASMA SOUL NIGHT feat. Nana Takahashi / 709sec.</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3280.html" aria-label="quaver♪ [ANOTHER]">quaver♪</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3290.html" aria-label="quell～the seventh slave～ [ANOTHER]">quell～the seventh slave～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3397.html" aria-label="Reflux [ANOTHER]">Reflux</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3555.html" aria-label="RUINA [ANOTHER]">RUINA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/315.html" aria-label="Satellite Burst [ANOTHER]">Satellite Burst</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3791.html" aria-label="Slipstream [ANOTHER]">Slipstream</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3955.html" aria-label="STARLIGHT DANCEHALL [LEGGENDARIA]">STARLIGHT DANCEHALL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4175.html" aria-label="THE DEEP STRIKER [LEGGENDARIA]">THE DEEP STRIKER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4310.html" aria-label="TITANS RETURN [LEGGENDARIA]">TITANS RETURN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4376.html" aria-label="TRIUMPH [ANOTHER]">TRIUMPH</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/441.html" aria-label="uen [ANOTHER]">uen</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4533.html" aria-label="VOLAQUAS [ANOTHER]">VOLAQUAS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4554.html" aria-label="VOX UP [ANOTHER]">VOX UP</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4604.html" aria-label="Welcome [LEGGENDARIA]">Welcome</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4701.html" aria-label="Xlo [ANOTHER]">Xlo</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4740.html" aria-label="ZED [LEGGENDARIA]">ZED</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5005.html" aria-label="お菓子の王国 [ANOTHER]">お菓子の王国</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5073.html" aria-label="カジノファイヤーことみちゃん [LEGGENDARIA]">カジノファイヤーことみちゃん</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5130.html" aria-label="キャトられ恋はモ～モク [ANOTHER]">キャトられ恋はモ～モク</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5429.html" aria-label="ぞうしょく！？マイデンティティ [ANOTHER]">ぞうしょく！？マイデンティティ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5688.html" aria-label="バッド・スイーツ、バッド・ドリーム [ANOTHER]">バッド・スイーツ、バッド・ドリーム</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5730.html" aria-label="ピアノ独奏無言歌 灰燼 [ANOTHER]">ピアノ独奏無言歌 灰燼</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5697.html" aria-label="華爛漫 -Flowers- [LEGGENDARIA]">華爛漫 -Flowers-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5241.html" aria-label="逆月 [ANOTHER]">逆月</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5126.html" aria-label="君のハートにロックオン [LEGGENDARIA]">君のハートにロックオン</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5374.html" aria-label="水鏡の異界 [ANOTHER]">水鏡の異界</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5508.html" aria-label="津軽雪 [ANOTHER]">津軽雪</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5569.html" aria-label="電腦都市 [ANOTHER]">電腦都市</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5637.html" aria-label="廿 [LEGGENDARIA]">廿</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5884.html" aria-label="魅惑のYUMMYスイーツ [ANOTHER]">魅惑のYUMMYスイーツ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5156.html" aria-label="閠槞彁の願い [ANOTHER]">閠槞彁の願い</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup11">
+          <h2 id="predSummaryGroup11" class="pred-summary__heading" style="--numeric-color:rgb(120, 43, 222)">12.7</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup11">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5780.html" aria-label="⁽⁽ଘ( ˙꒳˙ )ଓ⁾⁾ beyond reason [ANOTHER]">⁽⁽ଘ( ˙꒳˙ )ଓ⁾⁾ beyond reason</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5612.html" aria-label="†渚の小悪魔ラヴリィ～レイディオ†(IIDX EDIT) [ANOTHER]">†渚の小悪魔ラヴリィ～レイディオ†(IIDX EDIT)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4790.html" aria-label="199024club -Re:BounceKiller- [ANOTHER]">199024club -Re:BounceKiller-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/347.html" aria-label="Amor∞Fati [ANOTHER]">Amor∞Fati</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/530.html" aria-label="Artist [ANOTHER]">Artist</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/671.html" aria-label="Bad Maniacs [ANOTHER]">Bad Maniacs</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/718.html" aria-label="Be quiet [LEGGENDARIA]">Be quiet</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1100.html" aria-label="Close the World feat.a☆ru [LEGGENDARIA]">Close the World feat.a☆ru</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1163.html" aria-label="COSMIC RAY [ANOTHER]">COSMIC RAY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/71.html" aria-label="Cross Fire [ANOTHER]">Cross Fire</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6177.html" aria-label="DEADRABBIT!! [ANOTHER]">DEADRABBIT!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1337.html" aria-label="DIAMOND CROSSING [ANOTHER]">DIAMOND CROSSING</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1395.html" aria-label="Don&#39;t believe the hype [ANOTHER]">Don&#39;t believe the hype</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1410.html" aria-label="DORNWALD ～Junge～ [ANOTHER]">DORNWALD ～Junge～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1499.html" aria-label="Elektrick U-Phoria [LEGGENDARIA]">Elektrick U-Phoria</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1634.html" aria-label="EXUSIA [ANOTHER]">EXUSIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1815.html" aria-label="G59 [ANOTHER]">G59</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1906.html" aria-label="GiGaGaHell [ANOTHER]">GiGaGaHell</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2137.html" aria-label="HYENA [LEGGENDARIA]">HYENA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2213.html" aria-label="Ignis†Irae [ANOTHER]">Ignis†Irae</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2280.html" aria-label="Initiation [ANOTHER]">Initiation</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2360.html" aria-label="KAISER PHOENIX [ANOTHER]">KAISER PHOENIX</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2502.html" aria-label="Level One [ANOTHER]">Level One</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2547.html" aria-label="Little Little Princess [LEGGENDARIA]">Little Little Princess</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2557.html" aria-label="LOCUS OF THE TRAVEL [ANOTHER]">LOCUS OF THE TRAVEL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2563.html" aria-label="Lords Of The Roundtable [ANOTHER]">Lords Of The Roundtable</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2576.html" aria-label="LOUDER ROLLING THUNDER [ANOTHER]">LOUDER ROLLING THUNDER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2645.html" aria-label="Macho Monky [ANOTHER]">Macho Monky</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2990.html" aria-label="NZM [ANOTHER]">NZM</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3270.html" aria-label="Quakes [ANOTHER]">Quakes</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3468.html" aria-label="Rise&#39;n Beauty [LEGGENDARIA]">Rise&#39;n Beauty</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3779.html" aria-label="Sky High [ANOTHER]">Sky High</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3840.html" aria-label="SOLAR ECLIPSE [ANOTHER]">SOLAR ECLIPSE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3979.html" aria-label="STEEL NEEDLE [LEGGENDARIA]">STEEL NEEDLE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4059.html" aria-label="suspicions [ANOTHER]">suspicions</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4160.html" aria-label="The Chase [ANOTHER]">The Chase</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4163.html" aria-label="The Clown of 24stairs [ANOTHER]">The Clown of 24stairs</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4269.html" aria-label="Thor&#39;s Hammer [ANOTHER]">Thor&#39;s Hammer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4287.html" aria-label="Tiempo Loco [ANOTHER]">Tiempo Loco</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4326.html" aria-label="TOMAHAWK [ANOTHER]">TOMAHAWK</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4363.html" aria-label="Triple Counter [ANOTHER]">Triple Counter</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4503.html" aria-label="Violet Pulse [LEGGENDARIA]">Violet Pulse</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4530.html" aria-label="VOID [ANOTHER]">VOID</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4545.html" aria-label="voltississimo [ANOTHER]">voltississimo</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4756.html" aria-label="ZEPHYRANTHES [LEGGENDARIA]">ZEPHYRANTHES</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5286.html" aria-label="シムルグの目醒め [ANOTHER]">シムルグの目醒め</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5474.html" aria-label="たまゆら [ANOTHER]">たまゆら</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5724.html" aria-label="ピアノ協奏曲第１番”蠍火” [ANOTHER]">ピアノ協奏曲第１番”蠍火”</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5872.html" aria-label="ミュージック・アワー [LEGGENDARIA]">ミュージック・アワー</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5993.html" aria-label="リリーゼと炎龍レーヴァテイン [ANOTHER]">リリーゼと炎龍レーヴァテイン</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/6028.html" aria-label="海神 [LEGGENDARIA]">海神</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5150.html" aria-label="共鳴遊戯の華 [ANOTHER]">共鳴遊戯の華</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5232.html" aria-label="金野火織の金色提言 [ANOTHER]">金野火織の金色提言</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4893.html" aria-label="紫陽花 -AZISAI- [LEGGENDARIA]">紫陽花 -AZISAI-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5390.html" aria-label="世界の果てに約束の凱歌を -ReUnion- [ANOTHER]">世界の果てに約束の凱歌を -ReUnion-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5807.html" aria-label="烽火連天の刃 [ANOTHER]">烽火連天の刃</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4924.html" aria-label="ιgniЯRuina [ANOTHER]">ιgniЯRuina</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup12">
+          <h2 id="predSummaryGroup12" class="pred-summary__heading" style="--numeric-color:rgb(117, 42, 220)">12.8</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup12">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5827.html" aria-label="-65℃ [ANOTHER]">-65℃</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5447.html" aria-label="∀ [ANOTHER]">∀</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4831.html" aria-label="3y3s [ANOTHER]">3y3s</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/51.html" aria-label="ABSOLUTE EVIL [ANOTHER]">ABSOLUTE EVIL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/282.html" aria-label="Almagest [ANOTHER]">Almagest</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/294.html" aria-label="ALTERNATOR [ANOTHER]">ALTERNATOR</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/632.html" aria-label="B4U(BEMANI FOR YOU MIX) [LEGGENDARIA]">B4U(BEMANI FOR YOU MIX)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/728.html" aria-label="BEAT PRISONER [ANOTHER]">BEAT PRISONER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/806.html" aria-label="BLACK.by X-Cross Fade [ANOTHER]">BLACK.by X-Cross Fade</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/847.html" aria-label="Blue Rain [LEGGENDARIA]">Blue Rain</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/868.html" aria-label="Boomy and The Boost [ANOTHER]">Boomy and The Boost</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/919.html" aria-label="BroGamer [LEGGENDARIA]">BroGamer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/952.html" aria-label="CADENZA [ANOTHER]">CADENZA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1066.html" aria-label="CHRONO DIVER -NORNIR- [LEGGENDARIA]">CHRONO DIVER -NORNIR-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1244.html" aria-label="Dans la nuit de l&#39;eternite [ANOTHER]">Dans la nuit de l&#39;eternite</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1282.html" aria-label="DEADHEAT [ANOTHER]">DEADHEAT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1316.html" aria-label="Despair of ELFERIA [ANOTHER]">Despair of ELFERIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1375.html" aria-label="Do it!! Do it!! [LEGGENDARIA]">Do it!! Do it!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1466.html" aria-label="Dynamite [ANOTHER]">Dynamite</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1480.html" aria-label="ECHIDNA [ANOTHER]">ECHIDNA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1680.html" aria-label="Feel The Beat [LEGGENDARIA]">Feel The Beat</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1846.html" aria-label="GENE [LEGGENDARIA]">GENE</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/171.html" aria-label="God Mind [ANOTHER]">God Mind</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2007.html" aria-label="GuNGNiR [ANOTHER]">GuNGNiR</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2014.html" aria-label="HAERETICUS [ANOTHER]">HAERETICUS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2085.html" aria-label="HEROES [ANOTHER]">HEROES</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2314.html" aria-label="invoker [LEGGENDARIA]">invoker</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2493.html" aria-label="Level 3 [ANOTHER]">Level 3</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2496.html" aria-label="Level 4 [ANOTHER]">Level 4</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2708.html" aria-label="MEGAERA [ANOTHER]">MEGAERA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2727.html" aria-label="MENDES [ANOTHER]">MENDES</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/249.html" aria-label="NOIXIA [ANOTHER]">NOIXIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3103.html" aria-label="PARADISE LOST [ANOTHER]">PARADISE LOST</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3130.html" aria-label="PERFECT GREAT!! [ANOTHER]">PERFECT GREAT!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3189.html" aria-label="POLKAMANIA [LEGGENDARIA]">POLKAMANIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3447.html" aria-label="REVOLVER [LEGGENDARIA]">REVOLVER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3591.html" aria-label="SAMURAI-Scramble [LEGGENDARIA]">SAMURAI-Scramble</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3641.html" aria-label="Scripted Connection⇒ A mix [LEGGENDARIA]">Scripted Connection⇒ A mix</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3664.html" aria-label="Secrets [LEGGENDARIA]">Secrets</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3732.html" aria-label="Shooting Fireball [ANOTHER]">Shooting Fireball</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3797.html" aria-label="Smashing Wedge [ANOTHER]">Smashing Wedge</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3843.html" aria-label="SOLID STATE SQUAD [LEGGENDARIA]">SOLID STATE SQUAD</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3850.html" aria-label="SOLID WYVERN [LEGGENDARIA]">SOLID WYVERN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4304.html" aria-label="Timepiece phase II (CN Ver.) [ANOTHER]">Timepiece phase II (CN Ver.)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/6141.html" aria-label="TOGAKUSHI [LEGGENDARIA]">TOGAKUSHI</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/411.html" aria-label="XHRONOXAPSULΞ [ANOTHER]">XHRONOXAPSULΞ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4771.html" aria-label="Zirkfied [ANOTHER]">Zirkfied</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5008.html" aria-label="お米の美味しい炊き方、そしてお米を食べることによるその効果。 [LEGGENDARIA]">お米の美味しい炊き方、そしてお米を食べることによるその効果。</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5094.html" aria-label="がっつり陰キャ!? 怪盗いいんちょの億劫^^; [ANOTHER]">がっつり陰キャ!? 怪盗いいんちょの億劫^^;</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5527.html" aria-label="ディスコルディア [ANOTHER]">ディスコルディア</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5727.html" aria-label="ピアノ協奏曲第1番”蠍火” (BlackY Remix) [ANOTHER]">ピアノ協奏曲第1番”蠍火” (BlackY Remix)</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4960.html" aria-label="栄冠のカンパネラ [ANOTHER]">栄冠のカンパネラ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5083.html" aria-label="仮想空間の旅人たち [LEGGENDARIA]">仮想空間の旅人たち</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5114.html" aria-label="華麗なる大犬円舞曲 [ANOTHER]">華麗なる大犬円舞曲</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4945.html" aria-label="色を喪った街 [ANOTHER]">色を喪った街</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5501.html" aria-label="超青少年ノ為ノ超多幸ナ超古典的超舞曲 [LEGGENDARIA]">超青少年ノ為ノ超多幸ナ超古典的超舞曲</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5550.html" aria-label="天空の夜明け [ANOTHER]">天空の夜明け</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5673.html" aria-label="伐折羅-vajra- [ANOTHER]">伐折羅-vajra-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5200.html" aria-label="恋する☆宇宙戦争っ！！ [LEGGENDARIA]">恋する☆宇宙戦争っ！！</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6226.html" aria-label="露照陀仏 [ANOTHER]">露照陀仏</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup13">
+          <h2 id="predSummaryGroup13" class="pred-summary__heading" style="--numeric-color:rgb(113, 41, 219)">12.9</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup13">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4869.html" aria-label="[ ]DENTITY [ANOTHER]">[ ]DENTITY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5259.html" aria-label="≡+≡ [LEGGENDARIA]">≡+≡</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4798.html" aria-label="2 Beasts Unchained [ANOTHER]">2 Beasts Unchained</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/422.html" aria-label="Anisakis -somatic mutation typeForza- [LEGGENDARIA]">Anisakis -somatic mutation typeForza-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/668.html" aria-label="Bad Encryption [ANOTHER]">Bad Encryption</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/784.html" aria-label="Binary Black Hole [ANOTHER]">Binary Black Hole</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/852.html" aria-label="Blue Spring Express [ANOTHER]">Blue Spring Express</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/878.html" aria-label="Bow shock!! [LEGGENDARIA]">Bow shock!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1070.html" aria-label="Chrono Diver -PENDULUMs- [ANOTHER]">Chrono Diver -PENDULUMs-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1149.html" aria-label="CONTRACT [LEGGENDARIA]">CONTRACT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1286.html" aria-label="DEATH†ZIGOQ ～怒りの高速爆走野郎～ [ANOTHER]">DEATH†ZIGOQ ～怒りの高速爆走野郎～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1325.html" aria-label="Devil&#39;s Gear [ANOTHER]">Devil&#39;s Gear</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1340.html" aria-label="DIAVOLO [ANOTHER]">DIAVOLO</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1476.html" aria-label="EBONY &amp; IVORY [LEGGENDARIA]">EBONY &amp; IVORY</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1510.html" aria-label="Elemental Creation [ANOTHER]">Elemental Creation</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1600.html" aria-label="Everlasting Message [ANOTHER]">Everlasting Message</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2038.html" aria-label="hard-wired [ANOTHER]">hard-wired</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2222.html" aria-label="Illegal Function Call [LEGGENDARIA]">Illegal Function Call</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5609.html" aria-label="IX [ANOTHER]">IX</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3127.html" aria-label="perditus†paradisus [ANOTHER]">perditus†paradisus</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3391.html" aria-label="Red. by Jack Trance [ANOTHER]">Red. by Jack Trance</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3604.html" aria-label="Saturn [LEGGENDARIA]">Saturn</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3746.html" aria-label="Sigmund [ANOTHER]">Sigmund</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3767.html" aria-label="Sinus Iridum [ANOTHER]">Sinus Iridum</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4195.html" aria-label="THE F∀UST [ANOTHER]">THE F∀UST</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4350.html" aria-label="TRANOID [LEGGENDARIA]">TRANOID</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4465.html" aria-label="VANESSA [LEGGENDARIA]">VANESSA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4608.html" aria-label="WHA [ANOTHER]">WHA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4695.html" aria-label="Xerulean [ANOTHER]">Xerulean</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/549.html" aria-label="スキッテイエェエエェ!!!! [ANOTHER]">スキッテイエェエエェ!!!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4967.html" aria-label="駅猫のワルツ [ANOTHER]">駅猫のワルツ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4981.html" aria-label="焔極OVERKILL [ANOTHER]">焔極OVERKILL</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5049.html" aria-label="蛇神 [LEGGENDARIA]">蛇神</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6016.html" aria-label="煉獄のエルフェリア [ANOTHER]">煉獄のエルフェリア</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup14">
+          <h2 id="predSummaryGroup14" class="pred-summary__heading" style="--numeric-color:rgb(109, 40, 217)">13.0</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup14">
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5255.html" aria-label="#The_Relentless [LEGGENDARIA]">#The_Relentless</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/316.html" aria-label="Ambivalent Vermilia [ANOTHER]">Ambivalent Vermilia</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/768.html" aria-label="Beyond Evolution [ANOTHER]">Beyond Evolution</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/991.html" aria-label="Carmina [ANOTHER]">Carmina</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1107.html" aria-label="CODE:0 [LEGGENDARIA]">CODE:0</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1132.html" aria-label="CoMAAAAAAA [LEGGENDARIA]">CoMAAAAAAA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1202.html" aria-label="Cult Invitation [ANOTHER]">Cult Invitation</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1240.html" aria-label="Dances with Snow Fairies [LEGGENDARIA]">Dances with Snow Fairies</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1709.html" aria-label="FiZZλ_POT!0N [ANOTHER]">FiZZλ_POT!0N</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1939.html" aria-label="Go Ahead!! [ANOTHER]">Go Ahead!!</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2523.html" aria-label="LIGHTNING STRIKES [LEGGENDARIA]">LIGHTNING STRIKES</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/369.html" aria-label="SμG@R RU$# [ANOTHER]">SμG@R RU$#</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6217.html" aria-label="TEKNO KEISER [ANOTHER]">TEKNO KEISER</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4217.html" aria-label="THE PEERLESS UNDER HEAVEN [ANOTHER]">THE PEERLESS UNDER HEAVEN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/6039.html" aria-label="Urban Constellations [LEGGENDARIA]">Urban Constellations</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4563.html" aria-label="Vulnerability [ANOTHER]">Vulnerability</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4594.html" aria-label="waxing and wanding [LEGGENDARIA]">waxing and wanding</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5041.html" aria-label="X-DEN [ANOTHER]">X-DEN</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6061.html" aria-label="サタデーナイト☆ギャロップ [ANOTHER]">サタデーナイト☆ギャロップ</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5362.html" aria-label="真 地獄超特急 -HELL or HELL- [ANOTHER]">真 地獄超特急 -HELL or HELL-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5386.html" aria-label="聖人の塔 [LEGGENDARIA]">聖人の塔</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5616.html" aria-label="嘆きの樹 [ANOTHER]">嘆きの樹</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/572.html" aria-label="天使のカンタータ -Cantata of Angels- [ANOTHER]">天使のカンタータ -Cantata of Angels-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5893.html" aria-label="冥 [ANOTHER]">冥</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6022.html" aria-label="惑星鉄道 [ANOTHER]">惑星鉄道</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup15">
+          <h2 id="predSummaryGroup15" class="pred-summary__heading" style="--numeric-color:rgb(106, 39, 210)">13.1</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup15">
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/6107.html" aria-label="27th style [LEGGENDARIA]">27th style</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1143.html" aria-label="Confiserie [ANOTHER]">Confiserie</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1525.html" aria-label="EMERALDAS [ANOTHER]">EMERALDAS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1571.html" aria-label="EROICA [ANOTHER]">EROICA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1706.html" aria-label="fixer [ANOTHER]">fixer</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2006.html" aria-label="GuNGNiR [LEGGENDARIA]">GuNGNiR</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2359.html" aria-label="KAISER PHOENIX [LEGGENDARIA]">KAISER PHOENIX</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2363.html" aria-label="KAMAITACHI [LEGGENDARIA]">KAMAITACHI</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2499.html" aria-label="Level 5 [ANOTHER]">Level 5</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2543.html" aria-label="Lisa-RICCIA [LEGGENDARIA]">Lisa-RICCIA</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2566.html" aria-label="Lost Souls [LEGGENDARIA]">Lost Souls</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2671.html" aria-label="Makin&#39; It [ANOTHER]">Makin&#39; It</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2674.html" aria-label="Mare Nectaris [ANOTHER]">Mare Nectaris</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/2845.html" aria-label="n/a [ANOTHER]">n/a</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3076.html" aria-label="Override [LEGGENDARIA]">Override</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3145.html" aria-label="Phoenix [LEGGENDARIA]">Phoenix</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/6105.html" aria-label="Raison d&#39;etre～交差する宿命～ [LEGGENDARIA]">Raison d&#39;etre～交差する宿命～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/3745.html" aria-label="Sigmund [LEGGENDARIA]">Sigmund</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3866.html" aria-label="Somnidiscotheque [ANOTHER]">Somnidiscotheque</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6100.html" aria-label="super double play sessions [ANOTHER]">super double play sessions</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4481.html" aria-label="Verflucht [LEGGENDARIA]">Verflucht</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5279.html" aria-label="疾風迅雷 [LEGGENDARIA]">疾風迅雷</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5296.html" aria-label="灼熱Beach Side Bunny [ANOTHER]">灼熱Beach Side Bunny</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5419.html" aria-label="千年ノ理 [LEGGENDARIA]">千年ノ理</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5745.html" aria-label="卑弥呼 [ANOTHER]">卑弥呼</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5754.html" aria-label="表裏一体！？怪盗いいんちょの悩み [LEGGENDARIA]">表裏一体！？怪盗いいんちょの悩み</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup16">
+          <h2 id="predSummaryGroup16" class="pred-summary__heading" style="--numeric-color:rgb(102, 38, 203)">13.2</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup16">
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1949.html" aria-label="GO OVER WITH GLARE -ROOTAGE 26- [ANOTHER]">GO OVER WITH GLARE -ROOTAGE 26-</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/345.html" aria-label="Skratch Education Lv-1 [ANOTHER]">Skratch Education Lv-1</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4149.html" aria-label="THE BLACK KNIGHT [LEGGENDARIA]">THE BLACK KNIGHT</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4210.html" aria-label="The Limbo [LEGGENDARIA]">The Limbo</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5292.html" aria-label="灼熱 Pt.2 Long Train Running [ANOTHER]">灼熱 Pt.2 Long Train Running</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/5806.html" aria-label="烽火連天の刃 [LEGGENDARIA]">烽火連天の刃</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup17">
+          <h2 id="predSummaryGroup17" class="pred-summary__heading" style="--numeric-color:rgb(99, 37, 197)">13.3</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup17">
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/1285.html" aria-label="DEATH†ZIGOQ ～怒りの高速爆走野郎～ [LEGGENDARIA]">DEATH†ZIGOQ ～怒りの高速爆走野郎～</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3167.html" aria-label="Plan 8 [ANOTHER]">Plan 8</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3317.html" aria-label="RAGE feat.H14 of LEONAIR [ANOTHER]">RAGE feat.H14 of LEONAIR</a></li>
+          </ul>
+        </section>
+        <section class="pred-summary__group" aria-labelledby="predSummaryGroup18">
+          <h2 id="predSummaryGroup18" class="pred-summary__heading" style="--numeric-color:rgb(96, 36, 190)">13.4</h2>
+          <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup18">
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/2196.html" aria-label="ICARUS [LEGGENDARIA]">ICARUS</a></li>
+            <li><a class="pred-summary__song chart-link difficulty--leggendaria" href="../chart-pages/4293.html" aria-label="Time to Air [LEGGENDARIA]">Time to Air</a></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+  </main>
+  <button id="scrollTopButton" class="scroll-top-button" type="button" aria-label="ページ上部へ戻る" hidden>↑</button>
+</body>
+</html>
