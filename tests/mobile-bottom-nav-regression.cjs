@@ -61,7 +61,11 @@ const record = load("https://example.test/record.html?platform=inf", recordDatas
 assert.deepEqual(record.nav.children.map(link => link.children[1].textContent),
   ["難易度表", "選曲", "マイページ", "クリア登録"]);
 assert.equal(record.nav.children[3].attributes["aria-current"], "page");
-assert.equal(record.elements.siteMenu.children.reduce((n, group) => n + group.children.length - 1, 0), 10);
+const menuItems = record.elements.siteMenu.children.flatMap(group => group.children.slice(1));
+assert.equal(menuItems.length, 11);
+const daniIndex = menuItems.findIndex(item => item.dataset.page === "danilabo");
+assert.equal(menuItems[daniIndex + 1].dataset.page, "similar");
+assert.equal(menuItems[daniIndex + 1].dataset.href, "similar.html");
 assert.ok(record.nav.children.every(link => new URL(link.href).searchParams.get("platform") === "inf"));
 recordDataset.platform = "ac";
 record.update();
@@ -88,6 +92,8 @@ const chart = load("https://example.test/chart-pages/1.html", {
 assert.deepEqual(chart.nav.children.map(link => new URL(link.href).pathname),
   ["/pred.html", "/target.html", "/mypage.html", "/record.html"]);
 assert.ok(chart.nav.children.every(link => new URL(link.href).searchParams.get("platform") === "ac"));
+assert.equal(chart.elements.siteMenu.children.flatMap(group => group.children.slice(1))
+  .find(item => item.dataset.page === "similar").dataset.href, "../similar.html");
 const about = load("https://example.test/about.html", { page: "about" }, "inf");
 assert.ok(about.nav.children.every(link => new URL(link.href).searchParams.get("platform") === "inf"));
 assert.equal(load("https://example.test/share-history.html", { page: "share" }, "ac", false).nav, undefined);
