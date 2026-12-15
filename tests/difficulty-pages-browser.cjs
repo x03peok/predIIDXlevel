@@ -115,7 +115,7 @@ const root = path.resolve(__dirname, "..");
     assert.equal(new URL(page.url()).searchParams.get("mode"), "easy");
     await inspect({ platform: "inf", mode: "easy" });
 
-    await page.locator('[data-difficulty-level="10"]').check();
+    await page.locator('[data-difficulty-level][value="10"]').check();
     await page.waitForURL(/sp10\.html/);
     assert.equal(new URL(page.url()).searchParams.has("levels"), false);
     await page.waitForSelector(".pred-summary__song");
