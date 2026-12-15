@@ -679,11 +679,33 @@ function chartSupportsPlatform(platform, row = chartState.predRow) {
   return !platforms || platforms.split("|").includes(platform);
 }
 
+function chartUpdateSimilarSearchLink() {
+  const textage = document.getElementById("textageTitle")?.closest("section");
+  if (!textage || !chartState.chartId) return;
+  let container = document.getElementById("chartSimilarSearchLink");
+  if (!container) {
+    container = document.createElement("p");
+    container.id = "chartSimilarSearchLink";
+    container.className = "chart-detail__similar-search";
+    const link = document.createElement("a");
+    link.className = "chart-similar-link";
+    link.textContent = "この譜面と似た譜面を探す";
+    container.append(link);
+    textage.before(container);
+  }
+  const url = new URL((document.body.dataset.staticChartPage === "true" ? "../" : "") + "similar.html", window.location.href);
+  url.searchParams.set("chart", chartState.chartId);
+  url.searchParams.set("platform", chartState.statusPlatform);
+  container.querySelector("a").href = url.href;
+  container.hidden = !chartSupportsPlatform(chartState.statusPlatform);
+}
+
 function chartUpdateStatusPlatform() {
   const isInf = chartState.statusPlatform === "inf";
   const badge = document.getElementById("chartPlatformBadge");
   const label = document.getElementById("chartCurrentStatusLabel");
   document.body.dataset.chartPlatform = chartState.statusPlatform;
+  chartUpdateSimilarSearchLink();
   if (label) label.textContent = isInf ? "現在Status (INF)" : "現在Status (AC)";
   if (badge) {
     const otherPlatform = isInf ? "ac" : "inf";

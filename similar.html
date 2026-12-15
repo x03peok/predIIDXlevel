@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>類似譜面検索｜CPI:Next</title>
+  <meta name="description" content="基準譜面と難易度・譜面傾向が近いIIDX SP譜面を、ランプやレベルを指定して検索できます。">
+  <link rel="canonical" href="https://cpi-next.com/similar.html">
+  <link rel="icon" type="image/jpeg" href="site-icon.jpg">
+  <script defer src="analytics.js?v=20261013-1"></script>
+  <link rel="stylesheet" href="styles.css?v=20261214-1">
+  <link rel="stylesheet" href="menu.css?v=20261207-3">
+  <link rel="stylesheet" href="similar-search.css?v=29">
+  <script defer src="menu.js?v=20261215-4"></script>
+  <script defer src="data.js?v=20261206-3"></script>
+  <script defer src="feature-data.js?v=20261206-3"></script>
+  <script defer src="difficulty-pages-core.js?v=20261215-3"></script>
+  <script defer src="share-text.js"></script>
+  <script defer src="similar-search-core.js?v=2"></script>
+  <script defer src="similar-search.js?v=15"></script>
+</head>
+<body data-page="similar" data-platform="ac">
+  <main class="app similar-page">
+    <header class="masthead">
+      <div class="masthead__bar">
+        <div class="site-menu" id="menuRoot">
+          <button id="menuButton" class="menu-button" type="button" aria-label="メニューを開く" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div id="siteMenu" class="menu-popover" hidden></div>
+        </div>
+        <h1>類似譜面検索</h1>
+      </div>
+    </header>
+    <section class="panel similar-panel" aria-labelledby="similarConditionsTitle">
+      <div class="similar-intro">
+        <span class="similar-intro__icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m12.5 12.5 4 4"/></svg>
+        </span>
+        <p>基準となる譜面を選ぶと、そこから難易度と譜面傾向が近い譜面をピックアップします。</p>
+      </div>
+      <form id="similarForm">
+        <div class="similar-field similar-search-field">
+          <div class="similar-field__heading">
+            <label for="similarQuery">基準譜面</label>
+            <span id="similarSelectedBadge" class="similar-selected-badge" hidden>選択中</span>
+          </div>
+          <div class="similar-search-wrap">
+            <input id="similarQuery" type="search" placeholder="曲名を入力" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="similarSuggestions">
+            <ul id="similarSuggestions" class="similar-suggestions" role="listbox" hidden></ul>
+          </div>
+          <div id="similarSelected" class="similar-result-card similar-selected-card" hidden></div>
+        </div>
+        <div class="similar-condition-grid" aria-labelledby="similarConditionsTitle">
+          <h2 id="similarConditionsTitle">検索条件</h2>
+          <fieldset class="similar-field similar-field--platform">
+            <legend>対象バージョン</legend>
+            <div class="similar-segment">
+              <label><input type="radio" name="platform" value="ac" checked>AC</label>
+              <label><input type="radio" name="platform" value="inf">INFINITAS</label>
+            </div>
+          </fieldset>
+          <fieldset class="similar-field similar-field--levels">
+            <legend>対象レベル <small>複数選択可</small></legend>
+            <div class="similar-levels">
+              <label><input type="checkbox" name="level" value="8" checked>☆8</label>
+              <label><input type="checkbox" name="level" value="9" checked>☆9</label>
+              <label><input type="checkbox" name="level" value="10" checked>☆10</label>
+              <label><input type="checkbox" name="level" value="11" checked>☆11</label>
+              <label><input type="checkbox" name="level" value="12" checked>☆12</label>
+            </div>
+          </fieldset>
+          <div class="similar-condition-subheading">比較条件</div>
+          <label class="similar-field">基準ランプ
+            <select name="baseMode"><option value="easy">イージー</option><option value="normal" selected>ノマゲ</option><option value="hard">ハード</option></select>
+          </label>
+          <label class="similar-field">対象ランプ
+            <select name="targetMode"><option value="same" selected>基準と同じ</option><option value="easy">イージー</option><option value="normal">ノマゲ</option><option value="hard">ハード</option></select>
+          </label>
+          <div class="similar-field">
+            <div class="similar-field__heading">
+              <label for="similarDirection">難易度</label>
+              <details class="similar-info">
+                <summary aria-label="難易度のPred差について">i</summary>
+                <div class="similar-info__content">基準譜面から見た対象譜面のPred差です。<br>易しめ：−0.8〜−0.2<br>同程度：±0.3<br>難しめ：+0.2〜+0.8</div>
+              </details>
+            </div>
+            <select id="similarDirection" name="direction"><option value="easier">易しめ</option><option value="same" selected>同程度</option><option value="harder">難しめ</option></select>
+          </div>
+          <div class="similar-field">
+            <div class="similar-field__heading">
+              <label for="similarFeatureWeight">譜面傾向の重視度</label>
+              <details class="similar-info">
+                <summary aria-label="譜面傾向の重視度について">i</summary>
+                <div class="similar-info__content">Featureの差の許容範囲と順位付けの重みです。高めほど似た傾向を優先します。</div>
+              </details>
+            </div>
+            <select id="similarFeatureWeight" name="featureWeight"><option value="low">低め</option><option value="normal" selected>標準</option><option value="high">高め</option></select>
+          </div>
+        </div>
+        <div class="similar-submit">
+          <button class="similar-primary" type="submit">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m12.5 12.5 4 4"/></svg>
+            類似譜面を探す
+          </button>
+          <p id="similarError" class="similar-error" role="alert" hidden></p>
+        </div>
+      </form>
+    </section>
+    <section id="similarResults" class="panel similar-panel similar-results" aria-labelledby="similarResultsTitle" hidden>
+      <div class="similar-results__header">
+        <h2 id="similarResultsTitle">検索結果</h2>
+        <label class="similar-sort">並び順
+          <select id="similarSort"><option value="similar">類似度順</option><option value="asc">Pred 昇順</option><option value="desc">Pred 降順</option></select>
+        </label>
+      </div>
+      <p class="similar-results__link-hint">曲名クリックで譜面詳細ページを開く</p>
+      <div id="similarResultRows" class="similar-result-cards" aria-label="検索結果の譜面"></div>
+      <div class="similar-results__actions">
+        <button id="similarMore" class="similar-secondary" type="button" hidden>さらに表示</button>
+        <a id="similarShare" class="similar-share" target="_blank" rel="noopener noreferrer">Xで共有</a>
+      </div>
+    </section>
+    <p id="similarLoadError" class="similar-error" role="alert" hidden></p>
+  </main>
+  <button id="similarScrollTop" class="scroll-top-button" type="button" aria-label="ページ上部へ戻る" hidden>↑</button>
+</body>
+</html>

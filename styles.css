@@ -1051,6 +1051,60 @@ body .title-lock {
   text-decoration: none;
 }
 
+.chart-detail__similar-search {
+  margin: 14px 0;
+}
+
+.chart-similar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid #a8bfdf;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #eff6ff, #e5eefc);
+  color: #24559b;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.chart-similar-link::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='m12.5 12.5 4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.chart-similar-link::after {
+  content: "›";
+  margin-left: 2px;
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+.chart-similar-link:hover {
+  border-color: var(--accent);
+  background: #dceaff;
+}
+
+.chart-similar-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+body[data-chart-platform="ac"] .chart-similar-link {
+  border-color: #a4cfb5;
+  background: linear-gradient(135deg, #f0faf3, #e2f4e8);
+  color: #287247;
+}
+
+body[data-chart-platform="ac"] .chart-similar-link:hover {
+  border-color: #68a880;
+  background: #d5efdd;
+}
+
 .chart-detail__topbar-actions {
   display: flex;
   align-items: center;
