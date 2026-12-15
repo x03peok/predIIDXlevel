@@ -50,6 +50,7 @@ function toDifficultyCharts(rows, level = null) {
     difficulty: String(row.difficulty).toUpperCase(),
     level: Number(row.original_level),
     platforms: row.platforms,
+    features: String(row.features ?? "").trim(),
     pred: {
       easy: toPredNumber(row.easy_pred_skill),
       normal: toPredNumber(row.calibrated_pred_skill),
@@ -72,11 +73,20 @@ function getDifficultyDataVersion(rows) {
 function renderSongList(charts, id, platform = "ac") {
   const songs = charts.map(chart => {
     const difficulty = String(chart.difficulty).toUpperCase();
-    const label = core.difficultyLabels[difficulty] ?? difficulty;
-    const href = `../chart-pages/${encodeURIComponent(chart.id)}.html`
-      + (platform === "inf" ? "?platform=inf" : "");
+    const params = new URLSearchParams();
+    if (platform === "inf") params.set("platform", "inf");
+    params.set("list", "sp" + chart.level);
+    params.set("listPlatform", platform);
+    params.set("listLamp", "normal");
+    params.set("listSort", "asc");
+    const href = `../chart-pages/${encodeURIComponent(chart.id)}.html?${params.toString()}`;
+    const strongFeatures = core.getStrongFeatures(chart.features);
+    const tooltipText = strongFeatures.join(" | ");
+    const warning = tooltipText
+      ? `<button type="button" class="difficulty-page__feature-warning" data-feature-warning aria-label="Feature: ${escapeHtml(tooltipText)}" aria-controls="difficultyFeatureTooltip${escapeHtml(chart.id)}" aria-expanded="false">⚠️</button><span id="difficultyFeatureTooltip${escapeHtml(chart.id)}" class="difficulty-page__feature-tooltip" role="tooltip">${escapeHtml(tooltipText)}</span>`
+      : "";
     return `
-            <li><a class="pred-summary__song chart-link ${difficultyClasses[difficulty] ?? ""}" href="${href}" aria-label="${escapeHtml(chart.title)} [${difficultyNames[difficulty] ?? difficulty}]">${escapeHtml(chart.title)}</a></li>`;
+            <li><a class="pred-summary__song chart-link ${difficultyClasses[difficulty] ?? ""}" href="${escapeHtml(href)}" aria-label="${escapeHtml(chart.title)} [${difficultyNames[difficulty] ?? difficulty}]">${escapeHtml(chart.title)}</a>${warning}</li>`;
   }).join("");
   return `<ul class="pred-summary__songs" aria-labelledby="${id}">${songs}
           </ul>`;
@@ -147,11 +157,11 @@ function buildPage(rows, level, dataVersion = getDifficultyDataVersion(rows)) {
   <link rel="stylesheet" href="../menu.css?v=20261207-3">
   <link rel="stylesheet" href="../personal-platform.css?v=20261121-4">
   <link rel="stylesheet" href="../pred-tabs.css?v=20261208-14">
-  <link rel="stylesheet" href="../difficulty-pages.css?v=20261215-4">
+  <link rel="stylesheet" href="../difficulty-pages.css?v=20261215-6">
   <script defer src="../menu.js?v=20261215-4"></script>
-  <script defer src="../difficulty-pages-core.js?v=20261215-2"></script>
+  <script defer src="../difficulty-pages-core.js?v=20261215-3"></script>
   <script defer src="charts.js?v=${dataVersion}"></script>
-  <script defer src="../difficulty-pages.js?v=20261215-5"></script>
+  <script defer src="../difficulty-pages.js?v=20261215-7"></script>
 </head>
 <body data-page="difficulty" data-platform="ac" data-difficulty-level="${level}">
   <main class="app difficulty-page">

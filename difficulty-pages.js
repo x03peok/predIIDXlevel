@@ -68,12 +68,36 @@
         const label = core.difficultyLabels[difficulty] ?? difficulty;
         const link = document.createElement("a");
         link.className = "pred-summary__song chart-link difficulty--" + difficulty.toLowerCase();
-        link.href = "../chart-pages/" + encodeURIComponent(String(chart.id)) + ".html"
-          + (state.platform === "inf" ? "?platform=inf" : "");
+        const destination = new URL("../chart-pages/" + encodeURIComponent(String(chart.id)) + ".html", window.location.href);
+        if (state.platform === "inf") destination.searchParams.set("platform", "inf");
+        destination.searchParams.set("list", "sp" + level);
+        destination.searchParams.set("listPlatform", state.platform);
+        destination.searchParams.set("listLamp", state.mode);
+        destination.searchParams.set("listSort", state.sort);
+        link.href = destination.href;
         link.textContent = chart.title;
         link.setAttribute("aria-label", chart.title + " [" + label + "]");
         const item = document.createElement("li");
         item.append(link);
+        const strongFeatures = core.getStrongFeatures(chart.features);
+        if (strongFeatures.length) {
+          const tooltipText = strongFeatures.join(" | ");
+          const tooltipId = "difficultyFeatureTooltip" + chart.id;
+          const warning = document.createElement("button");
+          warning.type = "button";
+          warning.className = "difficulty-page__feature-warning";
+          warning.dataset.featureWarning = "";
+          warning.textContent = "⚠️";
+          warning.setAttribute("aria-label", "Feature: " + tooltipText);
+          warning.setAttribute("aria-controls", tooltipId);
+          warning.setAttribute("aria-expanded", "false");
+          const tooltip = document.createElement("span");
+          tooltip.id = tooltipId;
+          tooltip.className = "difficulty-page__feature-tooltip";
+          tooltip.setAttribute("role", "tooltip");
+          tooltip.textContent = tooltipText;
+          item.append(warning, tooltip);
+        }
         list.append(item);
       }
       return list;
@@ -149,6 +173,31 @@
       state.sort = state.sort === "asc" ? "desc" : "asc";
       writeUrl(true);
       render();
+    });
+    function alignFeatureTooltip(button) {
+      const item = button.closest("li");
+      if (!item) return;
+      item.dataset.featureTooltipAlign = button.getBoundingClientRect().left > window.innerWidth / 2 ? "right" : "left";
+    }
+    document.addEventListener("pointerover", event => {
+      const trigger = event.target?.closest?.("[data-feature-warning]");
+      if (trigger) alignFeatureTooltip(trigger);
+    });
+    document.addEventListener("click", event => {
+      const trigger = event.target?.closest?.("[data-feature-warning]") ?? null;
+      const opening = trigger && trigger.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll("[data-feature-warning]").forEach(button => {
+        button.setAttribute("aria-expanded", String(button === trigger && opening));
+        if (button === trigger && opening) alignFeatureTooltip(button);
+        else button.closest("li")?.removeAttribute("data-feature-tooltip-align");
+      });
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      document.querySelectorAll('[data-feature-warning][aria-expanded="true"]').forEach(button => {
+        button.setAttribute("aria-expanded", "false");
+        button.blur();
+      });
     });
     scrollTopButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     window.addEventListener("scroll", () => {

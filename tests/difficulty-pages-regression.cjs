@@ -17,6 +17,7 @@ test("Pred bins truncate to tenths, sort by title inside bins, and keep missing 
   assert.equal(core.getPredBin("11.10"), 111);
   assert.equal(core.getPredBin("8.05"), 80);
   assert.equal(core.getPredBin(null), null);
+  assert.deepEqual(core.getStrongFeatures("連皿+、物量++、同時押し、連打"), ["連皿+", "物量++"]);
 
   const charts = [
     { id: "4", title: "Beta", difficulty: "ANOTHER", platforms: ["ac"], pred: { normal: 10.19 } },
@@ -53,19 +54,26 @@ test("five generated pages reuse Pred overview filters and list markup", () => {
     assert.match(page, /class="pred-summary__heading"/);
     assert.match(page, /class="pred-summary__songs"/);
     assert.match(page, /class="pred-summary__song chart-link difficulty--/);
+    assert.match(page, new RegExp('list=sp' + level + '&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc'));
     assert.doesNotMatch(page, /difficulty-page__bin|difficultyPageStats|difficultyPageData|data-difficulty-level-link/);
     assert.match(page, /charts\.js\?v=[a-f0-9]{12}/);
     assert.match(page, /menu\.js\?v=20261215-4/);
-    assert.match(page, /difficulty-pages\.js\?v=20261215-5/);
+    assert.match(page, /difficulty-pages\.css\?v=20261215-6/);
+    assert.match(page, /difficulty-pages-core\.js\?v=20261215-3/);
+    assert.match(page, /difficulty-pages\.js\?v=20261215-7/);
     assert.match(page, /href="\.\.\/about\.html">この表の難易度基準について<\/a>/);
     assert.match(page, /href="\.\.\/record\.html" data-difficulty-record-link>クリアランプを登録して個人差傾向を反映させる<\/a>/);
     assert.doesNotMatch(page, /localStorage|adjustPred|現在Status|補正Pred/);
 
     const defaultCharts = toDifficultyCharts(rows, level);
+    assert.equal(defaultCharts.some(chart => chart.features === undefined), false);
     const expectedGroups = core.buildGroups(defaultCharts, "ac", "normal");
+    const expectedWarnings = expectedGroups.flatMap(group => group.charts)
+      .filter(chart => core.getStrongFeatures(chart.features).length > 0).length;
     assert.equal((page.match(/class="pred-summary__group"/g) ?? []).length, expectedGroups.length);
     assert.equal((page.match(/class="pred-summary__song chart-link/g) ?? []).length,
       expectedGroups.reduce((sum, group) => sum + group.charts.length, 0));
+    assert.equal((page.match(/data-feature-warning/g) ?? []).length, expectedWarnings);
   }
 
   assert.match(read("menu.js"), /currentPage === "difficulty"/);
@@ -75,14 +83,17 @@ test("five generated pages reuse Pred overview filters and list markup", () => {
   assert.ok(payload, "all-level chart data should be available as a separate cacheable file");
   const charts = JSON.parse(payload);
   assert.ok(charts.length > 0);
+  assert.ok(charts.some(chart => core.getStrongFeatures(chart.features).length > 0));
   assert.deepEqual(new Set(charts.map(chart => chart.level)), new Set([8, 9, 10, 11, 12]));
 
   const sitemap = read("sitemap.xml");
+  const mainPage = read("main.html");
+  assert.match(mainPage, /aria-label="レベル別難易度表"/);
+  assert.equal((mainPage.match(/data-personal-platform-link/g) ?? []).length, 5,
+    "main page should link all five levels with the active edition");
+  assert.doesNotMatch(read("pred.html"), /difficulty-page__level-nav--overview|data-personal-platform-link/);
   for (const page of ["main.html", "pred.html"]) {
-    const source = read(page);
-    assert.match(source, /aria-label="レベル別難易度表"/);
-    assert.equal((source.match(/data-personal-platform-link/g) ?? []).length, 5, page + " should link all five levels with the active edition");
-    assert.match(source, /difficulty-pages\.css\?v=20261215-4/);
+    assert.match(read(page), /difficulty-pages\.css\?v=20261215-4/);
   }
   for (const level of [8, 9, 10, 11, 12]) {
     const url = `https://cpi-next.com/difficulty/sp${level}.html`;

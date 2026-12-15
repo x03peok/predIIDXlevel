@@ -527,6 +527,46 @@ function getChartPageHref(chartId) {
     : "chart-pages/" + encodedId + ".html";
 }
 
+function chartGetDifficultyListContext() {
+  const params = new URLSearchParams(window.location.search);
+  const match = /^sp(8|9|10|11|12)$/.exec(params.get("list") ?? "");
+  if (!match) return null;
+  const mode = params.get("listLamp");
+  return {
+    level: match[1],
+    platform: params.get("listPlatform") === "inf" ? "inf" : "ac",
+    mode: ["easy", "normal", "hard"].includes(mode) ? mode : "normal",
+    sort: params.get("listSort") === "desc" ? "desc" : "asc",
+  };
+}
+
+function chartApplyDifficultyListContext(url, context = chartGetDifficultyListContext()) {
+  if (!context) return url;
+  url.searchParams.set("list", "sp" + context.level);
+  url.searchParams.set("listPlatform", context.platform);
+  url.searchParams.set("listLamp", context.mode);
+  url.searchParams.set("listSort", context.sort);
+  return url;
+}
+
+function chartGetInternalChartHref(chartId, platform = chartState.statusPlatform) {
+  const destination = new URL(getChartPageHref(chartId), window.location.href);
+  if (platform === "inf") destination.searchParams.set("platform", "inf");
+  else destination.searchParams.delete("platform");
+  return chartApplyDifficultyListContext(destination).href;
+}
+
+function chartInitializeBackLink() {
+  const context = chartGetDifficultyListContext();
+  const link = document.querySelector(".chart-back-link");
+  if (!context || !link) return;
+  const destination = new URL("../difficulty/sp" + context.level + ".html", window.location.href);
+  if (context.platform === "inf") destination.searchParams.set("platform", "inf");
+  if (context.mode !== "normal") destination.searchParams.set("mode", context.mode);
+  if (context.sort === "desc") destination.searchParams.set("sort", "desc");
+  link.href = destination.href;
+}
+
 function chartGetSongPath(row) {
   if (!row.url) return "";
   try {
@@ -564,7 +604,7 @@ function chartRenderDifficultyChip() {
   replacement.className = "chart-detail__difficulty " + (chartDifficultyClasses[difficulty] ?? "");
   replacement.textContent = chartDifficultyNames[difficulty] ?? difficulty;
   if (next) {
-    replacement.href = getChartPageHref(next.chart_id) + (statusPlatform === "inf" ? "?platform=inf" : "");
+    replacement.href = chartGetInternalChartHref(next.chart_id, statusPlatform);
     replacement.title = next.difficulty + "の譜面へ";
     replacement.setAttribute("aria-label", replacement.textContent + "。次の難易度 " + next.difficulty + " の譜面へ");
   }
@@ -984,7 +1024,7 @@ function renderSimilarChartRows(targetRow, rows, mode = "normal") {
     return [
       "<tr>",
       '<td class="mono numeric-value numeric-value--level"' + levelColorStyle + '>' + escapeChartHtml(originalText) + "</td>",
-      '<td class="chart-title-cell"><a class="chart-link ' + difficultyClass + '" href="' + getChartPageHref(row.chart_id) + '"><span class="chart-title-cell__name">' + escapeChartHtml(titleText) + '</span>' + (difficultyText ? ' <span class="chart-title-cell__difficulty">[' + escapeChartHtml(difficultyText) + ']</span>' : "") + "</a></td>",
+      '<td class="chart-title-cell"><a class="chart-link ' + difficultyClass + '" href="' + escapeChartHtml(chartGetInternalChartHref(row.chart_id)) + '"><span class="chart-title-cell__name">' + escapeChartHtml(titleText) + '</span>' + (difficultyText ? ' <span class="chart-title-cell__difficulty">[' + escapeChartHtml(difficultyText) + ']</span>' : "") + "</a></td>",
       '<td class="mono numeric-value numeric-value--pred"' + predictedColorStyle + '>' + escapeChartHtml(predictedText) + "</td>",
       '<td class="mono">' + formatChartBpmCell(row.bpm_min, row.bpm_max) + "</td>",
       "<td>" + renderChartFeatureChips(row) + "</td>",
@@ -1048,6 +1088,7 @@ function chartUpdateShareLink(row, predPositions) {
 }
 
 function renderChart() {
+  chartInitializeBackLink();
   const csvText = window.__CSV_BUNDLE__;
   const chartId = new URLSearchParams(window.location.search).get("id") || document.body?.dataset.chartId || "";
 

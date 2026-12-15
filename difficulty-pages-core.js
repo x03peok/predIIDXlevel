@@ -34,6 +34,12 @@
       : String(chart.platforms ?? "").toLowerCase().split(/[|,]/).map(value => value.trim()).includes(platform));
   }
 
+  function getStrongFeatures(features) {
+    return String(features ?? "").split("、")
+      .map(feature => feature.trim())
+      .filter(feature => feature.endsWith("+"));
+  }
+
   function sortCharts(charts) {
     const collator = new Intl.Collator("ja", { numeric: true, sensitivity: "base" });
     return charts.sort((left, right) => collator.compare(left.title, right.title)
@@ -80,5 +86,5 @@
     )).join(", ") + ")";
   }
 
-  return { difficultyLabels, buildGroups, filterCharts, getPredBin, getPredColor, getPredValue };
+  return { difficultyLabels, buildGroups, filterCharts, getPredBin, getPredColor, getPredValue, getStrongFeatures };
 });

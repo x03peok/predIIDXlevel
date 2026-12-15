@@ -51,6 +51,24 @@ const root = path.resolve(__dirname, "..");
             const url = new URL(link.href);
             return platform === "inf" ? url.searchParams.get("platform") === "inf" : !url.searchParams.has("platform");
           }),
+          returnContextsCorrect: [...section.querySelectorAll(".pred-summary__song")].every(link => {
+            const url = new URL(link.href);
+            return url.searchParams.get("list") === "sp" + level
+              && url.searchParams.get("listPlatform") === platform
+              && url.searchParams.get("listLamp") === mode
+              && url.searchParams.get("listSort") === sort;
+          }),
+          featureWarningsCorrect: [...section.querySelectorAll(".pred-summary__song")].every(link => {
+            const id = link.pathname.match(/\/chart-pages\/(\d+)\.html$/)?.[1];
+            const chart = charts.find(item => String(item.id) === id);
+            const expected = core.getStrongFeatures(chart?.features).join(" | ");
+            const warning = link.parentElement.querySelector("[data-feature-warning]");
+            const tooltip = warning?.nextElementSibling;
+            return expected
+              ? Boolean(warning && tooltip?.textContent === expected
+                && warning.getAttribute("aria-label") === "Feature: " + expected)
+              : !warning;
+          }),
         }));
         const available = core.filterCharts(charts, platform).length;
         return {
@@ -68,6 +86,8 @@ const root = path.resolve(__dirname, "..");
           available,
           countText: document.getElementById("difficultyPageCount").textContent,
           linkPlatformsCorrect: actualGroups.every(group => group.linkPlatformsCorrect),
+          returnContextsCorrect: actualGroups.every(group => group.returnContextsCorrect),
+          featureWarningsCorrect: actualGroups.every(group => group.featureWarningsCorrect),
           sortLabel: document.getElementById("difficultyPageSort").textContent,
           aboutLink: document.querySelector('.difficulty-page__help-links a[href="../about.html"]')?.href,
           recordLink: document.querySelector("[data-difficulty-record-link]")?.href,
@@ -84,6 +104,8 @@ const root = path.resolve(__dirname, "..");
       assert.equal(actual.actualCount, actual.expectedCount);
       assert.equal(actual.countText, actual.expectedCount.toLocaleString() + "件表示 / " + actual.available.toLocaleString() + "件中");
       assert.equal(actual.linkPlatformsCorrect, true);
+      assert.equal(actual.returnContextsCorrect, true);
+      assert.equal(actual.featureWarningsCorrect, true);
       assert.equal(actual.unexpectedContent, 0);
       assert.equal(actual.sortLabel, sort === "asc" ? "Pred 昇順↑" : "Pred 降順↓");
       assert.equal(new URL(actual.aboutLink).pathname, "/about.html");
@@ -133,12 +155,41 @@ const root = path.resolve(__dirname, "..");
     await page.waitForSelector(".pred-summary__song");
     await inspect({ level: 9, platform: "inf", mode: "hard" });
 
+    await page.locator(".pred-summary__song").first().click();
+    await page.waitForURL(url => url.pathname.includes("/chart-pages/")
+      && url.searchParams.get("list") === "sp9");
+    await page.waitForFunction(() => {
+      const link = document.querySelector(".chart-back-link");
+      return link && new URL(link.href).pathname.endsWith("/difficulty/sp9.html");
+    });
+    const backUrl = new URL(await page.locator(".chart-back-link").evaluate(link => link.href));
+    assert.equal(backUrl.searchParams.get("platform"), "inf");
+    assert.equal(backUrl.searchParams.get("mode"), "hard");
+    assert.equal(backUrl.searchParams.get("sort"), null);
+    await page.locator(".chart-back-link").click();
+    await page.waitForURL(url => url.pathname.endsWith("/difficulty/sp9.html")
+      && url.searchParams.get("platform") === "inf"
+      && url.searchParams.get("mode") === "hard");
+
+    const warning = page.locator("[data-feature-warning]").first();
+    const tooltipId = await warning.getAttribute("aria-controls");
+    await warning.hover();
+    assert.equal(await page.locator("#" + tooltipId).isVisible(), true);
+    await page.mouse.move(0, 0);
+    assert.equal(await page.locator("#" + tooltipId).isVisible(), false);
+    await warning.click();
+    assert.equal(await warning.getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("#" + tooltipId).isVisible(), true);
+    await page.keyboard.press("Escape");
+    assert.equal(await warning.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.locator("#" + tooltipId).isVisible(), false);
+
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "Horizontal overflow at " + width + "px");
     }
     assert.deepEqual(errors, []);
-    console.log("PASS: single-level page navigation, edition and lamp state, Pred sorting, Pred overview list styling, and responsive widths.");
+    console.log("PASS: level navigation, edition/lamp state, Pred sorting, feature warnings, and responsive widths.");
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
