@@ -52,11 +52,12 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const definition of group.items) {
       const selector = '[data-page="' + definition.page + '"]';
       const matchingItems = Array.from(siteMenu.querySelectorAll(selector));
-      const item = matchingItems.shift() || document.createElement("button");
+      const item = matchingItems.shift() || document.createElement(definition.page === "similar" ? "a" : "button");
       for (const duplicate of matchingItems) {
         duplicate.remove();
       }
-      item.type = "button";
+      if (definition.page === "similar") item.href = definition.href;
+      else item.type = "button";
       item.className = "menu-item";
       item.dataset.page = definition.page;
       item.dataset.href = definition.href;
@@ -141,6 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
     item.classList.toggle("is-active", item.dataset.page === currentPage);
     item.addEventListener("click", () => {
       setMenuOpen(false);
+      if (item.dataset.page === "similar") return;
 
       const href = item.dataset.href;
       if (!href) {

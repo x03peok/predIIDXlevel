@@ -71,6 +71,8 @@ body .title-lock {
 }
 
 #menuRoot .menu-item {
+  display: block;
+  text-decoration: none;
   border: 0;
   background: transparent;
   color: inherit;

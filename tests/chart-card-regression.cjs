@@ -3,13 +3,15 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { test } = require("node:test");
-const { loadRows } = require("../generate_chart_pages.js");
+const { loadRows, readChartPlatforms } = require("../generate_chart_pages.js");
 const root = path.resolve(__dirname, "..");
 
 test("generated chart pages contain complete cards without running JavaScript", () => {
   const rows = new Map(loadRows().map(row => [row.chart_id, row]));
   for (const id of ["1", "3155", "6144"]) {
     const source = fs.readFileSync(path.join(root, "chart-pages", id + ".html"), "utf8");
+    const platform = readChartPlatforms(rows.get(id).platforms, id).includes("ac") ? "ac" : "inf";
+    assert(source.includes('href="../similar.html?chart=' + id + '&amp;platform=' + platform + '"'));
     const head = source.slice(0, source.indexOf("</head>"));
     const metas = new Map();
     for (const [, key, content] of head.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)">/g)) {
@@ -34,4 +36,9 @@ test("generated chart pages contain complete cards without running JavaScript", 
     assert(!/noindex|nofollow/.test(metas.get("robots")));
     assert(!head.includes("utm_"));
   }
+});
+
+test("similar search has a canonical sitemap entry", () => {
+  const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+  assert.equal(sitemap.split("<loc>https://cpi-next.com/similar.html</loc>").length - 1, 1);
 });

@@ -249,6 +249,8 @@ function createPage(template, row) {
   page = page.replace('data-href="about.html"', 'data-href="../about.html"');
   page = page.replace('data-href="diagnosis.html"', 'data-href="../diagnosis.html"');
   page = page.replace('href="pred.html"', 'href="../pred.html"');
+  const defaultPlatform = readChartPlatforms(row.platforms, chartId).includes("ac") ? "ac" : "inf";
+  page = replaceOnce(page, 'href="similar.html"', `href="../similar.html?chart=${chartId}&amp;platform=${defaultPlatform}"`, "similar search link");
   page = page.replaceAll('href="site-icon.jpg"', 'href="../site-icon.jpg"');
   return page.trimEnd() + "\n";
 }
