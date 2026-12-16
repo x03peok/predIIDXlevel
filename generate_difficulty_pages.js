@@ -154,7 +154,7 @@ function buildPage(rows, level, dataVersion = getDifficultyDataVersion(rows)) {
   <link rel="apple-touch-icon" href="../site-icon.jpg">
   <script defer src="../analytics.js?v=20261013-1"></script>
   <link rel="stylesheet" href="../styles.css?v=20261214-1">
-  <link rel="stylesheet" href="../menu.css?v=20261207-3">
+  <link rel="stylesheet" href="../menu.css?v=20261216-1">
   <link rel="stylesheet" href="../personal-platform.css?v=20261121-4">
   <link rel="stylesheet" href="../pred-tabs.css?v=20261208-14">
   <link rel="stylesheet" href="../difficulty-pages.css?v=20261215-6">
