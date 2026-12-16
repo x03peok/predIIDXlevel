@@ -174,6 +174,14 @@ vm.runInContext(`
   const model = { intercept: 0, slope: -1, center: 11, scale: 1 };
   assert.equal(window.cpiPrediction.probability(model, null), null);
   assert.equal(window.cpiPrediction.probability({ ...model, scale: 0 }, 11), null);
+  const probabilityRange = window.cpiPrediction.probabilityRange(model, { min: 8, max: 14 });
+  assert.ok(Math.abs(probabilityRange.min - 10.594534891891835) < 1e-12);
+  assert.ok(Math.abs(probabilityRange.max - 11.405465108108165) < 1e-12);
+  const clampedProbabilityRange = window.cpiPrediction.probabilityRange(model, { min: 11, max: 14 });
+  assert.equal(clampedProbabilityRange.min, 11);
+  assert.ok(Math.abs(clampedProbabilityRange.max - 11.405465108108165) < 1e-12,
+    'Clamp the calculated range to the available Pred bounds');
+  assert.equal(window.cpiPrediction.probabilityRange({ ...model, slope: 0 }, { min: 8, max: 14 }), null);
   assert.equal(window.cpiPrediction.adjustPred(null, [], []), null);
   row.hard_pred_skill = null; dailyRow.hardPred = null;
   targetState.model = dailyState.model = model;

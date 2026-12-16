@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { page: "main", label: "Pred難易度表", href: staticPrefix + "pred.html" },
         { page: "danilabo", label: "段位認定ラボ", href: staticPrefix + "danilabo.html" },
         { page: "similar", label: "類似譜面検索", href: staticPrefix + "similar.html" },
+        { page: "infinitas-packs", label: "INF楽曲パック検索", href: staticPrefix + "infinitas-packs.html" },
         { page: "diagnosis", label: "適正診断", href: staticPrefix + "diagnosis.html" },
       ],
     },

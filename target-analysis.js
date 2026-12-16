@@ -31,6 +31,21 @@ window.cpiPrediction = Object.freeze({
       || model.scale <= 0) return null;
     return window.cpiPrediction.sigmoid(model.intercept + model.slope * (adjustedPred - model.center) / model.scale);
   },
+  probabilityRange(model, bounds, lowerProbability = 0.4, upperProbability = 0.6) {
+    if (!model || !bounds
+      || ![model.intercept, model.slope, model.center, model.scale, bounds.min, bounds.max].every(Number.isFinite)
+      || model.scale <= 0 || model.slope === 0 || bounds.max < bounds.min
+      || ![lowerProbability, upperProbability].every(value => Number.isFinite(value) && value > 0 && value < 1)) return null;
+    const atProbability = probability => model.center
+      + (Math.log(probability / (1 - probability)) - model.intercept) / model.slope * model.scale;
+    const first = atProbability(lowerProbability);
+    const second = atProbability(upperProbability);
+    if (!Number.isFinite(first) || !Number.isFinite(second)) return null;
+    return {
+      min: Math.min(bounds.max, Math.max(bounds.min, Math.min(first, second))),
+      max: Math.min(bounds.max, Math.max(bounds.min, Math.max(first, second))),
+    };
+  },
 });
 
 window.cpiCreateTargetAnalysis = function(options) {

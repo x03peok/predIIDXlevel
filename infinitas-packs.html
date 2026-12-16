@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>INF楽曲パック検索｜CPI:Next</title>
+  <meta name="description" content="楽曲パック・収録曲名で検索し、段位目標に合う譜面数と分布を比較できます。">
+  <link rel="canonical" href="https://cpi-next.com/infinitas-packs.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cpi-next.com/infinitas-packs.html">
+  <meta property="og:site_name" content="CPI:Next">
+  <meta property="og:title" content="INF楽曲パック検索｜CPI:Next">
+  <meta property="og:description" content="楽曲パック・収録曲名で検索し、段位目標に合う譜面数と分布を比較できます。">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://cpi-next.com/site-icon.jpg?v=20260904-2">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="INF楽曲パック検索｜CPI:Next">
+  <meta name="twitter:description" content="楽曲パック・収録曲名で検索し、段位目標に合う譜面数と分布を比較できます。">
+  <meta name="twitter:image" content="https://cpi-next.com/site-icon.jpg?v=20260904-2">
+  <link rel="icon" type="image/jpeg" href="site-icon.jpg">
+  <script defer src="analytics.js?v=20261013-1"></script>
+  <link rel="stylesheet" href="styles.css?v=20261214-1">
+  <link rel="stylesheet" href="menu.css?v=20261216-1">
+  <link rel="stylesheet" href="infinitas-packs.css?v=37">
+  <script defer src="menu.js?v=20261216-2"></script>
+  <script defer src="data.js?v=20261206-3"></script>
+  <script defer src="storage.js?v=20261121-1"></script>
+  <script defer src="danilabo-data.js?v=20261206-1"></script>
+  <script defer src="similar-search-core.js?v=2"></script>
+  <script defer src="target-analysis.js?v=20261217-1"></script>
+  <script defer src="infinitas-packs-data.js?v=1"></script>
+  <script defer src="infinitas-packs-core.js?v=11"></script>
+  <script defer src="infinitas-packs.js?v=35"></script>
+</head>
+<body data-page="infinitas-packs">
+  <main class="app infinitas-pack-page">
+    <header class="masthead">
+      <div class="masthead__bar">
+        <div class="site-menu" id="menuRoot">
+          <button id="menuButton" class="menu-button" type="button" aria-label="メニューを開く" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div id="siteMenu" class="menu-popover" hidden></div>
+        </div>
+        <h1>INF楽曲パック検索</h1>
+      </div>
+    </header>
+
+    <section class="panel infinitas-pack-search" aria-labelledby="packSearchTitle">
+      <div class="infinitas-pack-intro">
+        <span class="infinitas-pack-intro__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 20.5h17"/><rect x="5.5" y="12" width="4" height="8.5" rx="0.8"/><rect x="14.5" y="6" width="4" height="14.5" rx="0.8"/></svg>
+        </span>
+        <p>楽曲パック・収録曲名で検索し、段位目標に合う譜面数と分布を比較できます。</p>
+      </div>
+      <h2 id="packSearchTitle">パック名で検索</h2>
+      <label class="infinitas-pack-search__field" for="packQuery">
+        <span class="infinitas-pack-search__icon" aria-hidden="true">⌕</span>
+        <input id="packQuery" type="search" placeholder="例：vol.5、BPL、jubeat" autocomplete="off">
+        <button id="packQueryClear" type="button" aria-label="検索語をクリア" hidden>×</button>
+      </label>
+      <h2 id="packSongSearchTitle" class="infinitas-pack-song-title">曲名から収録パックを探す<span id="packSongSelected" class="infinitas-pack-song-selected" hidden>選択中</span></h2>
+      <div id="packSongSearch" class="infinitas-pack-song-search">
+        <label class="infinitas-pack-search__field" for="packSongQuery">
+          <span class="infinitas-pack-search__icon" aria-hidden="true">♪</span>
+          <input id="packSongQuery" type="search" placeholder="曲名を入力して候補から選択" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="packSongSuggestions" aria-expanded="false">
+          <button id="packSongQueryClear" type="button" aria-label="曲名をクリア" hidden>×</button>
+        </label>
+        <div id="packSongSuggestions" class="infinitas-pack-song-search__suggestions" role="listbox" hidden></div>
+      </div>
+      <p id="packSongStatus" class="infinitas-pack-song-status" aria-live="polite">曲名を入力し、候補を選ぶと収録パックを検索します。</p>
+      <section class="infinitas-pack-rank-target" aria-labelledby="packRankTargetTitle">
+        <h2 id="packRankTargetTitle">段位目標で比較</h2>
+        <p>現在と目標の段位を選択すると、段位目安基準に当てはまる譜面数を比較できます。</p>
+        <div class="infinitas-pack-rank-target__fields">
+          <label class="infinitas-pack-rank-target__field" for="packCurrentRank">
+            <span class="infinitas-pack-rank-target__heading"><span>現在の段位</span><span id="packCurrentRankSelected" class="infinitas-pack-rank-target__selected" hidden>選択中</span></span>
+            <select id="packCurrentRank">
+              <option value="">選択</option>
+            </select>
+          </label>
+          <label class="infinitas-pack-rank-target__field" for="packGoalRank">
+            <span class="infinitas-pack-rank-target__heading"><span>目標の段位</span><span id="packGoalRankSelected" class="infinitas-pack-rank-target__selected" hidden>選択中</span></span>
+            <select id="packGoalRank">
+              <option value="">選択</option>
+            </select>
+          </label>
+        </div>
+        <fieldset id="packRankTargetMode" class="infinitas-pack-lamp-filter">
+          <legend>対象ランプ</legend>
+          <div class="infinitas-pack-lamp-filter__choices">
+            <label class="infinitas-pack-lamp-filter__choice" data-mode="easy"><input type="radio" name="packRankTargetMode" value="easy"><span>イージー</span></label>
+            <label class="infinitas-pack-lamp-filter__choice" data-mode="normal"><input type="radio" name="packRankTargetMode" value="normal" checked><span>ノマゲ</span></label>
+            <label class="infinitas-pack-lamp-filter__choice" data-mode="hard"><input type="radio" name="packRankTargetMode" value="hard"><span>ハード</span></label>
+          </div>
+        </fieldset>
+        <p id="packRankTargetStatus" class="infinitas-pack-target__note" aria-live="polite" hidden></p>
+      </section>
+      <details class="infinitas-pack-target" aria-labelledby="packTargetTitle">
+        <summary id="packTargetTitle">Pred帯を直接指定して比較</summary>
+        <div class="infinitas-pack-target__controls">
+          <fieldset id="packTargetMode" class="infinitas-pack-lamp-filter">
+            <legend>対象ランプ</legend>
+            <div class="infinitas-pack-lamp-filter__choices">
+              <label class="infinitas-pack-lamp-filter__choice" data-mode="easy"><input type="radio" name="packTargetMode" value="easy"><span>イージー</span></label>
+              <label class="infinitas-pack-lamp-filter__choice" data-mode="normal"><input type="radio" name="packTargetMode" value="normal" checked><span>ノマゲ</span></label>
+              <label class="infinitas-pack-lamp-filter__choice" data-mode="hard"><input type="radio" name="packTargetMode" value="hard"><span>ハード</span></label>
+            </div>
+          </fieldset>
+          <div class="infinitas-pack-target__range">
+            <label class="infinitas-pack-target__field" for="packPredMin">
+              <span>Pred下限</span>
+              <input id="packPredMin" type="number" inputmode="decimal" step="0.01" placeholder="例 10.00">
+            </label>
+            <span class="infinitas-pack-target__separator" aria-hidden="true">〜</span>
+            <label class="infinitas-pack-target__field" for="packPredMax">
+              <span>Pred上限</span>
+              <input id="packPredMax" type="number" inputmode="decimal" step="0.01" placeholder="例 11.00">
+            </label>
+          </div>
+          <div class="infinitas-pack-target__actions">
+            <button id="packPredAutofill" class="infinitas-pack-target__autofill" type="button" hidden>適正Predを自動入力</button>
+            <button id="packTargetClear" class="infinitas-pack-target__clear" type="button">条件をクリア</button>
+          </div>
+        </div>
+        <p id="packTargetStatus" class="infinitas-pack-target__note" aria-live="polite">段位を選ぶか、Pred下限・上限を直接指定すると、選択ランプの☆8〜☆12譜面数を比較します。</p>
+      </details>
+      <div class="infinitas-pack-search__meta">
+        <span id="packResultCount" aria-live="polite">パックを読み込み中…</span>
+        <label class="infinitas-pack-search__sort" for="packSort">
+          <span>並び順</span>
+          <select id="packSort">
+            <option value="pack">パック順</option>
+            <option value="target">該当譜面数順</option>
+          </select>
+        </label>
+      </div>
+      <p id="packLoadError" class="infinitas-pack-error" role="alert" hidden></p>
+    </section>
+
+    <section class="infinitas-pack-list" aria-label="INF楽曲パック一覧">
+      <div id="packCards" class="infinitas-pack-cards"></div>
+      <p id="packEmpty" class="infinitas-pack-empty" hidden>該当するパックがありません。パック名や曲名を変えて検索してください。</p>
+    </section>
+  </main>
+  <button id="packScrollTop" class="scroll-top-button" type="button" aria-label="ページ上部へ戻る" hidden>↑</button>
+</body>
+</html>

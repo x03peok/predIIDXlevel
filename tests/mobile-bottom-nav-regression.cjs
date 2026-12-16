@@ -62,10 +62,13 @@ assert.deepEqual(record.nav.children.map(link => link.children[1].textContent),
   ["難易度表", "選曲", "マイページ", "クリア登録"]);
 assert.equal(record.nav.children[3].attributes["aria-current"], "page");
 const menuItems = record.elements.siteMenu.children.flatMap(group => group.children.slice(1));
-assert.equal(menuItems.length, 11);
+assert.equal(menuItems.length, 12);
 const daniIndex = menuItems.findIndex(item => item.dataset.page === "danilabo");
 assert.equal(menuItems[daniIndex + 1].dataset.page, "similar");
 assert.equal(menuItems[daniIndex + 1].dataset.href, "similar.html");
+assert.equal(menuItems[daniIndex + 2].dataset.page, "infinitas-packs");
+assert.equal(menuItems[daniIndex + 2].dataset.href, "infinitas-packs.html");
+assert.equal(menuItems[daniIndex + 2].textContent, "INF楽曲パック検索");
 assert.ok(record.nav.children.every(link => new URL(link.href).searchParams.get("platform") === "inf"));
 recordDataset.platform = "ac";
 record.update();

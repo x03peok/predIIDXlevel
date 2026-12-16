@@ -1031,10 +1031,11 @@ function mypageFitPredRegression(mode = "normal", analysis = mypageGetPrediction
   if (!model) {
     return mypageBuildPredProvisionalResult(observations, counts);
   }
-  const predAt60 = model.center + (Math.log(0.6 / 0.4) - model.intercept) / model.slope * model.scale;
-  const predAt40 = model.center + (Math.log(0.4 / 0.6) - model.intercept) / model.slope * model.scale;
-  const lower = Math.min(bounds.max, Math.max(bounds.min, Math.min(predAt60, predAt40)));
-  const upper = Math.min(bounds.max, Math.max(bounds.min, Math.max(predAt60, predAt40)));
+  const predictedRange = window.cpiPrediction.probabilityRange(model, bounds);
+  if (!predictedRange) {
+    return mypageBuildPredProvisionalResult(observations, counts);
+  }
+  const { min: lower, max: upper } = predictedRange;
   return {
     range: mypageFormatPredRange(lower, upper),
     rangeLower: lower,
