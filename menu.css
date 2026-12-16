@@ -73,6 +73,8 @@ body .title-lock {
 #menuRoot .menu-item {
   display: block;
   text-decoration: none;
+  font: inherit;
+  font-size: 0.68rem;
   border: 0;
   background: transparent;
   color: inherit;
@@ -82,11 +84,6 @@ body .title-lock {
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-}
-
-#menuRoot a.menu-item {
-  font: inherit;
-  font-size: 0.8333em;
 }
 
 #menuRoot .menu-item:hover,
