@@ -30,7 +30,7 @@ const root = path.resolve(__dirname, "..");
       "the main page should render only the summary table");
     assert.equal(await homePage.locator("#predSummaryIndividualCharts").isChecked(), true,
       "individual-difference charts should be included by default on the home page");
-    await homePage.locator(".pred-summary__individual-label > span").click();
+    await homePage.locator(".pred-summary__individual-label > span").first().click();
     assert.equal(await homePage.locator("#predSummaryIndividualCharts").isChecked(), true,
       "clicking the label should not toggle individual-difference filtering");
     await homePage.locator("#predSummaryIndividualInfo > summary").click();
