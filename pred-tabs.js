@@ -38,6 +38,10 @@ function predSummaryMatchesCurrentStatus(row) {
   return predSummaryStatusRecords === null || predSummarySelectedStatuses.has(predSummaryGetCurrentStatus(row));
 }
 
+function predSummaryGetStrongFeatures(row) {
+  return window.CpiDifficultyPagesCore?.getStrongFeatures(row?.features) ?? [];
+}
+
 function predSummaryCreateStatusChip(status) {
   const chip = document.createElement("span");
   chip.className = "pred-summary__lamp-chip";
@@ -286,6 +290,25 @@ function predSummaryRenderSongList(charts) {
     let accessibleLabel = row.title + " [" + (difficultyLabels[difficulty] ?? difficulty) + "]";
     link.dataset.chartId = row.chart_id;
     item.append(link);
+    const strongFeatures = predSummaryGetStrongFeatures(row);
+    if (strongFeatures.length) {
+      const tooltipText = strongFeatures.join(" | ");
+      const tooltipId = "difficultyFeatureTooltip" + row.chart_id;
+      const warning = document.createElement("button");
+      warning.type = "button";
+      warning.className = "difficulty-page__feature-warning";
+      warning.dataset.featureWarning = "";
+      warning.textContent = "⚠️";
+      warning.setAttribute("aria-label", "Feature: " + tooltipText);
+      warning.setAttribute("aria-controls", tooltipId);
+      warning.setAttribute("aria-expanded", "false");
+      const tooltip = document.createElement("span");
+      tooltip.id = tooltipId;
+      tooltip.className = "difficulty-page__feature-tooltip";
+      tooltip.setAttribute("role", "tooltip");
+      tooltip.textContent = tooltipText;
+      item.append(warning, tooltip);
+    }
     if (predSummaryHasRegisteredStatuses) {
       const status = predSummaryGetCurrentStatus(row);
       item.className = "pred-summary__song-item--with-status";
@@ -304,9 +327,12 @@ function predSummaryRender() {
   if (!container || !message) return;
   const levels = new Set([...document.querySelectorAll('input[name="predSummaryLevel"]:checked')].map(input => Number(input.value)));
   const mode = document.querySelector('input[name="predSummaryLamp"]:checked')?.value ?? "normal";
+  const individualChartsInput = document.getElementById("predSummaryIndividualCharts");
+  const includeIndividualCharts = individualChartsInput?.checked ?? true;
   const rowsAtSelectedLevels = state.rows.filter(row => levels.has(getNumericValue(row.original_level)));
   const groups = predSummaryBuildGroups(rowsAtSelectedLevels.filter(row => predSummaryMatchesSettings(row)
-    && predSummaryMatchesCurrentStatus(row)), levels, mode, predSummarySortDirection, predSummaryDeltas);
+    && predSummaryMatchesCurrentStatus(row)
+    && (includeIndividualCharts || predSummaryGetStrongFeatures(row).length === 0)), levels, mode, predSummarySortDirection, predSummaryDeltas);
   const statusFilter = document.getElementById("predSummaryCurrentStatus");
   if (statusFilter) statusFilter.disabled = predSummaryStatusRecords === null;
   const statusMessage = document.getElementById("predSummaryCurrentStatusMessage");
@@ -343,7 +369,13 @@ function predSummaryRender() {
       heading.style.setProperty("--numeric-color", getNumericScaleColor(bin / 10, state.predDataMin, state.predDataMax));
     }
     section.setAttribute("aria-labelledby", heading.id);
-    section.append(heading);
+    const binLabel = document.createElement("div");
+    binLabel.className = "pred-summary__bin-label";
+    const binCount = document.createElement("span");
+    binCount.className = "pred-summary__bin-count";
+    binCount.textContent = charts.length.toLocaleString() + "譜面";
+    binLabel.append(heading, binCount);
+    section.append(binLabel);
     if (levels.size > 1) {
       const levelGroups = document.createElement("div");
       levelGroups.className = "pred-summary__level-groups";
@@ -694,6 +726,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   const levelInputs = [...document.querySelectorAll('input[name="predSummaryLevel"]')];
   const lampInputs = [...document.querySelectorAll('input[name="predSummaryLamp"]')];
+  document.getElementById("predSummaryIndividualCharts")?.addEventListener("change", predSummaryRender);
   try {
     const raw = window.localStorage.getItem(predSummarySelectionStorageKey);
     const selection = raw && raw.length <= 512 ? JSON.parse(raw) : null;
@@ -725,7 +758,10 @@ document.addEventListener("DOMContentLoaded", () => {
       predSummaryRender();
     });
   });
-  if (new URLSearchParams(window.location.search).get("tab") === "detail") predSummaryRender();
+  const tabs = [...document.querySelectorAll(".pred-tab[role='tab']")];
+  const requestedDetailTab = new URLSearchParams(window.location.search).get("tab") === "detail";
+  const hasDetailTab = tabs.some(tab => tab.id === "predDetailTab");
+  if (requestedDetailTab && hasDetailTab) predSummaryRender();
   else predSummaryRefreshCorrection();
   if (document.getElementById("predSummaryCurrentStatus") || adjustedPredInput) {
     const refreshVisibleSummary = () => {
@@ -734,7 +770,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener(window.cpiPersonalPlatform?.event("cpi:storage-changed") ?? "cpi:storage-changed", refreshVisibleSummary);
     window.addEventListener("pageshow", event => { if (event.persisted) refreshVisibleSummary(); });
   }
-  const tabs = [...document.querySelectorAll(".pred-tab[role='tab']")];
   const activate = (selected, { updateUrl = true } = {}) => {
     for (const tab of tabs) {
       const active = tab === selected;
@@ -762,10 +797,40 @@ document.addEventListener("DOMContentLoaded", () => {
       predSummaryRefreshCorrection();
     }
   };
-  if (new URLSearchParams(window.location.search).get("tab") === "detail") {
+  if (requestedDetailTab) {
     const detailTab = tabs.find(tab => tab.id === "predDetailTab");
     if (detailTab) activate(detailTab, { updateUrl: false });
+    else {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tab");
+      try { window.history.replaceState(window.history.state, "", url.href); } catch { /* Ignore the obsolete tab parameter. */ }
+    }
   }
+  function alignFeatureTooltip(button) {
+    const item = button.closest("li");
+    if (!item) return;
+    item.dataset.featureTooltipAlign = button.getBoundingClientRect().left > window.innerWidth / 2 ? "right" : "left";
+  }
+  document.addEventListener("pointerover", event => {
+    const trigger = event.target?.closest?.("[data-feature-warning]");
+    if (trigger) alignFeatureTooltip(trigger);
+  });
+  document.addEventListener("click", event => {
+    const trigger = event.target?.closest?.("[data-feature-warning]") ?? null;
+    const opening = trigger && trigger.getAttribute("aria-expanded") !== "true";
+    document.querySelectorAll("[data-feature-warning]").forEach(button => {
+      button.setAttribute("aria-expanded", String(button === trigger && opening));
+      if (button === trigger && opening) alignFeatureTooltip(button);
+      else button.closest("li")?.removeAttribute("data-feature-tooltip-align");
+    });
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll('[data-feature-warning][aria-expanded="true"]').forEach(button => {
+      button.setAttribute("aria-expanded", "false");
+      button.blur();
+    });
+  });
   tabs.forEach((tab, index) => {
     tab.addEventListener("click", () => activate(tab));
     tab.addEventListener("keydown", (event) => {

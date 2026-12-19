@@ -115,7 +115,10 @@ function renderGroups(groups, selectedLevels, platform = "ac") {
     }
     return `
         <section class="pred-summary__group" aria-labelledby="${headingId}">
-          <h2 id="${headingId}" class="pred-summary__heading"${colorStyle}>${heading}</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="${headingId}" class="pred-summary__heading"${colorStyle}>${heading}</h2>
+            <span class="pred-summary__bin-count">${charts.length}譜面</span>
+          </div>
           ${contents}
         </section>`;
   }).join("");
@@ -156,12 +159,12 @@ function buildPage(rows, level, dataVersion = getDifficultyDataVersion(rows)) {
   <link rel="stylesheet" href="../styles.css?v=20261214-1">
   <link rel="stylesheet" href="../menu.css?v=20261216-1">
   <link rel="stylesheet" href="../personal-platform.css?v=20261121-4">
-  <link rel="stylesheet" href="../pred-tabs.css?v=20261208-14">
-  <link rel="stylesheet" href="../difficulty-pages.css?v=20261215-6">
+  <link rel="stylesheet" href="../pred-tabs.css?v=20261217-2">
+  <link rel="stylesheet" href="../difficulty-pages.css?v=20261217-2">
   <script defer src="../menu.js?v=20261215-4"></script>
   <script defer src="../difficulty-pages-core.js?v=20261215-3"></script>
   <script defer src="charts.js?v=${dataVersion}"></script>
-  <script defer src="../difficulty-pages.js?v=20261215-7"></script>
+  <script defer src="../difficulty-pages.js?v=20261217-2"></script>
 </head>
 <body data-page="difficulty" data-platform="ac" data-difficulty-level="${level}">
   <main class="app difficulty-page">
@@ -190,14 +193,21 @@ function buildPage(rows, level, dataVersion = getDifficultyDataVersion(rows)) {
           <div class="pred-summary__choices pred-summary__choices--level">${levelChoices}
           </div>
         </fieldset>
-        <fieldset class="pred-summary__filter pred-summary__filter--lamp">
-          <legend>クリアランプ <span class="pred-summary__selection-hint">1つ選択</span></legend>
-          <div class="pred-summary__choices pred-summary__choices--lamp">
-            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="easy" value="easy">イージー</label>
-            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="normal" value="normal" checked>ノマゲ</label>
-            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="hard" value="hard">ハード</label>
-          </div>
-        </fieldset>
+        <div class="pred-summary__filter-stack">
+          <fieldset class="pred-summary__filter pred-summary__filter--lamp">
+            <legend>クリアランプ <span class="pred-summary__selection-hint">1つ選択</span></legend>
+            <div class="pred-summary__choices pred-summary__choices--lamp">
+              <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="easy" value="easy">イージー</label>
+              <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="normal" value="normal" checked>ノマゲ</label>
+              <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="hard" value="hard">ハード</label>
+            </div>
+          </fieldset>
+          <label class="pred-summary__correction pred-summary__individual-toggle">
+            <span>⚠️個人差譜面（β）</span>
+            <input id="difficultyIncludeIndividualCharts" type="checkbox" role="switch" checked>
+            <span class="pred-summary__correction-track" aria-hidden="true"></span>
+          </label>
+        </div>
       </div>
 
       <nav class="difficulty-page__help-links" aria-label="難易度表の関連情報">

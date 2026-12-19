@@ -21,17 +21,87 @@ const root = path.resolve(__dirname, "..");
     const context = await browser.newContext();
     const base = "http://127.0.0.1:" + server.address().port;
     await context.route("**/*", route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+    const homePage = await context.newPage();
+    const homeErrors = [];
+    homePage.on("pageerror", error => homeErrors.push(error.message));
+    await homePage.goto(base + "/main.html?tab=detail");
+    await homePage.waitForSelector("#predSummaryGroups a:visible");
+    assert.equal(await homePage.locator(".pred-tabs, #predDetailTab, #predDetailPanel, #tableBody").count(), 0,
+      "the main page should render only the summary table");
+    assert.equal(await homePage.locator("#predSummaryIndividualCharts").isChecked(), true,
+      "individual-difference charts should be included by default on the home page");
+    const homeCountsMatchRenderedCharts = async () => homePage.evaluate(() =>
+      [...document.querySelectorAll("#predSummaryGroups .pred-summary__group")].every(group =>
+        Number(group.querySelector(".pred-summary__bin-count")?.textContent.replace(/[^0-9]/g, ""))
+          === group.querySelectorAll(".pred-summary__songs > li").length));
+    assert.equal(await homeCountsMatchRenderedCharts(), true, "main-page Pred bins should show their current chart counts");
+    const homeTotalCharts = await homePage.locator("#predSummaryGroups a").count();
+    const homeIndividualCharts = await homePage.locator("#predSummaryGroups [data-feature-warning]").count();
+    await homePage.locator("#predSummaryIndividualCharts").uncheck();
+    assert.equal(await homePage.locator("#predSummaryGroups a").count(), homeTotalCharts - homeIndividualCharts,
+      "turning the toggle off should hide charts with strong Features");
+    assert.equal(await homePage.locator("#predSummaryGroups [data-feature-warning]").count(), 0);
+    assert.equal(await homeCountsMatchRenderedCharts(), true, "main-page Pred counts should update when individual-difference charts are hidden");
+    await homePage.locator("#predSummaryIndividualCharts").check();
+    assert.equal(await homePage.locator("#predSummaryGroups a").count(), homeTotalCharts,
+      "turning the toggle on should restore individual-difference charts");
+    assert.equal(await homeCountsMatchRenderedCharts(), true, "main-page Pred counts should update when individual-difference charts are restored");
+    assert.equal(new URL(homePage.url()).searchParams.has("tab"), false, "remove the obsolete detail-tab URL state");
+    assert.deepEqual(homeErrors, []);
+    await homePage.close();
+    const difficultyPage = await context.newPage();
+    const difficultyErrors = [];
+    difficultyPage.on("pageerror", error => difficultyErrors.push(error.message));
+    await difficultyPage.goto(base + "/difficulty/sp12.html");
+    await difficultyPage.waitForSelector("#difficultyPageGroups a:visible");
+    assert.equal(await difficultyPage.locator("#difficultyIncludeIndividualCharts").isChecked(), true,
+      "level pages should include individual-difference charts by default");
+    const levelTotalCharts = await difficultyPage.locator("#difficultyPageGroups a").count();
+    const levelIndividualCharts = await difficultyPage.locator("#difficultyPageGroups [data-feature-warning]").count();
+    const countsMatchRenderedCharts = async () => difficultyPage.evaluate(() =>
+      [...document.querySelectorAll("#difficultyPageGroups .pred-summary__group")].every(group =>
+        Number(group.querySelector(".pred-summary__bin-count")?.textContent.replace(/[^0-9]/g, ""))
+          === group.querySelectorAll(".pred-summary__songs > li").length));
+    assert.equal(await countsMatchRenderedCharts(), true, "each Pred bin should show its current displayed chart count");
+    assert.ok(levelIndividualCharts > 0, "the level-page fixture should contain flagged charts");
+    await difficultyPage.locator("#difficultyIncludeIndividualCharts").uncheck();
+    assert.equal(await difficultyPage.locator("#difficultyPageGroups a").count(), levelTotalCharts - levelIndividualCharts,
+      "turning the level-page toggle off should hide charts with strong Features");
+    assert.equal(await difficultyPage.locator("#difficultyPageGroups [data-feature-warning]").count(), 0);
+    assert.equal(await countsMatchRenderedCharts(), true, "bin counts should update when individual-difference charts are hidden");
+    await difficultyPage.locator("#difficultyIncludeIndividualCharts").check();
+    assert.equal(await difficultyPage.locator("#difficultyPageGroups a").count(), levelTotalCharts,
+      "turning the level-page toggle on should restore individual-difference charts");
+    assert.equal(await countsMatchRenderedCharts(), true, "bin counts should update when individual-difference charts are restored");
+    assert.deepEqual(difficultyErrors, []);
+    await difficultyPage.close();
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(base + "/" + (process.env.PRED_TEST_PAGE || "pred.html"));
     await page.waitForSelector("#predSummaryGroups a:visible");
+    assert.equal(await page.locator("#predSummaryGroups .pred-summary__bin-count").count(),
+      await page.locator("#predSummaryGroups .pred-summary__group").count(),
+      "the dedicated Pred page should show a count for each Pred bin");
     assert.equal(await page.locator("#tableBody tr").count(), 0, "The hidden detail table is not rendered on startup");
     await page.locator("#predDetailTab").click();
     await page.waitForSelector("#tableBody tr:visible");
     await page.locator("#predSummaryTab").click();
     assert.deepEqual(await page.locator('input[name="predSummaryLevel"]:checked').evaluateAll(inputs => inputs.map(input => input.value)), ["8"]);
     assert.equal(await page.locator('input[name="predSummaryLamp"]:checked').inputValue(), "normal");
+    const warningsMatchFeatures = await page.evaluate(() => {
+      const rows = new Map(state.rows.map(row => [String(row.chart_id), row]));
+      return [...document.querySelectorAll(".pred-summary__songs li")].every(item => {
+        const row = rows.get(item.querySelector("a")?.dataset.chartId);
+        const expected = CpiDifficultyPagesCore.getStrongFeatures(row?.features).join(" | ");
+        const warning = item.querySelector("[data-feature-warning]");
+        const tooltip = warning?.nextElementSibling;
+        return expected
+          ? warning?.textContent === "⚠️" && tooltip?.textContent === expected
+          : !warning;
+      });
+    });
+    assert.equal(warningsMatchFeatures, true, "summary warnings should match the level-page strong-Feature rule");
     const verifyGroups = async (levels, mode) => {
       const result = await page.evaluate(({ levels, mode }) => {
         const key = { easy: "easy_pred_skill", normal: "calibrated_pred_skill", hard: "hard_pred_skill" }[mode];

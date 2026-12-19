@@ -1055,6 +1055,10 @@ function loadCsvText(text) {
       state.searchAnalyticsTimer = null;
     }
     cancelScheduledRender();
+    if (!els.tableBody) {
+      predDetailNeedsRender = false;
+      return;
+    }
     els.searchInput.value = "";
     els.bpmMinFilter.value = "0";
     els.bpmMaxFilter.value = "999";
@@ -1066,9 +1070,11 @@ function loadCsvText(text) {
   } catch (error) {
     predDetailNeedsRender = false;
     state.rows = [];
-    updateRowCount(0, 0);
-    renderTable([]);
-    updateSortMarks();
+    if (els.tableBody) {
+      updateRowCount(0, 0);
+      renderTable([]);
+      updateSortMarks();
+    }
     console.error(error);
   }
 }
@@ -1095,9 +1101,11 @@ async function loadBundledCsv() {
   }
 
   state.rows = [];
-  updateRowCount(0, 0);
-  renderTable([]);
-  updateSortMarks();
+  if (els.tableBody) {
+    updateRowCount(0, 0);
+    renderTable([]);
+    updateSortMarks();
+  }
   console.error("Missing bundled CSV data in data.js");
 }
 
@@ -1225,6 +1233,17 @@ function init() {
   els.scrollTopButton = document.getElementById("scrollTopButton");
   els.tableShell = document.getElementById("tableShell");
   els.loadMoreButton = document.getElementById("loadMoreButton");
+
+  if (!els.tableBody) {
+    els.scrollTopButton = document.getElementById("scrollTopButton");
+    if (els.scrollTopButton) {
+      window.addEventListener("scroll", updateScrollTopButton, { passive: true });
+      els.scrollTopButton.addEventListener("click", scrollToTop);
+      updateScrollTopButton();
+    }
+    loadBundledCsv();
+    return;
+  }
 
   setupFilterDetails();
   window.addEventListener("scroll", updateScrollTopButton, { passive: true });

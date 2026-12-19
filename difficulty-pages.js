@@ -8,6 +8,7 @@
     const emptyMessage = document.getElementById("difficultyPageEmpty");
     const countElement = document.getElementById("difficultyPageCount");
     const sortButton = document.getElementById("difficultyPageSort");
+    const individualChartsInput = document.getElementById("difficultyIncludeIndividualCharts");
     const scrollTopButton = document.getElementById("scrollTopButton");
     const registerLink = document.querySelector("[data-difficulty-record-link]");
     if (!core || !Array.isArray(charts) || !groupsElement || !emptyMessage || !countElement || !sortButton || !scrollTopButton) return;
@@ -115,7 +116,13 @@
         heading.textContent = bin === null ? "未算出" : (bin / 10).toFixed(1);
         if (bin !== null) heading.style.setProperty("--numeric-color", core.getPredColor(bin / 10));
         section.setAttribute("aria-labelledby", heading.id);
-        section.append(heading, renderSongList(items, heading.id));
+        const binLabel = document.createElement("div");
+        binLabel.className = "pred-summary__bin-label";
+        const binCount = document.createElement("span");
+        binCount.className = "pred-summary__bin-count";
+        binCount.textContent = items.length.toLocaleString() + "譜面";
+        binLabel.append(heading, binCount);
+        section.append(binLabel, renderSongList(items, heading.id));
         fragment.append(section);
       });
       groupsElement.replaceChildren(fragment);
@@ -143,7 +150,10 @@
 
       const selectedCharts = charts.filter(chart => Number(chart.level) === level);
       const availableCharts = core.filterCharts(selectedCharts, state.platform);
-      const displayed = renderGroups(selectedCharts);
+      const displayedCharts = individualChartsInput?.checked === false
+        ? selectedCharts.filter(chart => core.getStrongFeatures(chart.features).length === 0)
+        : selectedCharts;
+      const displayed = renderGroups(displayedCharts);
       countElement.textContent = displayed.toLocaleString() + "件表示 / " + availableCharts.length.toLocaleString() + "件中";
       const descending = state.sort === "desc";
       sortButton.textContent = "Pred " + (descending ? "降順↓" : "昇順↑");
@@ -169,6 +179,7 @@
         render();
       });
     });
+    individualChartsInput?.addEventListener("change", render);
     sortButton.addEventListener("click", () => {
       state.sort = state.sort === "asc" ? "desc" : "asc";
       writeUrl(true);

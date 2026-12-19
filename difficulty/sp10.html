@@ -24,12 +24,12 @@
   <link rel="stylesheet" href="../styles.css?v=20261214-1">
   <link rel="stylesheet" href="../menu.css?v=20261216-1">
   <link rel="stylesheet" href="../personal-platform.css?v=20261121-4">
-  <link rel="stylesheet" href="../pred-tabs.css?v=20261208-14">
-  <link rel="stylesheet" href="../difficulty-pages.css?v=20261215-6">
+  <link rel="stylesheet" href="../pred-tabs.css?v=20261217-2">
+  <link rel="stylesheet" href="../difficulty-pages.css?v=20261217-2">
   <script defer src="../menu.js?v=20261215-4"></script>
   <script defer src="../difficulty-pages-core.js?v=20261215-3"></script>
   <script defer src="charts.js?v=38d8915966b7"></script>
-  <script defer src="../difficulty-pages.js?v=20261215-7"></script>
+  <script defer src="../difficulty-pages.js?v=20261217-2"></script>
 </head>
 <body data-page="difficulty" data-platform="ac" data-difficulty-level="10">
   <main class="app difficulty-page">
@@ -63,14 +63,21 @@
                 <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="12">☆12</label>
           </div>
         </fieldset>
-        <fieldset class="pred-summary__filter pred-summary__filter--lamp">
-          <legend>クリアランプ <span class="pred-summary__selection-hint">1つ選択</span></legend>
-          <div class="pred-summary__choices pred-summary__choices--lamp">
-            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="easy" value="easy">イージー</label>
-            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="normal" value="normal" checked>ノマゲ</label>
-            <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="hard" value="hard">ハード</label>
-          </div>
-        </fieldset>
+        <div class="pred-summary__filter-stack">
+          <fieldset class="pred-summary__filter pred-summary__filter--lamp">
+            <legend>クリアランプ <span class="pred-summary__selection-hint">1つ選択</span></legend>
+            <div class="pred-summary__choices pred-summary__choices--lamp">
+              <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="easy" value="easy">イージー</label>
+              <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="normal" value="normal" checked>ノマゲ</label>
+              <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="hard" value="hard">ハード</label>
+            </div>
+          </fieldset>
+          <label class="pred-summary__correction pred-summary__individual-toggle">
+            <span>⚠️個人差譜面（β）</span>
+            <input id="difficultyIncludeIndividualCharts" type="checkbox" role="switch" checked>
+            <span class="pred-summary__correction-track" aria-hidden="true"></span>
+          </label>
+        </div>
       </div>
 
       <nav class="difficulty-page__help-links" aria-label="難易度表の関連情報">
@@ -85,19 +92,28 @@
       <p id="difficultyPageEmpty" class="pred-summary__empty" role="status" hidden></p>
       <div id="difficultyPageGroups" class="pred-summary__groups" aria-live="polite">
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup0">
-          <h2 id="predSummaryGroup0" class="pred-summary__heading" style="--numeric-color:rgb(226, 120, 27)">9.1</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup0" class="pred-summary__heading" style="--numeric-color:rgb(226, 120, 27)">9.1</h2>
+            <span class="pred-summary__bin-count">1譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup0">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6218.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="TEKNO KEISER [HYPER]">TEKNO KEISER</a></li>
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup1">
-          <h2 id="predSummaryGroup1" class="pred-summary__heading" style="--numeric-color:rgb(204, 125, 32)">9.2</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup1" class="pred-summary__heading" style="--numeric-color:rgb(204, 125, 32)">9.2</h2>
+            <span class="pred-summary__bin-count">1譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup1">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/619.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="ビビデバ [ANOTHER]">ビビデバ</a></li>
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup2">
-          <h2 id="predSummaryGroup2" class="pred-summary__heading" style="--numeric-color:rgb(181, 129, 38)">9.3</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup2" class="pred-summary__heading" style="--numeric-color:rgb(181, 129, 38)">9.3</h2>
+            <span class="pred-summary__bin-count">3譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup2">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/74.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Abyss -The Heavens Remix- [HYPER]">Abyss -The Heavens Remix-</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/6081.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Ex-Otogibanashi [ANOTHER]">Ex-Otogibanashi</a></li>
@@ -105,7 +121,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup3">
-          <h2 id="predSummaryGroup3" class="pred-summary__heading" style="--numeric-color:rgb(158, 134, 43)">9.4</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup3" class="pred-summary__heading" style="--numeric-color:rgb(158, 134, 43)">9.4</h2>
+            <span class="pred-summary__bin-count">5譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup3">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1993.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="GRAVITON [HYPER]">GRAVITON</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/2948.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="No Border [HYPER]">No Border</a></li>
@@ -115,7 +134,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup4">
-          <h2 id="predSummaryGroup4" class="pred-summary__heading" style="--numeric-color:rgb(136, 139, 48)">9.5</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup4" class="pred-summary__heading" style="--numeric-color:rgb(136, 139, 48)">9.5</h2>
+            <span class="pred-summary__bin-count">8譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup4">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/402.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="ANEMONE [ANOTHER]">ANEMONE</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/614.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="awakening [ANOTHER]">awakening</a><button type="button" class="difficulty-page__feature-warning" data-feature-warning aria-label="Feature: 連打++" aria-controls="difficultyFeatureTooltip614" aria-expanded="false">⚠️</button><span id="difficultyFeatureTooltip614" class="difficulty-page__feature-tooltip" role="tooltip">連打++</span></li>
@@ -128,7 +150,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup5">
-          <h2 id="predSummaryGroup5" class="pred-summary__heading" style="--numeric-color:rgb(113, 144, 53)">9.6</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup5" class="pred-summary__heading" style="--numeric-color:rgb(113, 144, 53)">9.6</h2>
+            <span class="pred-summary__bin-count">21譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup5">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4870.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="[ ]DENTITY [HYPER]">[ ]DENTITY</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/1266.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="DAY DREAM [HYPER]">DAY DREAM</a><button type="button" class="difficulty-page__feature-warning" data-feature-warning aria-label="Feature: BPM変化++" aria-controls="difficultyFeatureTooltip1266" aria-expanded="false">⚠️</button><span id="difficultyFeatureTooltip1266" class="difficulty-page__feature-tooltip" role="tooltip">BPM変化++</span></li>
@@ -154,7 +179,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup6">
-          <h2 id="predSummaryGroup6" class="pred-summary__heading" style="--numeric-color:rgb(90, 149, 58)">9.7</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup6" class="pred-summary__heading" style="--numeric-color:rgb(90, 149, 58)">9.7</h2>
+            <span class="pred-summary__bin-count">19譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup6">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5261.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="≡+≡ [HYPER]">≡+≡</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/92.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="ACID VISION [ANOTHER]">ACID VISION</a></li>
@@ -178,7 +206,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup7">
-          <h2 id="predSummaryGroup7" class="pred-summary__heading" style="--numeric-color:rgb(67, 153, 64)">9.8</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup7" class="pred-summary__heading" style="--numeric-color:rgb(67, 153, 64)">9.8</h2>
+            <span class="pred-summary__bin-count">25譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup7">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/596.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="avant-guerre [ANOTHER]">avant-guerre</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/751.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Begin [HYPER]">Begin</a></li>
@@ -208,7 +239,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup8">
-          <h2 id="predSummaryGroup8" class="pred-summary__heading" style="--numeric-color:rgb(45, 158, 69)">9.9</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup8" class="pred-summary__heading" style="--numeric-color:rgb(45, 158, 69)">9.9</h2>
+            <span class="pred-summary__bin-count">40譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup8">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5736.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="!Viva! [ANOTHER]">!Viva!</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4860.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="7 Colors [ANOTHER]">7 Colors</a></li>
@@ -253,7 +287,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup9">
-          <h2 id="predSummaryGroup9" class="pred-summary__heading" style="--numeric-color:rgb(22, 163, 74)">10.0</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup9" class="pred-summary__heading" style="--numeric-color:rgb(22, 163, 74)">10.0</h2>
+            <span class="pred-summary__bin-count">64譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup9">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/105.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="ACT0 [HYPER]">ACT0</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6067.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Any％ [HYPER]">Any％</a></li>
@@ -322,7 +359,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup10">
-          <h2 id="predSummaryGroup10" class="pred-summary__heading" style="--numeric-color:rgb(42, 151, 70)">10.1</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup10" class="pred-summary__heading" style="--numeric-color:rgb(42, 151, 70)">10.1</h2>
+            <span class="pred-summary__bin-count">66譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup10">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5448.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="∀ [HYPER]">∀</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4779.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="100％ minimoo-G [HYPER]">100％ minimoo-G</a><button type="button" class="difficulty-page__feature-warning" data-feature-warning aria-label="Feature: 皿複合++ | 連皿+ | ラスト難+" aria-controls="difficultyFeatureTooltip4779" aria-expanded="false">⚠️</button><span id="difficultyFeatureTooltip4779" class="difficulty-page__feature-tooltip" role="tooltip">皿複合++ | 連皿+ | ラスト難+</span></li>
@@ -393,7 +433,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup11">
-          <h2 id="predSummaryGroup11" class="pred-summary__heading" style="--numeric-color:rgb(62, 138, 67)">10.2</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup11" class="pred-summary__heading" style="--numeric-color:rgb(62, 138, 67)">10.2</h2>
+            <span class="pred-summary__bin-count">81譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup11">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5781.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="⁽⁽ଘ( ˙꒳˙ )ଓ⁾⁾ beyond reason [HYPER]">⁽⁽ଘ( ˙꒳˙ )ଓ⁾⁾ beyond reason</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/40.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="ABSOLUTE [ANOTHER]">ABSOLUTE</a></li>
@@ -479,7 +522,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup12">
-          <h2 id="predSummaryGroup12" class="pred-summary__heading" style="--numeric-color:rgb(81, 125, 63)">10.3</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup12" class="pred-summary__heading" style="--numeric-color:rgb(81, 125, 63)">10.3</h2>
+            <span class="pred-summary__bin-count">69譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup12">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5828.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="-65℃ [HYPER]">-65℃</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4794.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="1st Samurai [HYPER]">1st Samurai</a></li>
@@ -553,7 +599,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup13">
-          <h2 id="predSummaryGroup13" class="pred-summary__heading" style="--numeric-color:rgb(101, 113, 60)">10.4</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup13" class="pred-summary__heading" style="--numeric-color:rgb(101, 113, 60)">10.4</h2>
+            <span class="pred-summary__bin-count">83譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup13">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/5109.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="#CMFLG [HYPER]">#CMFLG</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/5189.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="■□模様 [ANOTHER]">■□模様</a></li>
@@ -641,7 +690,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup14">
-          <h2 id="predSummaryGroup14" class="pred-summary__heading" style="--numeric-color:rgb(121, 101, 56)">10.5</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup14" class="pred-summary__heading" style="--numeric-color:rgb(121, 101, 56)">10.5</h2>
+            <span class="pred-summary__bin-count">92譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup14">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4799.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="2 Beasts Unchained [HYPER]">2 Beasts Unchained</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4866.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="8bit Princess [ANOTHER]">8bit Princess</a></li>
@@ -738,7 +790,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup15">
-          <h2 id="predSummaryGroup15" class="pred-summary__heading" style="--numeric-color:rgb(141, 88, 52)">10.6</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup15" class="pred-summary__heading" style="--numeric-color:rgb(141, 88, 52)">10.6</h2>
+            <span class="pred-summary__bin-count">87譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup15">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/72.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Abyss -The Heavens Remix- [ANOTHER]">Abyss -The Heavens Remix-</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/79.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="ACCELERATE [ANOTHER]">ACCELERATE</a></li>
@@ -830,7 +885,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup16">
-          <h2 id="predSummaryGroup16" class="pred-summary__heading" style="--numeric-color:rgb(161, 76, 49)">10.7</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup16" class="pred-summary__heading" style="--numeric-color:rgb(161, 76, 49)">10.7</h2>
+            <span class="pred-summary__bin-count">87譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup16">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4784.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="1001 -ESCAPE- [ANOTHER]">1001 -ESCAPE-</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4791.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="199024club -Re:BounceKiller- [HYPER]">199024club -Re:BounceKiller-</a><button type="button" class="difficulty-page__feature-warning" data-feature-warning aria-label="Feature: 連皿++ | ラスト難+" aria-controls="difficultyFeatureTooltip4791" aria-expanded="false">⚠️</button><span id="difficultyFeatureTooltip4791" class="difficulty-page__feature-tooltip" role="tooltip">連皿++ | ラスト難+</span></li>
@@ -922,7 +980,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup17">
-          <h2 id="predSummaryGroup17" class="pred-summary__heading" style="--numeric-color:rgb(180, 63, 45)">10.8</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup17" class="pred-summary__heading" style="--numeric-color:rgb(180, 63, 45)">10.8</h2>
+            <span class="pred-summary__bin-count">70譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup17">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/4832.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="3y3s [HYPER]">3y3s</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/138.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Aeterna [ANOTHER]">Aeterna</a></li>
@@ -997,7 +1058,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup18">
-          <h2 id="predSummaryGroup18" class="pred-summary__heading" style="--numeric-color:rgb(200, 50, 42)">10.9</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup18" class="pred-summary__heading" style="--numeric-color:rgb(200, 50, 42)">10.9</h2>
+            <span class="pred-summary__bin-count">61譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup18">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4845.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="50th Memorial Songs -Flagship medley- [ANOTHER]">50th Memorial Songs -Flagship medley-</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/349.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Amor∞Fati [HYPER]">Amor∞Fati</a></li>
@@ -1063,7 +1127,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup19">
-          <h2 id="predSummaryGroup19" class="pred-summary__heading" style="--numeric-color:rgb(220, 38, 38)">11.0</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup19" class="pred-summary__heading" style="--numeric-color:rgb(220, 38, 38)">11.0</h2>
+            <span class="pred-summary__bin-count">51譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup19">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4849.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="50th Memorial Songs -二人の時 ～under the cherry blossoms～- [ANOTHER]">50th Memorial Songs -二人の時 ～under the cherry blossoms～-</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/27.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="AA -rebuild- [HYPER]">AA -rebuild-</a></li>
@@ -1119,7 +1186,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup20">
-          <h2 id="predSummaryGroup20" class="pred-summary__heading" style="--numeric-color:rgb(213, 39, 58)">11.1</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup20" class="pred-summary__heading" style="--numeric-color:rgb(213, 39, 58)">11.1</h2>
+            <span class="pred-summary__bin-count">32譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup20">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/270.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="alla turca con passione [ANOTHER]">alla turca con passione</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/296.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="ALTERNATOR [HYPER]">ALTERNATOR</a></li>
@@ -1156,7 +1226,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup21">
-          <h2 id="predSummaryGroup21" class="pred-summary__heading" style="--numeric-color:rgb(205, 41, 77)">11.2</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup21" class="pred-summary__heading" style="--numeric-color:rgb(205, 41, 77)">11.2</h2>
+            <span class="pred-summary__bin-count">15譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup21">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/21.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="AA [HYPER]">AA</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/454.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="AO-∞ [ANOTHER]">AO-∞</a></li>
@@ -1176,7 +1249,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup22">
-          <h2 id="predSummaryGroup22" class="pred-summary__heading" style="--numeric-color:rgb(198, 42, 97)">11.3</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup22" class="pred-summary__heading" style="--numeric-color:rgb(198, 42, 97)">11.3</h2>
+            <span class="pred-summary__bin-count">10譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup22">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/793.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Bitter &amp; Lucky [ANOTHER]">Bitter &amp; Lucky</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1021.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Central Station [ANOTHER]">Central Station</a><button type="button" class="difficulty-page__feature-warning" data-feature-warning aria-label="Feature: 連皿+" aria-controls="difficultyFeatureTooltip1021" aria-expanded="false">⚠️</button><span id="difficultyFeatureTooltip1021" class="difficulty-page__feature-tooltip" role="tooltip">連皿+</span></li>
@@ -1191,7 +1267,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup23">
-          <h2 id="predSummaryGroup23" class="pred-summary__heading" style="--numeric-color:rgb(191, 43, 116)">11.4</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup23" class="pred-summary__heading" style="--numeric-color:rgb(191, 43, 116)">11.4</h2>
+            <span class="pred-summary__bin-count">11譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup23">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/4841.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="50th Memorial Songs -Beginning Story- [ANOTHER]">50th Memorial Songs -Beginning Story-</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1198.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="CUE CUE RESCUE [ANOTHER]">CUE CUE RESCUE</a></li>
@@ -1207,7 +1286,10 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup24">
-          <h2 id="predSummaryGroup24" class="pred-summary__heading" style="--numeric-color:rgb(184, 45, 136)">11.5</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup24" class="pred-summary__heading" style="--numeric-color:rgb(184, 45, 136)">11.5</h2>
+            <span class="pred-summary__bin-count">6譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup24">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/855.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="BLUE STRAGGLER [ANOTHER]">BLUE STRAGGLER</a></li>
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/1547.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="end of world [ANOTHER]">end of world</a></li>
@@ -1218,13 +1300,19 @@
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup25">
-          <h2 id="predSummaryGroup25" class="pred-summary__heading" style="--numeric-color:rgb(176, 46, 156)">11.6</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup25" class="pred-summary__heading" style="--numeric-color:rgb(176, 46, 156)">11.6</h2>
+            <span class="pred-summary__bin-count">1譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup25">
             <li><a class="pred-summary__song chart-link difficulty--another" href="../chart-pages/3109.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="PARANOIA survivor MAX [ANOTHER]">PARANOIA survivor MAX</a><button type="button" class="difficulty-page__feature-warning" data-feature-warning aria-label="Feature: BPM変化++" aria-controls="difficultyFeatureTooltip3109" aria-expanded="false">⚠️</button><span id="difficultyFeatureTooltip3109" class="difficulty-page__feature-tooltip" role="tooltip">BPM変化++</span></li>
           </ul>
         </section>
         <section class="pred-summary__group" aria-labelledby="predSummaryGroup26">
-          <h2 id="predSummaryGroup26" class="pred-summary__heading">未算出</h2>
+          <div class="pred-summary__bin-label">
+            <h2 id="predSummaryGroup26" class="pred-summary__heading">未算出</h2>
+            <span class="pred-summary__bin-count">3譜面</span>
+          </div>
           <ul class="pred-summary__songs" aria-labelledby="predSummaryGroup26">
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6719.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Beyond Illusion [HYPER]">Beyond Illusion</a></li>
             <li><a class="pred-summary__song chart-link difficulty--hyper" href="../chart-pages/6723.html?list=sp10&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc" aria-label="Cosmic ERA [HYPER]">Cosmic ERA</a></li>

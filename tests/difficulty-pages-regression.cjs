@@ -45,9 +45,14 @@ test("five generated pages reuse Pred overview filters and list markup", () => {
     assert.equal((page.match(/type="radio" name="difficultyLevel" data-difficulty-level/g) ?? []).length, 5);
     assert.match(page, /data-difficulty-mode="normal" value="normal" checked/);
     assert.match(page, /legend>クリアランプ <span class="pred-summary__selection-hint">1つ選択<\/span>/);
+    assert.match(page, /id="difficultyIncludeIndividualCharts" type="checkbox" role="switch" checked/,
+      "level pages should include individual-difference charts by default");
+    assert.match(page, /⚠️個人差譜面（β）/);
     assert.match(page, /data-difficulty-platform="ac" aria-pressed="true">AC/);
     assert.match(page, /data-difficulty-platform="inf" aria-pressed="false">INFINITAS/);
     assert.match(page, /id="difficultyPageCount" class="pred-summary__count"/);
+    assert.deepEqual([...page.matchAll(/class="pred-summary__bin-count">(\d+)譜面<\/span>/g)].map(match => Number(match[1])),
+      core.buildGroups(toDifficultyCharts(rows, level), "ac", "normal").map(group => group.charts.length));
     assert.match(page, /Pred 昇順↑/);
     assert.match(page, /id="scrollTopButton" class="scroll-top-button"[^>]*hidden>↑<\/button>/);
     assert.match(page, /class="pred-summary__group"/);
@@ -55,12 +60,12 @@ test("five generated pages reuse Pred overview filters and list markup", () => {
     assert.match(page, /class="pred-summary__songs"/);
     assert.match(page, /class="pred-summary__song chart-link difficulty--/);
     assert.match(page, new RegExp('list=sp' + level + '&amp;listPlatform=ac&amp;listLamp=normal&amp;listSort=asc'));
-    assert.doesNotMatch(page, /difficulty-page__bin|difficultyPageStats|difficultyPageData|data-difficulty-level-link/);
+    assert.doesNotMatch(page, /difficulty-page__bin(?:["\s])|difficultyPageStats|difficultyPageData|data-difficulty-level-link/);
     assert.match(page, /charts\.js\?v=[a-f0-9]{12}/);
     assert.match(page, /menu\.js\?v=20261215-4/);
-    assert.match(page, /difficulty-pages\.css\?v=20261215-6/);
+    assert.match(page, /difficulty-pages\.css\?v=20261217-2/);
     assert.match(page, /difficulty-pages-core\.js\?v=20261215-3/);
-    assert.match(page, /difficulty-pages\.js\?v=20261215-7/);
+    assert.match(page, /difficulty-pages\.js\?v=20261217-2/);
     assert.match(page, /href="\.\.\/about\.html">この表の難易度基準について<\/a>/);
     assert.match(page, /href="\.\.\/record\.html" data-difficulty-record-link>クリアランプを登録して個人差傾向を反映させる<\/a>/);
     assert.doesNotMatch(page, /localStorage|adjustPred|現在Status|補正Pred/);
@@ -84,13 +89,23 @@ test("five generated pages reuse Pred overview filters and list markup", () => {
   const charts = JSON.parse(payload);
   assert.ok(charts.length > 0);
   assert.ok(charts.some(chart => core.getStrongFeatures(chart.features).length > 0));
+  assert.ok(charts.some(chart => chart.level === 12 && core.getStrongFeatures(chart.features).length > 0),
+    "the browser toggle fixture should include an individual-difference chart at level 12");
   assert.deepEqual(new Set(charts.map(chart => chart.level)), new Set([8, 9, 10, 11, 12]));
+  assert.match(read("difficulty-pages.js"), /core\.getStrongFeatures\(chart\.features\)\.length === 0/);
 
   const sitemap = read("sitemap.xml");
   const mainPage = read("main.html");
-  assert.match(mainPage, /aria-label="レベル別難易度表"/);
-  assert.equal((mainPage.match(/data-personal-platform-link/g) ?? []).length, 5,
-    "main page should link all five levels with the active edition");
+  assert.doesNotMatch(mainPage, /difficulty-page__level-nav--overview|レベル別一覧/,
+    "main page should not show a separate level directory");
+  assert.match(mainPage, /id="predSummaryPanel"/, "main page should keep the Pred overview");
+  assert.match(mainPage, /id="predSummaryIndividualCharts" type="checkbox" role="switch" checked/,
+    "main page should show individual-difference charts by default");
+  assert.match(mainPage, /⚠️個人差譜面（β）/);
+  assert.doesNotMatch(mainPage, /class="pred-tabs"|id="predDetailTab"|id="predDetailPanel"|id="tableBody"/,
+    "main page should expose only the overview, without a detail tab or table");
+  assert.doesNotMatch(read("pred.html"), /id="predSummaryIndividualCharts"/,
+    "the individual-difference toggle should be limited to the home page");
   assert.doesNotMatch(read("pred.html"), /difficulty-page__level-nav--overview|data-personal-platform-link/);
   for (const page of ["main.html", "pred.html"]) {
     assert.match(read(page), /difficulty-pages\.css\?v=20261215-4/);
