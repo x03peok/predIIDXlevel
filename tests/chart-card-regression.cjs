@@ -8,9 +8,12 @@ const root = path.resolve(__dirname, "..");
 
 test("generated chart pages contain complete cards without running JavaScript", () => {
   const rows = new Map(loadRows().map(row => [row.chart_id, row]));
-  for (const id of ["1", "3155", "6144"]) {
+  for (const id of ["1", "3155", "6144", "6230"]) {
     const source = fs.readFileSync(path.join(root, "chart-pages", id + ".html"), "utf8");
-    const platform = readChartPlatforms(rows.get(id).platforms, id).includes("ac") ? "ac" : "inf";
+    const row = rows.get(id);
+    const platform = readChartPlatforms(row.platforms, id).includes("ac") ? "ac" : "inf";
+    const levelPlatformQuery = platform === "inf" ? "?platform=inf" : "";
+    assert(source.includes('<a id="chartLevel" class="chart-page-heading__level chart-page-heading__level-link chart-link numeric-value numeric-value--level" href="../difficulty/sp' + row.original_level + '.html' + levelPlatformQuery + '">☆' + row.original_level + "</a>"));
     assert(source.includes('href="../similar.html?chart=' + id + '&amp;platform=' + platform + '"'));
     const head = source.slice(0, source.indexOf("</head>"));
     const metas = new Map();

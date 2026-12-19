@@ -291,7 +291,8 @@ function predSummaryRenderSongList(charts) {
     link.dataset.chartId = row.chart_id;
     item.append(link);
     const strongFeatures = predSummaryGetStrongFeatures(row);
-    if (strongFeatures.length) {
+    const showFeatureWarnings = document.body?.dataset?.showFeatureWarnings === "true";
+    if (strongFeatures.length && showFeatureWarnings) {
       const tooltipText = strongFeatures.join(" | ");
       const tooltipId = "difficultyFeatureTooltip" + row.chart_id;
       const warning = document.createElement("button");

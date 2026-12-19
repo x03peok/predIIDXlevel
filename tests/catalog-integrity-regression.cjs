@@ -19,7 +19,9 @@ test("generated detail pages use the song name as the primary heading", () => {
   assert.ok(page.includes("<title>IIDX RED Ending (Ryu☆Remix) [A] | 推定難易度・譜面傾向 | CPI:Next</title>"));
   assert.ok(page.includes('<span id="chartMainTitle">IIDX RED Ending (Ryu☆Remix)</span>'));
   assert.ok(page.includes('<span id="chartDifficulty" class="chart-detail__difficulty difficulty--another">ANOTHER</span>'));
-  assert.ok(page.includes('class="chart-page-heading__level numeric-value numeric-value--level">☆9</span>'));
+  const defaultPlatform = readChartPlatforms(row.platforms, row.chart_id).includes("ac") ? "ac" : "inf";
+  const platformQuery = defaultPlatform === "inf" ? "?platform=inf" : "";
+  assert.ok(page.includes('id="chartLevel" class="chart-page-heading__level chart-page-heading__level-link chart-link numeric-value numeric-value--level" href="../difficulty/sp9.html' + platformQuery + '">☆9</a>'));
   assert.match(page, /<h1 id="chartPageHeading"[\s\S]*?<\/h1>\s*<button id="chartPlatformBadge"/);
   assert.doesNotMatch(page, /id="chartTitle"/);
 });

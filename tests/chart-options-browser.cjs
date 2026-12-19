@@ -43,6 +43,21 @@ const root = path.resolve(__dirname, "..");
     const ready = tab => tab.waitForFunction(() => chartState.optionMemoReady && !chartState.optionMemoBusy);
     await page.goto(base + "/chart-pages/1.html");
     await ready(page);
+    const levelDestination = () => page.locator("#chartLevel").evaluate(element => {
+      const url = new URL(element.href);
+      return { pathname: url.pathname, platform: url.searchParams.get("platform") };
+    });
+    assert.deepEqual(await levelDestination(), { pathname: "/difficulty/sp11.html", platform: null });
+    await page.waitForFunction(() => chartState.statusReady && !chartState.statusBusy);
+    await page.locator("#chartPlatformBadge").click();
+    await page.waitForFunction(() => chartState.statusPlatform === "inf"
+      && new URL(document.getElementById("chartLevel").href).searchParams.get("platform") === "inf");
+    await page.waitForFunction(() => chartState.statusReady && !chartState.statusBusy);
+    assert.deepEqual(await levelDestination(), { pathname: "/difficulty/sp11.html", platform: "inf" });
+    await page.locator("#chartPlatformBadge").click();
+    await page.waitForFunction(() => chartState.statusPlatform === "ac"
+      && !new URL(document.getElementById("chartLevel").href).searchParams.has("platform"));
+    await page.waitForFunction(() => chartState.statusReady && !chartState.statusBusy);
     assert.deepEqual(await page.locator("#chartOptionMemos button").allTextContents(), ["正規", "鏡", "乱", "R乱", "S乱"]);
     assert.equal(await page.evaluate(() => {
       const statusLine = document.getElementById("chartFeatures").closest(".chart-detail__line").nextElementSibling;

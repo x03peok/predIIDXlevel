@@ -30,6 +30,14 @@ const root = path.resolve(__dirname, "..");
       "the main page should render only the summary table");
     assert.equal(await homePage.locator("#predSummaryIndividualCharts").isChecked(), true,
       "individual-difference charts should be included by default on the home page");
+    await homePage.locator(".pred-summary__individual-label > span").click();
+    assert.equal(await homePage.locator("#predSummaryIndividualCharts").isChecked(), true,
+      "clicking the label should not toggle individual-difference filtering");
+    await homePage.locator("#predSummaryIndividualInfo > summary").click();
+    assert.equal(await homePage.locator("#predSummaryIndividualInfo .pred-summary__individual-message").isVisible(), true);
+    await homePage.locator("#predSummaryIndividualInfo > summary").click();
+    const homeToggleBounds = await homePage.locator(".pred-summary__individual-toggle").boundingBox();
+    assert.ok(homeToggleBounds.width <= 59, "the switch hit area should be limited to its own control");
     const homeCountsMatchRenderedCharts = async () => homePage.evaluate(() =>
       [...document.querySelectorAll("#predSummaryGroups .pred-summary__group")].every(group =>
         Number(group.querySelector(".pred-summary__bin-count")?.textContent.replace(/[^0-9]/g, ""))
@@ -56,6 +64,9 @@ const root = path.resolve(__dirname, "..");
     await difficultyPage.waitForSelector("#difficultyPageGroups a:visible");
     assert.equal(await difficultyPage.locator("#difficultyIncludeIndividualCharts").isChecked(), true,
       "level pages should include individual-difference charts by default");
+    await difficultyPage.locator("#difficultyIndividualInfo > summary").click();
+    assert.equal(await difficultyPage.locator("#difficultyIndividualInfo .pred-summary__individual-message").isVisible(), true);
+    await difficultyPage.locator("#difficultyIndividualInfo > summary").click();
     const levelTotalCharts = await difficultyPage.locator("#difficultyPageGroups a").count();
     const levelIndividualCharts = await difficultyPage.locator("#difficultyPageGroups [data-feature-warning]").count();
     const countsMatchRenderedCharts = async () => difficultyPage.evaluate(() =>
@@ -83,25 +94,16 @@ const root = path.resolve(__dirname, "..");
     assert.equal(await page.locator("#predSummaryGroups .pred-summary__bin-count").count(),
       await page.locator("#predSummaryGroups .pred-summary__group").count(),
       "the dedicated Pred page should show a count for each Pred bin");
+    assert.equal(await page.locator("#predSummaryGroups [data-feature-warning]").count(), 0,
+      "the dedicated Pred page should not show individual-difference warning marks");
     assert.equal(await page.locator("#tableBody tr").count(), 0, "The hidden detail table is not rendered on startup");
     await page.locator("#predDetailTab").click();
     await page.waitForSelector("#tableBody tr:visible");
     await page.locator("#predSummaryTab").click();
     assert.deepEqual(await page.locator('input[name="predSummaryLevel"]:checked').evaluateAll(inputs => inputs.map(input => input.value)), ["8"]);
     assert.equal(await page.locator('input[name="predSummaryLamp"]:checked').inputValue(), "normal");
-    const warningsMatchFeatures = await page.evaluate(() => {
-      const rows = new Map(state.rows.map(row => [String(row.chart_id), row]));
-      return [...document.querySelectorAll(".pred-summary__songs li")].every(item => {
-        const row = rows.get(item.querySelector("a")?.dataset.chartId);
-        const expected = CpiDifficultyPagesCore.getStrongFeatures(row?.features).join(" | ");
-        const warning = item.querySelector("[data-feature-warning]");
-        const tooltip = warning?.nextElementSibling;
-        return expected
-          ? warning?.textContent === "⚠️" && tooltip?.textContent === expected
-          : !warning;
-      });
-    });
-    assert.equal(warningsMatchFeatures, true, "summary warnings should match the level-page strong-Feature rule");
+    assert.equal(await page.locator("#predSummaryGroups [data-feature-warning]").count(), 0,
+      "switching back to the summary should keep warning marks hidden on the dedicated Pred page");
     const verifyGroups = async (levels, mode) => {
       const result = await page.evaluate(({ levels, mode }) => {
         const key = { easy: "easy_pred_skill", normal: "calibrated_pred_skill", hard: "hard_pred_skill" }[mode];

@@ -88,7 +88,102 @@
 }
 
 .pred-summary__individual-toggle {
+  width: 58px;
+  min-height: 30px;
+  flex: 0 0 58px;
+  justify-content: flex-end;
+  gap: 0;
   margin: 0;
+}
+
+.pred-summary__individual-filter {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pred-summary__individual-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: #334c67;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pred-summary__individual-info {
+  flex: 0 0 auto;
+}
+
+.pred-summary__individual-info > summary {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pred-summary__individual-info > summary::before {
+  content: "i";
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #aab7c8;
+  border-radius: 50%;
+  background: #fff;
+  color: #718198;
+  font: 700 0.5rem/1 sans-serif;
+}
+
+.pred-summary__individual-info > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pred-summary__individual-info > summary:focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: 2px;
+}
+
+.pred-summary__individual-info[open] > summary {
+  color: transparent;
+}
+
+.pred-summary__individual-info[open] > summary::before {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+}
+
+.pred-summary__individual-message {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 5px);
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 48px));
+  padding: 8px 10px;
+  border: 1px solid #d7e0eb;
+  border-radius: 8px;
+  background: #f7f9fc;
+  box-shadow: 0 4px 12px rgba(35, 53, 77, 0.14);
+  color: #526176;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .pred-summary__filter legend {
@@ -432,6 +527,10 @@ body:has(.pred-summary-settings[open]) {
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.pred-summary__correction.pred-summary__individual-toggle {
+  min-height: 30px;
 }
 
 .pred-summary__correction input {

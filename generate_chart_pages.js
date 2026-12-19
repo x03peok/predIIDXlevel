@@ -229,6 +229,7 @@ function createPage(template, row) {
   page = replaceOnce(page, "<!-- CHART_MAIN_TITLE -->", escapeHtml(title), "chart heading title");
   page = replaceOnce(page, "<!-- CHART_MAIN_DIFFICULTY -->", escapeHtml(difficultyName), "chart heading difficulty");
   page = replaceOnce(page, "<!-- CHART_MAIN_DIFFICULTY_CLASS -->", difficultyClasses[difficultyName] ?? "", "chart heading difficulty class");
+  page = replaceOnce(page, "<!-- CHART_LEVEL_LINK -->", escapeHtml(row.original_level), "chart level link");
   page = replaceOnce(page, "<!-- CHART_MAIN_LEVEL -->", escapeHtml(row.original_level), "chart heading level");
   page = page.replace('<body data-page="chart">', `<body data-page="chart" data-static-chart-page="true" data-chart-id="${escapeHtml(chartId)}">`);
   page = page.replace('href="styles.css?', 'href="../styles.css?');
@@ -250,6 +251,7 @@ function createPage(template, row) {
   page = page.replace('data-href="diagnosis.html"', 'data-href="../diagnosis.html"');
   page = page.replace('href="pred.html"', 'href="../pred.html"');
   const defaultPlatform = readChartPlatforms(row.platforms, chartId).includes("ac") ? "ac" : "inf";
+  page = replaceOnce(page, "<!-- CHART_LEVEL_PLATFORM_QUERY -->", defaultPlatform === "inf" ? "?platform=inf" : "", "chart level link platform");
   page = replaceOnce(page, 'href="similar.html"', `href="../similar.html?chart=${chartId}&amp;platform=${defaultPlatform}"`, "similar search link");
   page = page.replaceAll('href="site-icon.jpg"', 'href="../site-icon.jpg"');
   return page.trimEnd() + "\n";

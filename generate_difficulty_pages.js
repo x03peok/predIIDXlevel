@@ -159,7 +159,7 @@ function buildPage(rows, level, dataVersion = getDifficultyDataVersion(rows)) {
   <link rel="stylesheet" href="../styles.css?v=20261214-1">
   <link rel="stylesheet" href="../menu.css?v=20261216-1">
   <link rel="stylesheet" href="../personal-platform.css?v=20261121-4">
-  <link rel="stylesheet" href="../pred-tabs.css?v=20261217-2">
+  <link rel="stylesheet" href="../pred-tabs.css?v=20261217-4">
   <link rel="stylesheet" href="../difficulty-pages.css?v=20261217-2">
   <script defer src="../menu.js?v=20261215-4"></script>
   <script defer src="../difficulty-pages-core.js?v=20261215-3"></script>
@@ -202,11 +202,20 @@ function buildPage(rows, level, dataVersion = getDifficultyDataVersion(rows)) {
               <label class="pred-summary__choice"><input type="radio" name="predSummaryLamp" data-difficulty-mode="hard" value="hard">ハード</label>
             </div>
           </fieldset>
-          <label class="pred-summary__correction pred-summary__individual-toggle">
-            <span>⚠️個人差譜面（β）</span>
-            <input id="difficultyIncludeIndividualCharts" type="checkbox" role="switch" checked>
-            <span class="pred-summary__correction-track" aria-hidden="true"></span>
-          </label>
+          <div class="pred-summary__individual-filter">
+            <div class="pred-summary__individual-label">
+              <span>⚠️個人差譜面</span>
+              <details id="difficultyIndividualInfo" class="pred-summary__individual-info">
+                <summary aria-label="個人差譜面について">i</summary>
+                <span class="pred-summary__individual-message">顕著な譜面傾向を持ち、得意・不得意の影響を受けやすい可能性がある譜面</span>
+              </details>
+              <span>（β）</span>
+            </div>
+            <label class="pred-summary__correction pred-summary__individual-toggle">
+              <input id="difficultyIncludeIndividualCharts" type="checkbox" role="switch" aria-label="個人差譜面を表示" checked>
+              <span class="pred-summary__correction-track" aria-hidden="true"></span>
+            </label>
+          </div>
         </div>
       </div>
 

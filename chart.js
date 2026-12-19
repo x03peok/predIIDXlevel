@@ -706,6 +706,7 @@ function chartUpdateStatusPlatform() {
   const label = document.getElementById("chartCurrentStatusLabel");
   document.body.dataset.chartPlatform = chartState.statusPlatform;
   chartUpdateSimilarSearchLink();
+  chartUpdateDifficultyLevelLink();
   if (label) label.textContent = isInf ? "現在Status (INF)" : "現在Status (AC)";
   if (badge) {
     const otherPlatform = isInf ? "ac" : "inf";
@@ -716,6 +717,15 @@ function chartUpdateStatusPlatform() {
     badge.toggleAttribute("data-exclusive", exclusive);
     badge.disabled = exclusive || chartState.statusBusy || chartState.manualMemoBusy;
   }
+}
+
+function chartUpdateDifficultyLevelLink() {
+  const levelLink = document.getElementById("chartLevel");
+  const level = String(chartState.predRow?.original_level ?? levelLink?.textContent?.match(/\d+/)?.[0] ?? "").trim();
+  if (!levelLink || !/^(8|9|10|11|12)$/.test(level)) return;
+  const destination = new URL("../difficulty/sp" + level + ".html", window.location.href);
+  if (chartState.statusPlatform === "inf") destination.searchParams.set("platform", "inf");
+  levelLink.href = destination.href;
 }
 
 function chartUpdateStatusSelect() {

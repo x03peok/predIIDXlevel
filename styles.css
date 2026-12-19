@@ -124,6 +124,18 @@ body .masthead__bar .chart-page-heading {
   font-weight: 700;
 }
 
+.chart-page-heading__meta #chartLevel.chart-page-heading__level-link {
+  text-decoration-style: dotted;
+  text-decoration-color: #9aa9bc;
+  text-underline-offset: 0.12em;
+}
+
+.chart-page-heading__meta #chartLevel.chart-page-heading__level-link:hover,
+.chart-page-heading__meta #chartLevel.chart-page-heading__level-link:focus-visible {
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
 body .masthead__bar > .chart-platform-badge {
   flex: 0 0 5.5rem;
   margin-inline-start: 0;
