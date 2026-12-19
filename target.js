@@ -1227,6 +1227,30 @@ function targetRenderAutoRecommendations() {
   targetElements.autoEmpty.hidden = recommendedRows.length > 0;
 }
 
+function targetCaptureRecommendationCardScrollAnchor(select) {
+  const card = select.closest?.(".target-recommendation-card");
+  const chartId = String(card?.dataset.chartId ?? "");
+  const top = card?.getBoundingClientRect?.().top;
+  return chartId && Number.isFinite(top) ? { chartId, top } : null;
+}
+
+function targetRestoreRecommendationCardScrollAnchor(anchor) {
+  if (!anchor?.chartId || !Number.isFinite(anchor.top)
+    || typeof window.requestAnimationFrame !== "function") return;
+
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    if (targetElements.autoRecommendations?.hidden) return;
+    const cards = targetElements.autoCards?.querySelectorAll?.(".target-recommendation-card");
+    const card = Array.from(cards ?? []).find(item => item.dataset.chartId === anchor.chartId);
+    if (!card) return;
+
+    const scrollY = Number(window.scrollY);
+    const offset = card.getBoundingClientRect().top - anchor.top;
+    if (!Number.isFinite(scrollY) || Math.abs(offset) < 1) return;
+    window.scrollTo(Number(window.scrollX) || 0, Math.max(0, scrollY + offset));
+  }));
+}
+
 function targetRenderManualMemos() {
   const memoRows = targetState.rows
     .filter((row) => targetState.manualMemoIds.has(String(row.chart_id)))
@@ -2479,7 +2503,9 @@ async function targetHandleStatusChange(event) {
     targetRecalculateModel();
     targetUpdateAvailability();
     targetState.visibleLimit = targetPageSize;
+    const recommendationScrollAnchor = targetCaptureRecommendationCardScrollAnchor(select);
     targetRender();
+    targetRestoreRecommendationCardScrollAnchor(recommendationScrollAnchor);
     targetShowError("");
     window.cpiStatusToast?.show({
       onUndo: async () => {

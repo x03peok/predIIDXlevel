@@ -5,17 +5,21 @@ const path = require("node:path");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const storage = new Map();
+const queuedFrames = [];
+const windowState = {
+  addEventListener() {}, dispatchEvent() {},
+  localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+  requestAnimationFrame(callback) { queuedFrames.push(callback); },
+  scrollTo(x, y) { this.scrollX = x; this.scrollY = y; },
+  scrollX: 0, scrollY: 500, queuedFrames,
+};
 const targetCss = fs.readFileSync(path.join(__dirname, "..", "target.css"), "utf8");
 assert.match(targetCss, /\.target-recommendation-card__metrics\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0,\s*max-content\)\s+minmax\(0,\s*1fr\)/s);
 assert.match(targetCss, /\.target-recommendation-card__feature \.feature-chips\s*\{[^}]*flex-wrap:\s*wrap/s);
 assert.match(targetCss, /\.target-recommendation-reason\s*\{[^}]*white-space:\s*nowrap/s);
 assert.doesNotMatch(targetCss, /@container\s*\(max-width:\s*280px\)[\s\S]*?target-recommendation-card__stage/);
 const context = vm.createContext({
-  assert, Event,
-  window: {
-    addEventListener() {}, dispatchEvent() {},
-    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
-  },
+  assert, Event, window: windowState,
   document: { createElement: () => ({}), addEventListener() {} },
 });
 for (const file of ["target-analysis.js", "target.js", "daily-target.js"]) {
@@ -47,6 +51,25 @@ vm.runInContext(`
   assert.ok(card.includes('target-recommendation-card__pred-differences'));
   assert.match(card, /status-block--goal"><span class="target-recommendation-card__status-arrow"/);
   assert.match(card, /<select class="target-status-select"[^>]*data-chart-id="1"/);
+
+  let recommendationCardTop = 120;
+  const recommendationCard = {
+    dataset: { chartId: '1' },
+    getBoundingClientRect: () => ({ top: recommendationCardTop }),
+  };
+  targetElements.autoCards = { querySelectorAll: () => [recommendationCard] };
+  const scrollAnchor = targetCaptureRecommendationCardScrollAnchor({
+    closest: selector => selector === '.target-recommendation-card' ? recommendationCard : null,
+  });
+  assert.equal(scrollAnchor.chartId, '1');
+  assert.equal(scrollAnchor.top, 120);
+  targetRestoreRecommendationCardScrollAnchor(scrollAnchor);
+  assert.equal(window.queuedFrames.length, 1);
+  window.queuedFrames.shift()();
+  recommendationCardTop = 80;
+  window.queuedFrames.shift()();
+  assert.equal(window.scrollY, 460, 'Keep the changed recommendation card at the same viewport position after rerender');
+
   targetState.recommendationPredDifferencesVisible = false;
   assert.ok(!targetRenderRecommendationCard(cardRow, recommendation).includes('pred-differences'));
   targetState.rows = [row];
@@ -188,4 +211,4 @@ vm.runInContext(`
   assert.equal(targetGetExpectedClearProbability(row, 'hard'), null);
   assert.equal(dailyGetExpectedClearProbability(dailyRow, 'hard'), null);
 `, context);
-console.log("PASS: goal-specific filters, recommendation Feature ranges/migration, autosave, settings synchronization, manual memo goals, and missing-Pred guards.");
+console.log("PASS: goal-specific filters, recommendation Feature ranges/migration, scroll anchoring, autosave, settings synchronization, manual memo goals, and missing-Pred guards.");
