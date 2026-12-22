@@ -289,10 +289,17 @@
     const passingPredHtml = formattedFinalPred
       ? " <span class=\"danilabo-rank__average\">" + passingLabel + " <span class=\"numeric-value numeric-value--pred\"" + numericStyle(finalPred) + ">" + escapeHtml(formattedFinalPred) + "</span></span>"
       : "";
+    const practiceSlug = ["4", "5", "6", "7", "8", "9", "10", "chuden", "kaiden"][rankIndex];
+    const practiceLink = rankRows.length
+      ? "<p class=\"danilabo-practice-link\"><a href=\"dan-practice/"
+        + (selectedVersion === "INFINITAS" ? "inf" : "ac") + "-" + practiceSlug
+        + ".html\"><svg class=\"danilabo-practice-link__icon\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"8.5\" cy=\"8.5\" r=\"5.5\"/><path d=\"m12.5 12.5 4 4\"/></svg><span>段位練習曲</span></a></p>"
+      : "";
     return [
       "<section class=\"danilabo-rank\" aria-labelledby=\"danilabo-rank-" + rankIndex + "\">",
       "<h2 id=\"danilabo-rank-" + rankIndex + "\" class=\"danilabo-rank__title\" data-rank=\"" + escapeHtml(rank) + "\"><span class=\"danilabo-rank__name\">" + escapeHtml(rank) + "</span>" + passingPredHtml + "</h2>",
       "<div class=\"danilabo-stage-list\">" + cardsHtml + "</div>",
+      practiceLink,
       "</section>",
     ].join("");
   }

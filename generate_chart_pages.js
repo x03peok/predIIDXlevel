@@ -291,6 +291,7 @@ if (require.main === module) {
       }
     }
     updateChartSitemap(rows);
+    require("./generate_dan_practice.js").generate();
   }
   console.log(`Generated ${rows.length} chart pages in ${path.relative(rootDir, outputDir)}.`);
 }

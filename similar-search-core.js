@@ -87,7 +87,7 @@
   }
 
   function search(charts, featureData, base, options) {
-    const basePred = base?.pred?.[options.baseMode];
+    const basePred = options.referencePred ?? base?.pred?.[options.baseMode];
     const targetMode = options.targetMode === "same" ? options.baseMode : options.targetMode;
     if (!Number.isFinite(basePred) || !base.platforms.includes(options.platform)
       || !modes.includes(targetMode) || !bands[options.direction]) return [];
