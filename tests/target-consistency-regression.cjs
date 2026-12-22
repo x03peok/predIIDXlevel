@@ -6,6 +6,13 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const storage = new Map();
 const queuedFrames = [];
+const bodyClasses = new Set();
+const documentState = {
+  activeElement: null,
+  body: { classList: { add: name => bodyClasses.add(name), remove: name => bodyClasses.delete(name) } },
+  createElement: () => ({}),
+  addEventListener() {},
+};
 const windowState = {
   addEventListener() {}, dispatchEvent() {},
   localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
@@ -14,18 +21,84 @@ const windowState = {
   scrollX: 0, scrollY: 500, queuedFrames,
 };
 const targetCss = fs.readFileSync(path.join(__dirname, "..", "target.css"), "utf8");
+const targetHtml = fs.readFileSync(path.join(__dirname, "..", "target.html"), "utf8");
 assert.match(targetCss, /\.target-recommendation-card__metrics\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0,\s*max-content\)\s+minmax\(0,\s*1fr\)/s);
 assert.match(targetCss, /\.target-recommendation-card__feature \.feature-chips\s*\{[^}]*flex-wrap:\s*wrap/s);
 assert.match(targetCss, /\.target-recommendation-reason\s*\{[^}]*white-space:\s*nowrap/s);
+assert.match(targetCss, /\.target-auto-presets__chips\s*\{[^}]*flex-wrap:\s*wrap/s);
+assert.match(targetCss, /\.target-auto-preset\s*\{[^}]*border-radius:\s*999px/s);
+assert.match(targetCss, /\.target-auto-presets__heading\s*\{[^}]*color:\s*var\(--ink\)/s);
+assert.match(targetCss, /\.target-auto-preset-info-button\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent/s);
+assert.match(targetCss, /\.target-preset-help-panel\s*\{[^}]*max-height:/s);
 assert.doesNotMatch(targetCss, /@container\s*\(max-width:\s*280px\)[\s\S]*?target-recommendation-card__stage/);
+const presetIds = [...targetHtml.matchAll(/data-recommendation-preset="([^"]+)"/g)].map((match) => match[1]);
+assert.deepEqual(presetIds, ["warmup", "new-easy", "appropriate", "weakness"]);
+assert.doesNotMatch(targetHtml, /target-auto-preset-info"/);
+assert.match(targetHtml, /id="targetRecommendationPresetInfoButton"[^>]*aria-haspopup="dialog"/);
+assert.ok(targetHtml.indexOf('id="targetRecommendationPresets"') < targetHtml.indexOf('id="targetAutoSettingsButton"'));
+assert.doesNotMatch(targetHtml, /レベル・現在Status・Feature強度・表示件数は維持します/);
+assert.match(targetHtml, /プリセットは両方に反映されます/);
+assert.match(targetHtml, /id="targetPresetInfoOverlay"[^>]*hidden/);
+assert.match(targetHtml, /role="dialog" aria-modal="true" aria-labelledby="targetPresetInfoTitle"/);
+assert.match(targetHtml, /現在選択中の目標ランプを維持します/);
+assert.match(targetHtml, /設定はAC／INFINITASごとに別々に保存されます/);
+assert.match(targetHtml, /「やや狙い目」以上/);
+assert.match(targetHtml, /「適正」以上/);
+assert.doesNotMatch(targetHtml, /成功率\d+%/);
 const context = vm.createContext({
-  assert, Event, window: windowState,
-  document: { createElement: () => ({}), addEventListener() {} },
+  assert, Event, window: windowState, bodyClasses,
+  document: documentState,
 });
 for (const file of ["target-analysis.js", "target.js", "daily-target.js"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context, { filename: file });
 }
 vm.runInContext(`
+  const presetBase = targetGetDefaultRecommendationSettings();
+  presetBase.count = 6;
+  presetBase.levels = [9, 11];
+  presetBase.statuses = ['failed'];
+  presetBase.targetGoals = ['clear', 'hard'];
+  presetBase.featureFilters['連皿'] = { min: 2, max: 3 };
+  const newEasyPreset = targetApplyRecommendationPresetToSettings(presetBase, 'new-easy');
+  assert.equal(newEasyPreset.count, 6, 'Preset keeps the selected display count');
+  assert.equal(JSON.stringify(newEasyPreset.levels), '[9,11]', 'Preset keeps selected levels');
+  assert.equal(JSON.stringify(newEasyPreset.statuses), '["failed"]', 'Preset keeps current-status filters');
+  assert.equal(JSON.stringify(newEasyPreset.featureFilters['連皿']), '{"min":2,"max":3}', 'Preset keeps Feature strength filters');
+  assert.equal(JSON.stringify(newEasyPreset.targetGoals), '["easy"]', 'New EASY preset targets EASY only');
+  assert.equal(targetGetActiveRecommendationPresetId(newEasyPreset), 'new-easy');
+  const warmupPreset = targetApplyRecommendationPresetToSettings(presetBase, 'warmup');
+  assert.equal(JSON.stringify(warmupPreset.targetGoals), '["hard"]', 'Warm-up preset targets HARD only');
+  assert.equal(JSON.stringify(warmupPreset.difficultyReasons), '["opportunity","slight-opportunity"]');
+  assert.equal(JSON.stringify(warmupPreset.featureReasons), JSON.stringify(targetRecommendationFeatureReasonValues));
+  const appropriatePreset = targetApplyRecommendationPresetToSettings(presetBase, 'appropriate');
+  assert.equal(JSON.stringify(appropriatePreset.targetGoals), '["clear","hard"]', 'Appropriate preset keeps target lamps');
+  assert.equal(JSON.stringify(appropriatePreset.difficultyReasons), '["appropriate"]');
+  const weaknessPreset = targetApplyRecommendationPresetToSettings(presetBase, 'weakness');
+  assert.equal(JSON.stringify(weaknessPreset.targetGoals), '["clear","hard"]', 'Weakness preset keeps target lamps');
+  assert.equal(JSON.stringify(weaknessPreset.featureReasons), '["slight-unfavorable","unfavorable"]');
+  assert.equal(targetApplyRecommendationPresetToSettings(presetBase, 'unknown'), null);
+
+  const infoAttributes = {};
+  const infoTrigger = {
+    setAttribute: (name, value) => { infoAttributes[name] = value; },
+    focus: () => { document.activeElement = infoTrigger; },
+  };
+  const infoClose = { focus: () => { document.activeElement = infoClose; } };
+  targetElements.presetInfoButton = infoTrigger;
+  targetElements.presetInfoCloseButton = infoClose;
+  targetElements.presetInfoOverlay = { hidden: true };
+  document.activeElement = infoTrigger;
+  targetOpenRecommendationPresetInfo();
+  assert.equal(targetElements.presetInfoOverlay.hidden, false);
+  assert.equal(infoAttributes['aria-expanded'], 'true');
+  assert.equal(bodyClasses.has('target-settings-modal-open'), true);
+  assert.equal(document.activeElement, infoClose);
+  targetCloseRecommendationPresetInfo();
+  assert.equal(targetElements.presetInfoOverlay.hidden, true);
+  assert.equal(infoAttributes['aria-expanded'], 'false');
+  assert.equal(bodyClasses.has('target-settings-modal-open'), false);
+  assert.equal(document.activeElement, infoTrigger);
+
   const row = { chart_id: '1', title: 'Synthetic', original_level: 11, difficulty: 'ANOTHER',
     features: '', __search: 'synthetic', easy_pred_skill: 10, calibrated_pred_skill: 10.5, hard_pred_skill: 12 };
   const dailyRow = { chartId: '1', title: 'Synthetic', level: 11, difficulty: 'A', search: 'synthetic',

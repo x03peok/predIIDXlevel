@@ -101,7 +101,34 @@ const targetDefaultRecommendationSettings = {
   levels: [...targetRecommendationLevelValues],
   statuses: [...targetDefaultRecommendationStatusFilter],
   targetGoals: targetGoalStatuses.map(({ value }) => value),
-};const targetDifficultyOrder = ["N", "H", "A", "L"];
+};
+const targetRecommendationPresets = [
+  {
+    id: "warmup",
+    difficultyReasons: ["opportunity", "slight-opportunity"],
+    featureReasons: [...targetRecommendationFeatureReasonValues],
+    targetGoals: ["hard"],
+  },
+  {
+    id: "new-easy",
+    difficultyReasons: ["opportunity", "slight-opportunity", "appropriate"],
+    featureReasons: [...targetRecommendationFeatureReasonValues],
+    targetGoals: ["easy"],
+  },
+  {
+    id: "appropriate",
+    difficultyReasons: ["appropriate"],
+    featureReasons: [...targetRecommendationFeatureReasonValues],
+    targetGoals: null,
+  },
+  {
+    id: "weakness",
+    difficultyReasons: ["appropriate"],
+    featureReasons: ["slight-unfavorable", "unfavorable"],
+    targetGoals: null,
+  },
+];
+const targetDifficultyOrder = ["N", "H", "A", "L"];
 const targetDifficultyLabels = {
   N: "[N] NORMAL",
   H: "[H] HYPER",
@@ -164,6 +191,7 @@ const targetElements = {};
 let targetRecommendationDraft = null;
 let targetRecommendationPredDifferencesVisibleDraft = null;
 let targetRecommendationSettingsSaveTimer = null;
+let targetPresetInfoReturnFocus = null;
 
 function targetReadAutoRecommendationNoticeDismissed() {
   try {
@@ -1209,6 +1237,7 @@ function targetRestoreAutoRecommendations() {
 }
 
 function targetRenderAutoRecommendations() {
+  targetUpdateRecommendationPresetButtons();
   const recommendedRows = targetState.autoRecommendationIds
     .map((candidateKey) => {
       const candidate = targetState.autoRecommendationMetaById.get(candidateKey);
@@ -1410,6 +1439,53 @@ function targetGetDefaultRecommendationSettings() {
     statuses: [...targetDefaultRecommendationSettings.statuses],
     targetGoals: [...targetDefaultRecommendationSettings.targetGoals],
   };
+}
+
+function targetRecommendationPresetSelectionKey(values) {
+  return [...new Set(Array.isArray(values) ? values : [])].sort().join("|");
+}
+
+function targetGetActiveRecommendationPresetId(settings = targetState.recommendationSettings) {
+  const difficultyKey = targetRecommendationPresetSelectionKey(settings?.difficultyReasons);
+  const featureKey = targetRecommendationPresetSelectionKey(settings?.featureReasons);
+  const goalKey = targetRecommendationPresetSelectionKey(settings?.targetGoals);
+  return targetRecommendationPresets.find((preset) => (
+    targetRecommendationPresetSelectionKey(preset.difficultyReasons) === difficultyKey
+    && targetRecommendationPresetSelectionKey(preset.featureReasons) === featureKey
+    && (preset.targetGoals === null
+      || targetRecommendationPresetSelectionKey(preset.targetGoals) === goalKey)
+  ))?.id ?? null;
+}
+
+function targetApplyRecommendationPresetToSettings(settings, presetId) {
+  const preset = targetRecommendationPresets.find(({ id }) => id === presetId);
+  if (!preset) return null;
+  const nextSettings = {
+    ...targetCloneRecommendationSettings(settings),
+    difficultyReasons: [...preset.difficultyReasons],
+    featureReasons: [...preset.featureReasons],
+  };
+  if (preset.targetGoals !== null) nextSettings.targetGoals = [...preset.targetGoals];
+  return nextSettings;
+}
+
+function targetUpdateRecommendationPresetButtons(settings = targetState.recommendationSettings) {
+  const container = targetElements.recommendationPresets;
+  if (!container) return;
+  const activePresetId = targetGetActiveRecommendationPresetId(settings);
+  container.querySelectorAll("[data-recommendation-preset]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.recommendationPreset === activePresetId));
+  });
+}
+
+function targetApplyRecommendationPreset(presetId) {
+  targetFlushRecommendationSettingsSave();
+  const nextSettings = targetApplyRecommendationPresetToSettings(targetState.recommendationSettings, presetId);
+  if (!nextSettings) return;
+  targetRecommendationDraft = nextSettings;
+  targetRecommendationPredDifferencesVisibleDraft = targetState.recommendationPredDifferencesVisible;
+  targetUpdateRecommendationPresetButtons(nextSettings);
+  targetSaveRecommendationSettings();
 }
 
 function targetNormalizeRecommendationProbability(value, fallback) {
@@ -2027,6 +2103,29 @@ function targetOpenRecommendationSettings() {
   targetSetRecommendationSettingsMessage("");
 }
 
+function targetOpenRecommendationPresetInfo() {
+  const overlay = targetElements.presetInfoOverlay;
+  if (!overlay) return;
+  targetPresetInfoReturnFocus = document.activeElement;
+  overlay.hidden = false;
+  targetElements.presetInfoButton?.setAttribute("aria-expanded", "true");
+  document.body.classList.add("target-settings-modal-open");
+  targetElements.presetInfoCloseButton?.focus();
+}
+
+function targetCloseRecommendationPresetInfo() {
+  const overlay = targetElements.presetInfoOverlay;
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true;
+  targetElements.presetInfoButton?.setAttribute("aria-expanded", "false");
+  if (targetElements.autoSettingsOverlay?.hidden !== false) {
+    document.body.classList.remove("target-settings-modal-open");
+  }
+  const returnFocus = targetPresetInfoReturnFocus;
+  targetPresetInfoReturnFocus = null;
+  returnFocus?.focus?.();
+}
+
 function targetCloseRecommendationSettings() {
   targetFlushRecommendationSettingsSave();
   targetElements.autoSettingsOverlay.hidden = true;
@@ -2602,9 +2701,15 @@ function targetInitializeElements() {
   targetElements.autoSettingsPanel = document.getElementById("targetAutoSettingsPanel");
   targetElements.autoSettingsClose = document.getElementById("targetAutoSettingsCloseButton");
   targetElements.autoSettingsMessage = document.getElementById("targetAutoSettingsMessage");
+  targetElements.presetInfoButton = document.getElementById("targetRecommendationPresetInfoButton");
+  targetElements.presetInfoOverlay = document.getElementById("targetPresetInfoOverlay");
+  targetElements.presetInfoCloseButton = document.getElementById("targetPresetInfoCloseButton");
   // Keep the fixed modal outside the filtered page panel so it is positioned against the viewport.
   if (targetElements.autoSettingsOverlay && targetElements.autoSettingsOverlay.parentElement !== document.body) {
     document.body.appendChild(targetElements.autoSettingsOverlay);
+  }
+  if (targetElements.presetInfoOverlay && targetElements.presetInfoOverlay.parentElement !== document.body) {
+    document.body.appendChild(targetElements.presetInfoOverlay);
   }
   targetElements.recommendationDifficultyOptions = document.getElementById("targetRecommendationDifficultyOptions");
   targetElements.recommendationDifficultySummary = document.getElementById("targetRecommendationDifficultySummary");
@@ -2618,6 +2723,7 @@ function targetInitializeElements() {
   targetElements.recommendationCount = document.getElementById("targetRecommendationCount");
   targetElements.recommendationPredDifferenceToggle = document.getElementById("targetRecommendationPredDifferenceToggle");
   targetElements.recommendationReset = document.getElementById("targetRecommendationResetButton");
+  targetElements.recommendationPresets = document.getElementById("targetRecommendationPresets");
   targetElements.autoEmpty = document.getElementById("targetAutoEmpty");
   targetElements.autoRowCount = document.getElementById("targetAutoRowCount");
   targetElements.autoRegenerate = document.getElementById("targetAutoRegenerateButton");
@@ -2722,6 +2828,11 @@ function targetBindEvents() {
   if (targetElements.autoSettingsClose) {
     targetElements.autoSettingsClose.addEventListener("click", targetCloseRecommendationSettings);
   }
+  targetElements.presetInfoButton?.addEventListener("click", targetOpenRecommendationPresetInfo);
+  targetElements.presetInfoCloseButton?.addEventListener("click", targetCloseRecommendationPresetInfo);
+  targetElements.presetInfoOverlay?.addEventListener("click", (event) => {
+    if (event.target === targetElements.presetInfoOverlay) targetCloseRecommendationPresetInfo();
+  });
   if (targetElements.autoNoticeSettings) {
     targetElements.autoNoticeSettings.addEventListener("click", (event) => {
       event.preventDefault();
@@ -2736,13 +2847,21 @@ function targetBindEvents() {
     });
   }
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && targetElements.autoSettingsOverlay && !targetElements.autoSettingsOverlay.hidden) {
+    if (event.key !== "Escape") return;
+    if (targetElements.presetInfoOverlay && !targetElements.presetInfoOverlay.hidden) {
+      targetCloseRecommendationPresetInfo();
+    } else if (targetElements.autoSettingsOverlay && !targetElements.autoSettingsOverlay.hidden) {
       targetCloseRecommendationSettings();
     }
   });
   if (targetElements.recommendationReset) {
     targetElements.recommendationReset.addEventListener("click", targetResetRecommendationSettings);
   }
+  targetElements.recommendationPresets?.addEventListener("click", (event) => {
+    const button = event.target.closest?.("[data-recommendation-preset]");
+    if (!button || !targetElements.recommendationPresets.contains(button)) return;
+    targetApplyRecommendationPreset(button.dataset.recommendationPreset);
+  });
 
 
   if (targetElements.recommendationCount) {

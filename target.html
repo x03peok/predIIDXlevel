@@ -19,7 +19,7 @@
   <script src="analytics.js?v=20261013-1" defer></script>
   <link rel="stylesheet" href="styles.css?v=20261122-1">
   <link rel="stylesheet" href="menu.css?v=20261216-1">
-  <link rel="stylesheet" href="target.css?v=20261208-7">
+  <link rel="stylesheet" href="target.css?v=20261220-12">
   <link rel="stylesheet" href="daily-target.css?v=20261116-5">
   <link rel="stylesheet" href="page-loading.css?v=20261018-1">
   <link rel="stylesheet" href="personal-platform.css?v=20261121-4">
@@ -35,7 +35,7 @@
   <script src="update-history.js?v=20261002-1" defer></script>
   <script src="target-analysis.js?v=20261207-1" defer></script>
   <script defer src="recommendation-cache.js?v=20261121-1"></script>
-  <script src="target.js?v=20261208-2" defer></script>
+  <script src="target.js?v=20261220-5" defer></script>
   <script src="target-tabs.js?v=20261121-1" defer></script>
   <script defer src="share-text.js?v=20261018-1"></script>
   <script src="daily-target.js?v=20261121-2" defer></script>
@@ -317,6 +317,37 @@
               <div id="targetAutoNotice" class="target-auto-notice" role="note">
                 <p>あなたの得意傾向に合わせた補正難易度を基に、挑戦レベルに近い譜面を自動的にランダム選出します。左下の設定ボタンから、選出条件を細かく設定できます。</p>
                 <button id="targetAutoNoticeClose" class="target-auto-notice__close" type="button" aria-label="案内を閉じる">×</button>
+              </div>
+              <div id="targetRecommendationPresets" class="target-auto-presets" role="group" aria-label="自動リコメンドの条件プリセット">
+                <span class="target-auto-presets__heading">条件プリセット</span>
+                <button id="targetRecommendationPresetInfoButton" class="target-auto-preset-info-button" type="button" aria-label="条件プリセットの説明を表示" aria-haspopup="dialog" aria-expanded="false" aria-controls="targetPresetInfoPanel"><span aria-hidden="true">ⓘ</span></button>
+                <div class="target-auto-presets__chips">
+                  <button class="target-auto-preset" type="button" data-recommendation-preset="warmup" aria-pressed="false">ウォーミングアップ</button>
+                  <button class="target-auto-preset" type="button" data-recommendation-preset="new-easy" aria-pressed="false">新規EASY狙い</button>
+                  <button class="target-auto-preset" type="button" data-recommendation-preset="appropriate" aria-pressed="false">適正に挑戦</button>
+                  <button class="target-auto-preset" type="button" data-recommendation-preset="weakness" aria-pressed="false">苦手傾向に挑戦</button>
+                </div>
+              </div>
+              <div id="targetPresetInfoOverlay" class="target-auto-settings-overlay" hidden>
+                <section id="targetPresetInfoPanel" class="target-auto-settings-panel target-preset-help-panel" role="dialog" aria-modal="true" aria-labelledby="targetPresetInfoTitle">
+                  <div class="target-auto-settings-heading">
+                    <h2 id="targetPresetInfoTitle">条件プリセットについて</h2>
+                    <button id="targetPresetInfoCloseButton" class="target-auto-settings-close" type="button" aria-label="説明を閉じる">×</button>
+                  </div>
+                  <p class="target-preset-help-intro">プリセットを選ぶと条件が保存され、リコメンドが再選出されます。</p>
+                  <div class="target-preset-help-list">
+                    <section><h3>ウォーミングアップ</h3><p>難易度が「やや狙い目」以上の譜面をHARD目標で選びます。</p></section>
+                    <section><h3>新規EASY狙い</h3><p>難易度が「適正」以上の譜面をEASY目標で選びます。</p></section>
+                    <section><h3>適正に挑戦</h3><p>難易度が「適正」の譜面を対象にします。現在選択中の目標ランプは維持します。</p></section>
+                    <section><h3>苦手傾向に挑戦</h3><p>譜面傾向が「やや苦手」または「苦手」で、難易度が「適正」の譜面を対象にします。現在選択中の目標ランプは維持します。</p></section>
+                  </div>
+                  <section class="target-preset-help-note">
+                    <h3>現在の条件・今日の10曲との関係</h3>
+                    <p>プリセットを選ぶと、難易度と譜面傾向の条件が切り替わります。<strong>ウォーミングアップ</strong>は目標をHARD、<strong>新規EASY狙い</strong>はEASYに設定します。<strong>適正に挑戦</strong>と<strong>苦手傾向に挑戦</strong>は、現在選択中の目標ランプを維持します。</p>
+                    <p>レベル・現在Status・Feature強度の選択、表示件数、Pred詳細表示は変更しません。</p>
+                    <p>自動リコメンドと今日の10曲の自動選択は条件を共有しているため、プリセットは両方に反映されます。設定はAC／INFINITASごとに別々に保存されます。</p>
+                  </section>
+                </section>
               </div>
               <p id="targetAutoEmpty" class="target-manual-empty" hidden>設定条件に該当する譜面がありません。</p>
               <div class="target-auto-row-meta">
