@@ -25,7 +25,7 @@ assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trai
 assert.match(html, /src="recognition-trainer\.js\?v=/);
 assert.match(html, /src="recognition-trainer\.js\?v=45"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
-assert.match(html, /href="recognition-trainer\.css\?v=43"/);
+assert.match(html, /href="recognition-trainer\.css\?v=44"/);
 assert.match(css, /recognition-trainer-options\{margin:0 0 16px/);
 assert.match(html, /id="trainingComingSoon" class="recognition-trainer-coming-soon">近日公開<\/div>/);
 assert.match(html, /id="challengePanel" hidden>[\s\S]*?id="keys" aria-label="鍵盤配置の回答"[\s\S]*?<\/div>\s*<\/div>\s*<section id="challengeResult"/);
@@ -73,6 +73,7 @@ assert.match(css, /recognition-trainer-action-overlay\{position:absolute/);
 assert.match(css, /recognition-trainer-display-area\{[^}]*aspect-ratio:4\/1/);
 assert.match(css, /recognition-trainer-display-area\{[^}]*border-radius:0/);
 assert.match(css, /recognition-trainer-lane\{position:relative/);
+assert.match(css, /recognition-trainer-widget #keys\{display:flex;margin-bottom:50px\}/);
 assert.match(css, /recognition-trainer-key-check\{font-size:13px/);
 assert.match(css, /recognition-trainer-heart\{[^}]*width:18px;height:19px[^}]*font-size:18px/);
 assert.match(css, /recognition-trainer-life\{[^}]*gap:0\}/);

@@ -32,7 +32,7 @@ body[data-page="recognition-trainer"]::before{display:none}
 .recognition-trainer-widget .panel{background:#20262e;padding:8px;border-radius:7px;margin:6px 0}
 .recognition-trainer-widget small{color:#aaa}
 .recognition-trainer-widget canvas{display:block;width:100%;height:auto}
-.recognition-trainer-widget #keys{display:flex}
+.recognition-trainer-widget #keys{display:flex;margin-bottom:50px}
 .recognition-trainer-widget #keys button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;border:1px solid #111;border-top:0;border-radius:0 0 4px 4px;padding:0;line-height:1}
 .recognition-trainer-widget .recognition-trainer-key-check{font-size:13px;font-weight:900;line-height:1}
 .recognition-trainer-widget .recognition-trainer-display-area{position:relative;width:100%;min-height:80px;aspect-ratio:4/1;overflow:hidden;border:1px solid #606773;border-bottom:1px solid #606773;border-radius:0;background:#454b54}
