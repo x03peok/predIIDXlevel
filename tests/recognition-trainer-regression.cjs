@@ -18,12 +18,12 @@ assert.match(html, /class="recognition-trainer-header"/);
 assert.doesNotMatch(html, /譜面・訓練設定/);
 const modeControls = html.match(/<div class="row recognition-trainer-modes"[\s\S]*?<\/div>/)?.[0] || "";
 assert.ok(modeControls.indexOf("id=\"challenge\"") < modeControls.indexOf("id=\"normal\""));
-assert.match(modeControls, /id="challenge"[^>]*aria-pressed="false">CHALLENGE/);
-assert.match(modeControls, /id="normal"[^>]*aria-pressed="true">TRAINING/);
+assert.match(modeControls, /id="challenge"[^>]*aria-pressed="true">CHALLENGE/);
+assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=44"/);
+assert.match(html, /src="recognition-trainer\.js\?v=45"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
 assert.match(html, /href="recognition-trainer\.css\?v=43"/);
 assert.match(css, /recognition-trainer-options\{margin:0 0 16px/);
@@ -183,6 +183,7 @@ assert.match(trainerJs, /empty:ch\?\.1/);
 assert.doesNotMatch(trainerJs, /rhoLabel|shiftLabel/);
 assert.match(trainerJs, /setAttribute\('aria-pressed',String\(!ch\)\)/);
 assert.match(trainerJs, /setAttribute\('aria-pressed',String\(ch\)\)/);
+assert.match(trainerJs, /let mode='challenge'/);
 assert.doesNotMatch(trainerJs, /\$\('progress'\)/);
 
 const timingSource = trainerJs.match(/function timingLabel\(g\)\{[^}]+\}/)?.[0];
@@ -334,7 +335,7 @@ assert.deepEqual(Array.from(makePatternContext(false, 1, -Infinity, 50, 400).pat
 
 const stored = new Map();
 stored.set("cpi-next-recognition-trainer:v1", JSON.stringify({
-  mode: "challenge",
+  mode: "normal",
   settings: { side: "2", bpm: "210", green: "450", ahead: "300", scratch: "0", fade: "2", minimum: "3" },
   bests: { savedChallenge: 4, longChallenge: 12, invalid: 1.5, unsafe: 9007199254740992 },
 }));
@@ -378,9 +379,13 @@ const roundTrip = JSON.parse(stored.get("cpi-next-recognition-trainer:v1"));
 assert.equal(roundTrip.settings.bpm, "230");
 assert.equal(roundTrip.settings.side, "2");
 assert.equal(roundTrip.settings.ahead, "180");
-assert.equal(roundTrip.settingsVersion, 4);
+assert.equal(roundTrip.settingsVersion, 5);
 assert.equal(roundTrip.bests.savedChallenge, 4);
 assert.equal(roundTrip.bests.longChallenge, 12);
 assert.equal(roundTrip.mode, "challenge");
+
+stored.set("cpi-next-recognition-trainer:v1", JSON.stringify({ mode: "normal", settingsVersion: 5 }));
+vm.runInContext("restoreTrainerState()", context);
+assert.equal(context.mode, "normal", "a mode choice made after the challenge-default update remains remembered");
 
 console.log("PASS: standalone trainer shell, scoped styles, and browser-persisted settings/bests.");
