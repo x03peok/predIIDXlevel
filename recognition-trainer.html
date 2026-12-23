@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>IIDX風 譜面認識トレーナー by CPI:Next</title>
+  <meta name="description" content="IIDXの鍵盤配置を見分ける譜面認識トレーナー。通常練習とチャレンジで、配置を見切る力を鍛えられます。">
+  <link rel="canonical" href="https://cpi-next.com/recognition-trainer.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cpi-next.com/recognition-trainer.html">
+  <meta property="og:site_name" content="CPI:Next">
+  <meta property="og:title" content="IIDX風 譜面認識トレーナー by CPI:Next">
+  <meta property="og:description" content="IIDXの鍵盤配置を見分ける譜面認識トレーナー。通常練習とチャレンジで、配置を見切る力を鍛えられます。">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="IIDX風 譜面認識トレーナー by CPI:Next">
+  <meta name="twitter:description" content="IIDXの鍵盤配置を見分ける譜面認識トレーナー。通常練習とチャレンジで、配置を見切る力を鍛えられます。">
+  <link rel="icon" type="image/jpeg" href="site-icon.jpg">
+  <link rel="apple-touch-icon" href="site-icon.jpg">
+  <meta property="og:image" content="https://cpi-next.com/site-icon.jpg?v=20260904-2">
+  <meta property="og:image:secure_url" content="https://cpi-next.com/site-icon.jpg?v=20260904-2">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1254">
+  <meta property="og:image:height" content="1254">
+  <meta property="og:image:alt" content="CPI:Next">
+  <meta name="twitter:image" content="https://cpi-next.com/site-icon.jpg?v=20260904-2">
+  <meta name="twitter:image:alt" content="CPI:Next">
+  <script defer src="analytics.js?v=20261013-1"></script>
+  <link rel="stylesheet" href="styles.css?v=20261214-1">
+  <link rel="stylesheet" href="menu.css?v=20261216-1">
+  <link rel="stylesheet" href="recognition-trainer.css?v=43">
+  <script defer src="menu.js?v=20261223-2"></script>
+  <script defer src="recognition-trainer.js?v=44"></script>
+</head>
+<body data-page="recognition-trainer">
+  <main class="recognition-trainer-page">
+  <header class="recognition-trainer-header">
+    <div class="site-menu" id="menuRoot">
+      <button id="menuButton" class="menu-button" type="button" aria-label="メニューを開く" aria-controls="siteMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div id="siteMenu" class="menu-popover" hidden></div>
+    </div>
+    <h1>IIDX風 譜面認識トレーナー by CPI:Next</h1>
+  </header>
+    <div id="trainerApp" class="recognition-trainer-widget">
+      <div class="row recognition-trainer-modes" role="group" aria-label="トレーニングモード">
+        <button id="challenge" type="button" style="flex:1" aria-pressed="false">CHALLENGE</button>
+        <button id="normal" type="button" style="flex:1" aria-pressed="true">TRAINING</button>
+      </div>
+      <div id="trainingComingSoon" class="recognition-trainer-coming-soon">近日公開</div>
+      <div id="challengePanel" hidden>
+      <div class="row recognition-trainer-score" aria-live="polite">
+        <div><small id="scoreLabel"></small><br><b id="score" class="recognition-trainer-score__value"></b></div>
+        <div class="recognition-trainer-score__rounds"><div id="rounds"></div><small id="best"></small></div>
+      </div>
+      <div class="recognition-trainer-options__title">オプション</div>
+      <div class="recognition-trainer-options">
+      <div class="grid" id="fields">
+      </div>
+      </div>
+      <div class="row recognition-trainer-actions" hidden aria-hidden="true">
+        <button id="start" type="button" style="flex:1;background:#376dab">START</button>
+        <button id="submit" type="button" style="flex:1" disabled>回答確定</button>
+      </div>
+      <div class="row recognition-trainer-footer">
+        <span id="challengeStage" class="recognition-trainer-stage-label" hidden></span>
+        <div id="challengeLife" class="recognition-trainer-life" role="img" aria-label="残りライフ 5 / 5" hidden></div>
+        <button id="reset" type="button" class="recognition-trainer-reset">やり直す</button>
+      </div>
+      <div class="recognition-trainer-field">
+        <div id="displayArea" class="recognition-trainer-display-area" data-phase="idle">
+        </div>
+        <div class="recognition-trainer-lane">
+          <canvas id="field" width="400" height="410" aria-label="流れてくる鍵盤配置"></canvas>
+          <div id="roundResult" class="recognition-trainer-result" aria-live="polite" hidden></div>
+          <div id="countdown" class="recognition-trainer-countdown" aria-live="assertive" hidden></div>
+          <div id="actionOverlay" class="recognition-trainer-action-overlay">
+            <div id="answerPrompt" class="recognition-trainer-answer-prompt" aria-live="polite" hidden>目線位置の配置は？</div>
+            <button id="overlay" type="button" aria-live="polite">START</button>
+          </div>
+        </div>
+      </div>
+      <div id="keys" aria-label="鍵盤配置の回答"></div>
+      </div>
+    </div>
+    <section id="challengeResult" class="recognition-trainer-challenge-result" aria-labelledby="challengeResultTitle" tabindex="-1" hidden>
+      <h2 id="challengeResultTitle">CHALLENGE RESULT</h2>
+      <p id="challengeNewBest" class="recognition-trainer-challenge-result__new-best" hidden>NEW BEST!</p>
+      <div class="recognition-trainer-challenge-result__score">
+        <p>最終完全正解STAGE</p>
+        <strong id="finalPerfectStage">—</strong>
+        <strong id="finalPerfectStageDensity" class="recognition-trainer-challenge-result__density" hidden></strong>
+      </div>
+      <div class="recognition-trainer-challenge-result__stats" aria-label="結果の内訳">
+        <div><span>完全正解数</span><strong id="perfectCount">0</strong><span>回</span></div>
+        <div><span>部分正解数</span><strong id="partialCount">0</strong><span>回</span></div>
+        <div><span>タイミングEARLY</span><strong id="earlyCount">0</strong><span>回</span></div>
+        <div><span>タイミングLATE</span><strong id="lateCount">0</strong><span>回</span></div>
+      </div>
+      <details id="challengeResultDetails" class="recognition-trainer-challenge-result__details">
+        <summary>リザルト詳細</summary>
+        <div id="challengeStageBreakdown" class="recognition-trainer-challenge-result__breakdown"></div>
+      </details>
+      <div class="recognition-trainer-challenge-result__actions">
+        <a id="challengeShare" href="#" target="_blank" rel="noopener noreferrer">Xで共有</a>
+        <button id="challengeRetry" type="button">RETRY</button>
+      </div>
+      <a class="recognition-trainer-challenge-result__home" href="https://cpi-next.com/">CPI:Next</a>
+    </section>
+  </main>
+</body>
+</html>

@@ -53,7 +53,7 @@ function load(url, dataset, saved, showMenu = true) {
     },
   });
   onReady();
-  return { nav: body.children[0], update, elements, listeners, timers };
+  return { nav: body.children[0], body, update, elements, listeners, timers };
 }
 
 const recordDataset = { page: "record", platform: "inf" };
@@ -62,13 +62,19 @@ assert.deepEqual(record.nav.children.map(link => link.children[1].textContent),
   ["難易度表", "選曲", "マイページ", "クリア登録"]);
 assert.equal(record.nav.children[3].attributes["aria-current"], "page");
 const menuItems = record.elements.siteMenu.children.flatMap(group => group.children.slice(1));
-assert.equal(menuItems.length, 12);
+assert.equal(menuItems.length, 13);
 const daniIndex = menuItems.findIndex(item => item.dataset.page === "danilabo");
 assert.equal(menuItems[daniIndex + 1].dataset.page, "similar");
 assert.equal(menuItems[daniIndex + 1].dataset.href, "similar.html");
-assert.equal(menuItems[daniIndex + 2].dataset.page, "infinitas-packs");
-assert.equal(menuItems[daniIndex + 2].dataset.href, "infinitas-packs.html");
-assert.equal(menuItems[daniIndex + 2].textContent, "INF楽曲パック検索");
+assert.equal(menuItems[daniIndex + 2].dataset.page, "recognition-trainer");
+assert.equal(menuItems[daniIndex + 2].dataset.href, "recognition-trainer.html");
+assert.equal(menuItems[daniIndex + 2].textContent, "譜面認識トレーナー");
+assert.equal(menuItems[daniIndex + 3].dataset.page, "infinitas-packs");
+assert.equal(menuItems[daniIndex + 3].dataset.href, "infinitas-packs.html");
+assert.equal(menuItems[daniIndex + 3].textContent, "INF楽曲パック検索");
+const trainer = load("https://example.test/recognition-trainer.html", { page: "recognition-trainer" }, "ac");
+assert.equal(trainer.nav, undefined);
+assert.equal(trainer.body.classList.contains("has-mobile-bottom-nav"), false);
 assert.ok(record.nav.children.every(link => new URL(link.href).searchParams.get("platform") === "inf"));
 recordDataset.platform = "ac";
 record.update();

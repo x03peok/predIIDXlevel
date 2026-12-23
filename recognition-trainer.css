@@ -1,0 +1,114 @@
+body[data-page="recognition-trainer"]{padding:0;background:#11141a;color:#eee}
+body[data-page="recognition-trainer"]::before{display:none}
+.recognition-trainer-page{width:min(440px,100%);min-height:100vh;margin:0 auto;padding:0}
+.recognition-trainer-header{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 10px}
+.recognition-trainer-header h1{flex:1;min-width:0;margin:0;color:#eee;font-size:clamp(1.05rem,4.7vw,1.2rem);font-weight:700;line-height:1.2;letter-spacing:0;overflow-wrap:anywhere}
+.recognition-trainer-header #menuRoot{flex:0 0 auto}
+.recognition-trainer-header #menuRoot .menu-popover{color:#1e293b}
+.recognition-trainer-widget{width:100%;max-width:440px;margin:0 auto;padding:10px;overflow-anchor:none;background:#11141a;color:#eee;font-family:system-ui}
+.recognition-trainer-widget *{box-sizing:border-box;overflow-anchor:none}
+.recognition-trainer-widget button,.recognition-trainer-widget select,.recognition-trainer-widget input{font:inherit}
+.recognition-trainer-widget button{background:#303641;color:white;border:0;border-radius:6px;padding:10px;font-weight:bold;touch-action:manipulation}
+.recognition-trainer-widget button:disabled{opacity:.55}
+.recognition-trainer-widget select,.recognition-trainer-widget input[type=number]{width:100%;height:34px;background:#252a33;color:white;border:1px solid #555;padding:7px;border-radius:5px}
+.recognition-trainer-widget input[type=range]{width:100%;accent-color:#69cda0}
+.recognition-trainer-widget .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.recognition-trainer-widget .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px}
+.recognition-trainer-widget .recognition-trainer-options{margin:0 0 16px;padding:10px;border:1px solid #3a414c;border-radius:8px;background:#191e26}
+.recognition-trainer-widget .recognition-trainer-options__title{margin:10px 0 6px;padding-left:8px;border-left:3px solid #69a3e7;color:#e8f1fb;font-size:15px;font-weight:800;line-height:1.3}
+.recognition-trainer-widget .recognition-trainer-options .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;font-size:13px}
+.recognition-trainer-widget .recognition-trainer-options [hidden]{display:none!important}
+.recognition-trainer-widget .recognition-trainer-options .grid>label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.recognition-trainer-widget .recognition-trainer-options .recognition-trainer-side-setting{gap:4px;font-size:13px;font-weight:600}
+.recognition-trainer-widget .recognition-trainer-options select,.recognition-trainer-widget .recognition-trainer-options input[type=number]{height:33px;font-size:13px}
+.recognition-trainer-widget .recognition-trainer-ahead,.recognition-trainer-widget .recognition-trainer-lane-area{grid-column:auto}
+.recognition-trainer-widget .recognition-trainer-side-setting{display:grid;gap:4px;min-width:0}
+.recognition-trainer-widget .recognition-trainer-setting-label{display:block}
+.recognition-trainer-widget .recognition-trainer-side-toggle{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:33px;padding:2px;border:1px solid #555;border-radius:6px;background:#20262e}
+.recognition-trainer-widget .recognition-trainer-side-toggle button{min-width:0;min-height:0;height:27px;padding:2px 6px;background:#303641;color:#aeb7c4;font-size:13px}
+.recognition-trainer-widget .recognition-trainer-side-toggle button[aria-pressed="true"]{background:#376dab;color:#fff}
+.recognition-trainer-widget .recognition-trainer-side-toggle button:disabled{opacity:.55}
+.recognition-trainer-widget .recognition-trainer-side-select{display:none}
+.recognition-trainer-widget .panel{background:#20262e;padding:8px;border-radius:7px;margin:6px 0}
+.recognition-trainer-widget small{color:#aaa}
+.recognition-trainer-widget canvas{display:block;width:100%;height:auto}
+.recognition-trainer-widget #keys{display:flex}
+.recognition-trainer-widget #keys button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;border:1px solid #111;border-top:0;border-radius:0 0 4px 4px;padding:0;line-height:1}
+.recognition-trainer-widget .recognition-trainer-key-check{font-size:13px;font-weight:900;line-height:1}
+.recognition-trainer-widget .recognition-trainer-display-area{position:relative;width:100%;min-height:80px;aspect-ratio:4/1;overflow:hidden;border:1px solid #606773;border-bottom:1px solid #606773;border-radius:0;background:#454b54}
+.recognition-trainer-widget .recognition-trainer-lane{position:relative;width:100%}
+.recognition-trainer-widget .recognition-trainer-action-overlay{position:absolute;top:50%;left:50%;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:calc(100% - 32px)}
+.recognition-trainer-widget .recognition-trainer-action-overlay[hidden]{display:none}
+.recognition-trainer-widget .recognition-trainer-answer-prompt{color:#fff;text-align:center;white-space:nowrap;font-size:17px;font-weight:800;line-height:1.3;text-shadow:0 1px 5px rgba(0,0,0,.9)}
+.recognition-trainer-widget .recognition-trainer-answer-prompt[hidden]{display:none}
+.recognition-trainer-widget #overlay{display:grid;place-content:center;width:max-content;max-width:100%;min-width:132px;min-height:48px;padding:9px 16px;border:1px solid #78a9e5;border-radius:9px;background:rgba(28,75,129,.94);color:#fff;text-align:center;font-size:18px;font-weight:bold;line-height:1.35;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.55);box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.recognition-trainer-widget #overlay[hidden]{display:none}
+.recognition-trainer-widget #overlay:disabled{opacity:.72;cursor:default}
+.recognition-trainer-widget #overlay:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.recognition-trainer-widget .recognition-trainer-countdown{position:absolute;top:50%;left:50%;z-index:3;transform:translate(-50%,-50%);color:#fff;text-align:center;font-size:64px;font-weight:900;line-height:1;text-shadow:0 3px 12px rgba(0,0,0,.9);pointer-events:none}
+.recognition-trainer-widget .recognition-trainer-countdown[hidden]{display:none}
+.recognition-trainer-widget .recognition-trainer-result{position:absolute;top:50%;left:50%;z-index:1;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 16px);color:#fff;text-align:center;white-space:pre-line;font-size:16px;font-weight:700;line-height:1.2;text-shadow:0 1px 5px rgba(0,0,0,.8);pointer-events:none}
+.recognition-trainer-widget .recognition-trainer-result.is-timing{font-size:20px}
+.recognition-trainer-widget .recognition-trainer-result[hidden]{display:none}
+
+.recognition-trainer-widget .recognition-trainer-modes{margin:9px 0;padding:3px;gap:4px;border:1px solid #3a414c;border-radius:9px;background:#20262e}
+.recognition-trainer-widget .recognition-trainer-modes button{min-width:0;min-height:38px;padding:7px 10px;border:1px solid transparent;border-radius:6px;background:#303641;color:#aeb7c4;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease}
+.recognition-trainer-widget .recognition-trainer-modes button[aria-pressed="true"]{border-color:#69a3e7;background:#376dab;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.recognition-trainer-widget .recognition-trainer-coming-soon{display:grid;min-height:124px;place-items:center;color:#c2cad5;font-size:1.1rem;font-weight:700;letter-spacing:.12em}
+.recognition-trainer-widget .recognition-trainer-coming-soon[hidden]{display:none}
+.recognition-trainer-widget .recognition-trainer-life{height:30px;display:flex;justify-content:center;align-items:center;gap:0}
+.recognition-trainer-widget .recognition-trainer-life[hidden]{display:none}
+.recognition-trainer-widget .recognition-trainer-heart{position:relative;display:block;width:18px;height:19px;color:#555d6a;text-align:center;font-size:18px;line-height:19px}
+.recognition-trainer-widget .recognition-trainer-heart::before{content:'♡';position:absolute;inset:0;color:#737c89}
+.recognition-trainer-widget .recognition-trainer-heart::after{content:'♥';position:absolute;inset:0;color:#f16d7e;clip-path:inset(0 calc(100% - var(--heart-fill,100%)) 0 0)}
+.recognition-trainer-widget .recognition-trainer-heart.is-lost{animation:recognition-heart-hit 460ms ease-out both}
+.recognition-trainer-widget .recognition-trainer-heart.is-lost::after{animation:recognition-heart-drain 460ms ease-out both}
+.recognition-trainer-widget .recognition-trainer-stage-label{margin-right:8px;color:#c2cad5;font-size:14px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.recognition-trainer-widget .recognition-trainer-stage-label[hidden]{display:none}
+@keyframes recognition-heart-hit{0%,100%{transform:scale(1)}28%{transform:scale(1.22) rotate(-8deg)}62%{transform:scale(.82) rotate(7deg)}}
+@keyframes recognition-heart-drain{from{clip-path:inset(0 calc(100% - var(--heart-from,100%)) 0 0)}to{clip-path:inset(0 calc(100% - var(--heart-fill,0%)) 0 0)}}
+.recognition-trainer-widget .recognition-trainer-score{height:70px}
+.recognition-trainer-widget .recognition-trainer-score[hidden]{display:none}
+.recognition-trainer-widget .recognition-trainer-score__value{font-size:34px}
+.recognition-trainer-widget .recognition-trainer-score__rounds{text-align:right}
+.recognition-trainer-widget #best{display:block}
+.recognition-trainer-widget .recognition-trainer-actions{height:44px}
+.recognition-trainer-widget .recognition-trainer-actions[hidden]{display:none}
+.recognition-trainer-widget .recognition-trainer-footer{height:30px;justify-content:space-between}
+.recognition-trainer-widget .recognition-trainer-reset{margin-left:auto;padding:3px;background:none;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.recognition-trainer-widget .recognition-trainer-field{display:flex;flex-direction:column}
+.recognition-trainer-challenge-result{width:100%;max-width:440px;margin:0 auto;padding:24px 18px 20px;color:#eef2f8;font-family:system-ui;text-align:center}
+.recognition-trainer-challenge-result[hidden]{display:none}
+.recognition-trainer-challenge-result h2{margin:0 0 24px;color:#9fc8fa;font-size:1.05rem;letter-spacing:.12em}
+.recognition-trainer-challenge-result__new-best{margin:-12px 0 18px;color:#f1c76d;font-size:1rem;font-weight:900;letter-spacing:.08em}
+.recognition-trainer-challenge-result__new-best[hidden]{display:none}
+.recognition-trainer-challenge-result__score{padding:18px 10px 22px;border-top:1px solid #39414d;border-bottom:1px solid #39414d}
+.recognition-trainer-challenge-result__score p{margin:0 0 8px;color:#aeb7c4;font-size:.95rem;font-weight:700}
+.recognition-trainer-challenge-result__score strong{display:block;color:#fff;font-size:clamp(2rem,12vw,3.2rem);line-height:1.1;letter-spacing:.02em}
+.recognition-trainer-challenge-result__score strong.recognition-trainer-challenge-result__density{display:block;margin-top:12px;color:#69d6a1;font-size:clamp(1rem,5vw,1.35rem);font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.recognition-trainer-challenge-result__score strong.recognition-trainer-challenge-result__density[hidden]{display:none}
+.recognition-trainer-challenge-result__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.recognition-trainer-challenge-result__stats>div{display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:0;padding:10px 5px;border:1px solid #303946;border-radius:8px;background:#191e26;color:#aeb7c4;font-size:.78rem;font-weight:700;white-space:nowrap}
+.recognition-trainer-challenge-result__stats strong{color:#f3f6fa;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.recognition-trainer-challenge-result__details{margin-top:16px;border-top:1px solid #303946;text-align:left}
+.recognition-trainer-challenge-result__details summary{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;color:#929ba8;font-size:.78rem;font-weight:600;cursor:pointer;list-style:none}
+.recognition-trainer-challenge-result__details summary::-webkit-details-marker{display:none}
+.recognition-trainer-challenge-result__details summary::after{content:'▼';color:#737c89;font-size:.7rem}
+.recognition-trainer-challenge-result__details[open] summary::after{content:'▲'}
+.recognition-trainer-challenge-result__breakdown{padding:0 2px 4px}
+.recognition-trainer-challenge-result__stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid #303946;font-size:.82rem}
+.recognition-trainer-challenge-result__stage strong{color:#9fc8fa;white-space:nowrap}
+.recognition-trainer-challenge-result__stage>span:nth-child(2){color:#f3f6fa;font-weight:700}
+.recognition-trainer-challenge-result__stage-life{display:flex;gap:1px;white-space:nowrap}
+.recognition-trainer-challenge-result__stage-life span{color:#ef6b7a;font-size:.9rem;line-height:1}
+.recognition-trainer-challenge-result__stage-life span.is-empty{color:#555d6a}
+.recognition-trainer-challenge-result__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.recognition-trainer-challenge-result__actions a,.recognition-trainer-challenge-result__actions button{display:grid;place-items:center;min-height:46px;padding:9px 12px;border:1px solid #5f8fc8;border-radius:8px;background:#263c58;color:#fff;font:inherit;font-weight:800;text-decoration:none;touch-action:manipulation}
+.recognition-trainer-challenge-result__actions button{border-color:#78a9e5;background:#376dab}
+.recognition-trainer-challenge-result__home{display:inline-block;margin-top:18px;color:#9fb5d0;font-size:.85rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.recognition-trainer-challenge-result :focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+@media (max-width: 480px){
+  .recognition-trainer-widget{padding:8px}
+}
+
