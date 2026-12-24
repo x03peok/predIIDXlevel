@@ -26,9 +26,9 @@ assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=56"/);
+assert.match(html, /src="recognition-trainer\.js\?v=57"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
-assert.match(html, /href="recognition-trainer\.css\?v=48"/);
+assert.match(html, /href="recognition-trainer\.css\?v=49"/);
 assert.match(css, /recognition-trainer-options\{margin:0 0 16px/);
 assert.match(html, /id="trainingComingSoon" class="recognition-trainer-coming-soon">近日公開<\/div>/);
 assert.match(html, /id="challengePanel" hidden>[\s\S]*?id="keys" aria-label="鍵盤配置の回答"[\s\S]*?<\/div>\s*<\/div>\s*<section id="challengeResult"/);
@@ -37,6 +37,7 @@ assert.match(html, /id="densityReference" class="recognition-trainer-challenge-r
 assert.match(html, /id="reset" type="button" class="recognition-trainer-reset">やり直す<\/button>/);
 assert.match(html, /class="row recognition-trainer-actions" hidden aria-hidden="true"/);
 assert.match(html, /<button id="overlay" type="button" aria-live="polite">START<\/button>/);
+assert.match(html, /id="startHint" class="recognition-trainer-start-hint" hidden>目線位置（緑ライン）はオプションから調整できます<\/div>/);
 assert.match(html, /id="roundResult" class="recognition-trainer-result" aria-live="polite" hidden/);
 assert.match(html, /<div class="row recognition-trainer-footer">\s*<span id="challengeStage" class="recognition-trainer-stage-label" hidden><\/span>\s*<div id="challengeLife" class="recognition-trainer-life" role="img" aria-label="残りライフ 5 \/ 5" hidden><\/div>\s*<button id="reset"/);
 assert.match(html, /id="challengeStage" class="recognition-trainer-stage-label" hidden/);
@@ -54,6 +55,7 @@ assert.match(css, /recognition-trainer-header #menuRoot \.menu-popover\{color:#1
 assert.match(css, /recognition-trainer-header h1\{[^}]*font-size:clamp\(1\.05rem,4\.7vw,1\.2rem\)[^}]*overflow-wrap:anywhere\}/);
 assert.match(css, /recognition-trainer-modes button\[aria-pressed="true"\]/);
 assert.match(css, /recognition-trainer-widget \.recognition-trainer-version\{[^}]*color:#858d99;text-align:left;font-size:\.7rem/);
+assert.match(css, /recognition-trainer-start-hint\{[^}]*color:#fff[^}]*font-weight:800/);
 assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(css, /recognition-trainer-options \.grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:9px;font-size:13px\}/);
 assert.match(css, /recognition-trainer-options__title\{margin:10px 0 6px;padding-left:8px;border-left:3px solid #69a3e7;color:#e8f1fb;font-size:15px;font-weight:800/);
@@ -115,6 +117,9 @@ assert.match(trainerJs, /\$\('overlay'\)\.onclick=\(\)=>\{if\(phase==='answer'\)
 assert.match(trainerJs, /overlay\.textContent=phase==='complete'\?\(mode==='challenge'\?'RESULT ▶':'RETRY'\):mode==='challenge'\?'NEXT STAGE ▶':'次の試行'/);
 assert.match(trainerJs, /if\(ch&&g\.rank===0&&g\.dist===0\)\{lastPerfectStage=currentStage;lastPerfectDensity=g\.noteDensity\}/);
 assert.match(trainerJs, /function showChallengeResults\(\)/);
+assert.match(trainerJs, /startHintDismissed=false/);
+assert.match(trainerJs, /\$\('startHint'\)\.hidden=mode!==\x27challenge\x27\|\|startHintDismissed\|\|phase!==\x27idle\x27/);
+assert.match(trainerJs, /function begin\(\)\{startHintDismissed=true;/);
 assert.match(trainerJs, /function parseDebugResultParams\(search\)/);
 assert.match(trainerJs, /openDebugResultFromUrl\(\);\s*\}\)\(\);/);
 assert.match(trainerJs, /debugResultMode=false;mode=m/);
