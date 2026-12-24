@@ -28,9 +28,9 @@
   <script defer src="analytics.js?v=20261013-1"></script>
   <link rel="stylesheet" href="styles.css?v=20261214-1">
   <link rel="stylesheet" href="menu.css?v=20261216-1">
-  <link rel="stylesheet" href="recognition-trainer.css?v=44">
+  <link rel="stylesheet" href="recognition-trainer.css?v=47">
   <script defer src="menu.js?v=20261223-2"></script>
-  <script defer src="recognition-trainer.js?v=45"></script>
+  <script defer src="recognition-trainer.js?v=49"></script>
 </head>
 <body data-page="recognition-trainer">
   <main class="recognition-trainer-page">
@@ -89,6 +89,10 @@
         <p>最終完全正解STAGE</p>
         <strong id="finalPerfectStage">—</strong>
         <strong id="finalPerfectStageDensity" class="recognition-trainer-challenge-result__density" hidden></strong>
+        <div id="densityReference" class="recognition-trainer-challenge-result__density-reference" hidden>
+          <p id="densityReferenceTitle" class="recognition-trainer-challenge-result__density-reference-title"></p>
+          <ul id="densityReferenceList" class="recognition-trainer-challenge-result__density-reference-list"></ul>
+        </div>
       </div>
       <div class="recognition-trainer-challenge-result__stats" aria-label="結果の内訳">
         <div><span>完全正解数</span><strong id="perfectCount">0</strong><span>回</span></div>

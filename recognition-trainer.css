@@ -87,6 +87,11 @@ body[data-page="recognition-trainer"]::before{display:none}
 .recognition-trainer-challenge-result__score strong{display:block;color:#fff;font-size:clamp(2rem,12vw,3.2rem);line-height:1.1;letter-spacing:.02em}
 .recognition-trainer-challenge-result__score strong.recognition-trainer-challenge-result__density{display:block;margin-top:12px;color:#69d6a1;font-size:clamp(1rem,5vw,1.35rem);font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
 .recognition-trainer-challenge-result__score strong.recognition-trainer-challenge-result__density[hidden]{display:none}
+.recognition-trainer-challenge-result__density-reference{margin:16px 0 0;padding:12px;border:1px solid #303946;border-radius:10px;background:#191e26;text-align:left}
+.recognition-trainer-challenge-result__density-reference[hidden]{display:none}
+.recognition-trainer-challenge-result__density-reference-title{margin:0 0 8px;color:#aeb7c4;font-size:.82rem;font-weight:750;line-height:1.35;text-align:center}
+.recognition-trainer-challenge-result__density-reference-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;text-align:center}
+.recognition-trainer-challenge-result__density-reference-list a{display:block;color:#fff;font-size:.9rem;font-weight:700;line-height:1.35;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .recognition-trainer-challenge-result__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .recognition-trainer-challenge-result__stats>div{display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:0;padding:10px 5px;border:1px solid #303946;border-radius:8px;background:#191e26;color:#aeb7c4;font-size:.78rem;font-weight:700;white-space:nowrap}
 .recognition-trainer-challenge-result__stats strong{color:#f3f6fa;font-size:1.15rem;font-variant-numeric:tabular-nums}
@@ -96,6 +101,7 @@ body[data-page="recognition-trainer"]::before{display:none}
 .recognition-trainer-challenge-result__details summary::after{content:'▼';color:#737c89;font-size:.7rem}
 .recognition-trainer-challenge-result__details[open] summary::after{content:'▲'}
 .recognition-trainer-challenge-result__breakdown{padding:0 2px 4px}
+.recognition-trainer-challenge-result__placeholder{padding:10px 0;color:#737c89;text-align:center;font-weight:700}
 .recognition-trainer-challenge-result__stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid #303946;font-size:.82rem}
 .recognition-trainer-challenge-result__stage strong{color:#9fc8fa;white-space:nowrap}
 .recognition-trainer-challenge-result__stage>span:nth-child(2){color:#f3f6fa;font-weight:700}

@@ -5,7 +5,7 @@ for(const [id,label,opts,val,min,max] of specs){let l=document.createElement(id=
 $('fields').append($('fields').querySelector('[data-setting="laneArea"]'));
 $('fields').append($('fields').querySelector('[data-setting="ahead"]'));
 const fieldGrid=$('fields'),aheadField=fieldGrid.querySelector('[data-setting="ahead"]'),judgeField=fieldGrid.querySelector('[data-setting="judge"]');fieldGrid.insertBefore(aheadField,judgeField);fieldGrid.append(judgeField);
-const ids=specs.map(s=>s[0]);let mode='challenge',life=5,bests={},phase='idle',records=[],lastPerfectStage=0,lastPerfectDensity=0,lastRunNewBest=false,cfg,lanes=[],rows=[],snapshot=[],targets=[],selected=new Set(),raf=0,countdownTimer=0,countdownValue=0,countdownDone=false,startTime,last,stopAt,nextTime,lastNote,history,direction,combo,lastHit,generated,noteCount,nonempty,emptyCount,reuseCount,opportunities,snapshotTime,feedbackTargets=[];
+const ids=specs.map(s=>s[0]);let mode='challenge',life=5,bests={},phase='idle',records=[],lastPerfectStage=0,lastPerfectDensity=0,lastRunNewBest=false,debugResultMode=false,cfg,lanes=[],rows=[],snapshot=[],targets=[],selected=new Set(),raf=0,countdownTimer=0,countdownValue=0,countdownDone=false,startTime,last,stopAt,nextTime,lastNote,history,direction,combo,lastHit,generated,noteCount,nonempty,emptyCount,reuseCount,opportunities,snapshotTime,feedbackTargets=[];
 const stage=()=>records.length+1,busy=()=>phase==='running'||phase==='answer'||phase==='countdown',locked=()=>busy()||(records.length>0&&phase!=='complete'),score=()=>records.reduce((s,r)=>s+r.points,0),num=id=>+$(id).value,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function difficulty(s){let progression=Math.max(0,s-3),bpm=s===1?80:s===2?90:Math.min(400,100+10*progression),mean=Math.min(3,1+.1*progression),division=16,interval=240000/(bpm*division);return {bpm,mean,division,interval,minRepeat:interval*1.5}}
 function read(){let ch=mode==='challenge',d=difficulty(stage()),bpm=ch?d.bpm:clamp(num('bpm')||150,60,400),mean=ch?d.mean:num('mean'),division=ch?16:num('division'),green=clamp(num('green')||300,100,1000),laneArea=clamp(num('laneArea')||400,100,800),visible=green/600*1000;L=laneArea;H=laneArea+3;$('laneArea').value=laneArea;if($('field').height!==H)$('field').height=H;let ahead=clamp(num('ahead'),0,green);$('ahead').max=green;$('ahead').value=ahead;return {bpm,mean,division,minRepeat:ch?d.minRepeat:num('minRepeat'),green,laneArea,visible,ahead,aheadMs:visible*ahead/green,side:num('side'),scratch:ch?true:num('scratch')===1,guide:ch?2000:$('guide').value==='always'?Infinity:num('guide')*1000,fade:ch?1000:num('fade')*1000,minimum:ch?2000:num('minimum')*1000,empty:ch?.1:num('empty'),judge:$('judge').value,feedback:ch?true:num('feedback')===1,interval:ch?d.interval:240000/(bpm*division),rho:division>=16?(ch?.35:num('rho')):0,shift:ch?.5:num('shift')}}
@@ -46,22 +46,83 @@ function begin(){cancelAnimationFrame(raf);clearInterval(countdownTimer);countdo
 function abort(){cancelAnimationFrame(raf);clearInterval(countdownTimer);countdownTimer=0;phase='idle';lastPerfectStage=0;lastPerfectDensity=0;lastRunNewBest=false;feedbackTargets=[];$('challengeResult').hidden=true;$('trainerApp').hidden=false;$('roundResult').textContent='';selected.clear();setup();draw([],1);$('start').textContent='START';buttons();stats()}
 function grade(){return targets.map((r,i)=>{let missing=r.keys.filter(k=>!selected.has(k)).length,extra=[...selected].filter(k=>!r.keys.includes(k)).length,dist=Math.max(missing,extra),common=r.keys.length-missing,exact=dist===0;return {points:i===1?(exact?-10:-20):exact?20:dist===1&&common>0?10:0,rank:i,dist,offset:r.offset,bpm:cfg.bpm,mean:cfg.mean}}).sort((a,b)=>a.dist-b.dist||a.rank-b.rank)[0]}
 function currentNoteDensity(){return generated?noteCount/generated*1000/cfg.interval:0}
+const densityReferenceCharts=[
+{id:3823,title:'Snow Goose',difficulty:'H',level:8,density:11},
+{id:4636,title:'with you…',difficulty:'A',level:9,density:12},
+{id:838,title:'Blue Bird feat. Kanae Asaba',difficulty:'A',level:8,density:13},
+{id:2322,title:'IXION',difficulty:'A',level:9,density:14},
+{id:4914,title:'アルストロメリア',difficulty:'A',level:10,density:15},
+{id:3033,title:'OOO',difficulty:'A',level:10,density:16},
+{id:5216,title:'ここからよろしく大作戦143',difficulty:'A',level:10,density:17},
+{id:1716,title:"Flash Back 90's",difficulty:'A',level:10,density:18},
+{id:5698,title:'華爛漫 -Flowers-',difficulty:'A',level:10,density:19},
+{id:3384,title:'RED ZONE',difficulty:'A',level:11,density:20},
+{id:848,title:'Blue Rain',difficulty:'A',level:11,density:21},
+{id:3277,title:'quasar',difficulty:'A',level:11,density:22},
+{id:3230,title:'Programmed World',difficulty:'A',level:11,density:23},
+{id:4089,title:'Symmetry',difficulty:'A',level:12,density:24},
+{id:4482,title:'Verflucht',difficulty:'A',level:12,density:25},
+{id:3176,title:'PLASMA SOUL NIGHT feat. Nana Takahashi / 709sec.',difficulty:'A',level:12,density:26},
+{id:4275,title:'thunder HOUSE NATION Remix',difficulty:'L',level:12,density:27},
+{id:4287,title:'Tiempo Loco',difficulty:'A',level:12,density:27},
+{id:1847,title:'GENE',difficulty:'A',level:12,density:28},
+{id:1556,title:'entelecheia',difficulty:'A',level:12,density:29},
+{id:3732,title:'Shooting Fireball',difficulty:'A',level:12,density:30},
+{id:1119,title:'Colorful Cookie',difficulty:'A',level:12,density:31},
+{id:19,title:'AA',difficulty:'A',level:12,density:32},
+{id:2727,title:'MENDES',difficulty:'A',level:12,density:33},
+{id:3290,title:'quell～the seventh slave～',difficulty:'A',level:12,density:34},
+{id:1070,title:'Chrono Diver -PENDULUMs-',difficulty:'A',level:12,density:35},
+{id:4481,title:'Verflucht',difficulty:'L',level:12,density:36},
+{id:1143,title:'Confiserie',difficulty:'A',level:12,density:37},
+{id:5616,title:'嘆きの樹',difficulty:'A',level:12,density:38},
+{id:1949,title:'GO OVER WITH GLARE -ROOTAGE 26-',difficulty:'A',level:12,density:39},
+{id:411,title:'XHRONOXAPSULΞ',difficulty:'A',level:12,density:40},
+{id:1571,title:'EROICA',difficulty:'A',level:12,density:41},
+{id:4149,title:'THE BLACK KNIGHT',difficulty:'L',level:12,density:42},
+{id:4210,title:'The Limbo',difficulty:'L',level:12,density:43},
+{id:5745,title:'卑弥呼',difficulty:'A',level:12,density:44},
+{id:768,title:'Beyond Evolution',difficulty:'A',level:12,density:46},
+{id:4771,title:'Zirkfied',difficulty:'A',level:12,density:47},
+];
+function densityReferenceFor(value,charts=densityReferenceCharts){if(!Number.isFinite(value)||value<10.5)return null;if(value>=46.5)return {message:'IIDXのどの1秒よりも高密度',charts:[]};let center,range;if(value>=43.5&&value<45){center=44;range='43.5-45.0'}else if(value>=45&&value<46.5){center=46;range='45.0-46.5'}else{center=Math.round(value);if(center<11)return null;range=`${(center-.5).toFixed(1)}-${(center+.5).toFixed(1)}`}return {range,charts:charts.filter(chart=>chart.density===center)}}
+function densityReferenceChartLabel(chart){return `☆${chart.level} ${chart.title} [${chart.difficulty}]`}
+function densityReferenceShareLine(reference,density){if(!reference)return '';if(reference.message)return `（${density.toFixed(1)}ノーツ/秒 相当、${reference.message}）`;return `（${density.toFixed(1)}ノーツ/秒 相当、${reference.charts.map(densityReferenceChartLabel).join('・')}の最高密度くらい）`}
+function renderDensityReference(reference){let section=$('densityReference'),title=$('densityReferenceTitle'),list=$('densityReferenceList');list.replaceChildren();section.hidden=!reference;if(!reference)return;if(reference.message){title.textContent=reference.message;list.hidden=true;return}title.textContent='最高密度の近い譜面';list.hidden=false;for(const chart of reference.charts){let item=document.createElement('li'),link=document.createElement('a');link.href=`https://cpi-next.com/chart-pages/${chart.id}.html`;link.textContent=densityReferenceChartLabel(chart);item.append(link);list.append(item)}}
 function timingLabel(g){return g.rank!==1?'':g.offset>0?'EARLY+'+Math.round(g.offset)+'ms':'LATE+'+Math.round(Math.max(0,-g.offset))+'ms'}
 function timingColor(g){return g.rank!==1?'':g.offset>0?'#2563eb':'#ec4899'}
 function answerLabel(g){return g.rank===1?(g.dist===0?timingLabel(g):'不正解'):g.points===20?'正解！':g.points===0?'不正解':'JUST・部分正解'}
 function feedbackPreviewFor(g){return cfg.feedback?(g.rank===1&&g.dist===0?targets.slice(0,2):targets.slice(0,1)):[]}
 function challengeOutcome(g){if(g.rank===0&&g.dist===0)return '正解！';if(g.rank===0&&g.points===10)return '部分正解';if(g.rank===1&&g.dist===0)return timingLabel(g);return '不正解'}
-function renderChallengeBreakdown(){let list=$('challengeStageBreakdown');list.replaceChildren();records.forEach((g,i)=>{let row=document.createElement('div'),stageLabel=document.createElement('strong'),outcome=document.createElement('span'),lifeBox=document.createElement('span');row.className='recognition-trainer-challenge-result__stage';stageLabel.textContent='STAGE '+(i+1);outcome.textContent=challengeOutcome(g);lifeBox.className='recognition-trainer-challenge-result__stage-life';lifeBox.setAttribute('role','img');lifeBox.setAttribute('aria-label','残りライフ '+g.lifeAfter+' / 5');for(let n=0;n<5;n++){let heart=document.createElement('span');heart.textContent=n<g.lifeAfter?'♥':'♡';heart.setAttribute('aria-hidden','true');if(n>=g.lifeAfter)heart.classList.add('is-empty');lifeBox.append(heart)}row.append(stageLabel,outcome,lifeBox);list.append(row)})}
-function showChallengeResults(){if(mode!=='challenge'||phase!=='complete')return;let label=lastPerfectStage?'STAGE '+lastPerfectStage:'なし',counts=records.reduce((a,g)=>{if(g.rank===0&&g.dist===0)a.perfect++;else if(g.rank===0&&g.points===10)a.partial++;else if(g.rank===1&&g.dist===0)a[g.offset>0?'early':'late']++;return a},{perfect:0,partial:0,early:0,late:0});$('finalPerfectStage').textContent=label;$('challengeNewBest').hidden=!lastRunNewBest;let density=$('finalPerfectStageDensity');if(lastPerfectStage){density.textContent=lastPerfectDensity.toFixed(1)+'ノーツ/秒 相当';density.hidden=false}else{density.textContent='';density.hidden=true}$('perfectCount').textContent=counts.perfect;$('partialCount').textContent=counts.partial;$('earlyCount').textContent=counts.early;$('lateCount').textContent=counts.late;renderChallengeBreakdown();$('challengeResultDetails').open=false;let text=`IIDX風 譜面認識トレーナー CHALLENGE\n最終完全正解: ${label}${lastPerfectStage?'（'+lastPerfectDensity.toFixed(1)+'ノーツ/秒 相当）':''}\n▼あなたも挑戦！\nhttps://cpi-next.com/recognition-trainer.html`;$('challengeShare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text);$('trainerApp').hidden=true;$('challengeResult').hidden=false;$('challengeResult').focus()}
+function renderChallengeBreakdown(){let list=$('challengeStageBreakdown');list.replaceChildren();if(debugResultMode){let placeholder=document.createElement('div');placeholder.className='recognition-trainer-challenge-result__placeholder';placeholder.textContent='－';list.append(placeholder);return}records.forEach((g,i)=>{let row=document.createElement('div'),stageLabel=document.createElement('strong'),outcome=document.createElement('span'),lifeBox=document.createElement('span');row.className='recognition-trainer-challenge-result__stage';stageLabel.textContent='STAGE '+(i+1);outcome.textContent=challengeOutcome(g);lifeBox.className='recognition-trainer-challenge-result__stage-life';lifeBox.setAttribute('role','img');lifeBox.setAttribute('aria-label','残りライフ '+g.lifeAfter+' / 5');for(let n=0;n<5;n++){let heart=document.createElement('span');heart.textContent=n<g.lifeAfter?'♥':'♡';heart.setAttribute('aria-hidden','true');if(n>=g.lifeAfter)heart.classList.add('is-empty');lifeBox.append(heart)}row.append(stageLabel,outcome,lifeBox);list.append(row)})}
+function showChallengeResults(){
+if(mode!=='challenge'||phase!=='complete')return;
+let label=lastPerfectStage?'STAGE '+lastPerfectStage:'なし',counts=records.reduce((a,g)=>{if(g.rank===0&&g.dist===0)a.perfect++;else if(g.rank===0&&g.points===10)a.partial++;else if(g.rank===1&&g.dist===0)a[g.offset>0?'early':'late']++;return a},{perfect:0,partial:0,early:0,late:0});
+$('finalPerfectStage').textContent=label;
+$('challengeNewBest').hidden=!lastRunNewBest;
+let density=$('finalPerfectStageDensity');
+if(lastPerfectStage){density.textContent=lastPerfectDensity.toFixed(1)+'ノーツ/秒 相当';density.hidden=false}else{density.textContent='';density.hidden=true}
+const reference=lastPerfectStage?densityReferenceFor(lastPerfectDensity):null;
+renderDensityReference(reference);
+$('perfectCount').textContent=debugResultMode?'－':counts.perfect;$('partialCount').textContent=debugResultMode?'－':counts.partial;$('earlyCount').textContent=debugResultMode?'－':counts.early;$('lateCount').textContent=debugResultMode?'－':counts.late;
+renderChallengeBreakdown();$('challengeResultDetails').open=false;
+let densityLine=lastPerfectStage?(densityReferenceShareLine(reference,lastPerfectDensity)||`（${lastPerfectDensity.toFixed(1)}ノーツ/秒 相当）`):'';
+let lines=[`IIDX風 譜面認識トレーナー CHALLENGE`,`最終完全正解: ${label}${densityLine}`];
+lines.push('▼あなたも挑戦！','https://cpi-next.com/recognition-trainer.html');
+$('challengeShare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(lines.join('\n'));
+$('trainerApp').hidden=true;$('challengeResult').hidden=false;$('challengeResult').focus()
+}
+function parseDebugResultParams(search){const params=new URLSearchParams(search);if(params.get('debugResult')!=='1')return null;const stageText=params.get('debugStage')||'',densityText=params.get('debugDensity')||'';if(!/^[1-9]\d{0,2}$/.test(stageText)||!/^\d{1,3}\.\d$/.test(densityText))return null;return {stage:Number(stageText),density:Number(densityText)}}
+function openDebugResultFromUrl(){const debug=parseDebugResultParams(window.location.search);if(!debug)return;debugResultMode=true;mode='challenge';phase='complete';records=[];life=0;lastPerfectStage=debug.stage;lastPerfectDensity=debug.density;lastRunNewBest=false;stats();showChallengeResults()}
 $('start').onclick=()=>busy()?abort():begin();$('submit').onclick=()=>{if(phase!=='answer'||!selected.size)return;let g=grade(),ch=mode==='challenge',currentStage=stage(),lifeBefore=life,damage=g.rank===1?(g.dist===0?1:2):({20:0,10:1,0:2})[g.points];g.noteDensity=currentNoteDensity();if(ch&&g.rank===0&&g.dist===0){lastPerfectStage=currentStage;lastPerfectDensity=g.noteDensity}if(ch)life=Math.max(0,life-damage);g.lifeBefore=lifeBefore;g.lifeAfter=life;records.push(g);phase=(ch?life<=0:records.length===5)?'complete':'feedback';let label=answerLabel(g);if(ch&&phase==='complete'&&records.length>(bests[bestKey()]||0)){bests[bestKey()]=records.length;lastRunNewBest=true;saveTrainerState()}let answerText=g.rank===1?label:(ch?label:(g.points>=0?'+':'')+g.points+' 点\n'+label);if(ch&&damage>0)answerText+='\nライフ-'+damage;$('roundResult').textContent=answerText+(g.rank===1?'':phase==='complete'?(ch?'\nGAME OVER':'\nTOTAL '+score()+' / 100'):'');$('roundResult').classList.toggle('is-timing',g.rank===1&&g.dist===0);$('roundResult').style.color=g.rank===1?(g.dist===0?timingColor(g):'#dc2626'):g.dist===0?'#6cdda6':g.points>0?'#e5b35e':'#f28b8b';let preview=feedbackPreviewFor(g);feedbackTargets=preview;draw(preview,preview.length?1:0,preview.length>0);$('start').textContent=phase==='complete'?(ch?'RESULT ▶':'RETRY'):ch?'NEXT STAGE ▶':'次の試行';buttons();positionActionButton(preview);positionResult(preview);stats();if(ch)renderLives(lifeBefore)};$('overlay').onclick=()=>{if(phase==='answer')$('submit').click();else if(phase==='complete'&&mode==='challenge')showChallengeResults();else if(phase==='idle'||phase==='feedback'||phase==='complete')$('start').click()};
-$('challengeRetry').onclick=()=>{if(mode!=='challenge')mode='challenge';countdownDone=false;$('challengeResult').hidden=true;$('trainerApp').hidden=false;begin()};$('challengeShare').addEventListener('click',event=>{if(!$('challengeShare').href||$('challengeShare').getAttribute('href')==='#')event.preventDefault()});
-function changeMode(m){if(locked())return;mode=m;records=[];life=5;saveTrainerState();abort()}
+ $('challengeRetry').onclick=()=>{debugResultMode=false;if(mode!=='challenge')mode='challenge';countdownDone=false;$('challengeResult').hidden=true;$('trainerApp').hidden=false;begin()};$('challengeShare').addEventListener('click',event=>{if(!$('challengeShare').href||$('challengeShare').getAttribute('href')==='#')event.preventDefault()});
+function changeMode(m){if(locked())return;debugResultMode=false;mode=m;records=[];life=5;saveTrainerState();abort()}
 $('normal').onclick=()=>changeMode('normal');
 $('challenge').onclick=()=>changeMode('challenge');
 $('reset').onclick=()=>{records=[];life=5;abort()};
 ids.forEach(id=>{const field=$(id),event=id==='ahead'?'input':'change';field.addEventListener(event,()=>{if(!locked()){setup();draw([],1)}});field.addEventListener('change',saveTrainerState)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(phase==='running'||phase==='countdown'))abort()});
 window.addEventListener('resize',()=>{if(phase==='feedback'||phase==='complete'){positionActionButton(feedbackTargets);positionResult(feedbackTargets)}});
-setup();saveTrainerState();draw([],1);stats();
+setup();saveTrainerState();draw([],1);stats();openDebugResultFromUrl();
 })();
 
