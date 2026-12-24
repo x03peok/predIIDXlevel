@@ -15,9 +15,7 @@ assert.match(html, /<body data-page="recognition-trainer">/);
 assert.match(html, /<title>IIDX風 譜面認識トレーナー by CPI:Next<\/title>/);
 assert.match(html, /<h1>IIDX風 譜面認識トレーナー by CPI:Next<\/h1>/);
 assert.match(html, /class="recognition-trainer-header"/);
-assert.match(html, /class="recognition-trainer-version">v1\.1<\/div>/);
-const challengeVersionIndex = html.indexOf('<div class="recognition-trainer-version">v1.1</div>');
-assert.ok(html.indexOf('id="challenge"') < challengeVersionIndex && challengeVersionIndex < html.indexOf('<div class="recognition-trainer-options__title">オプション</div>'));
+assert.doesNotMatch(html, /challengeVersion|recognition-trainer-score|v1\.1/);
 assert.doesNotMatch(html, /譜面・訓練設定/);
 const modeControls = html.match(/<div class="row recognition-trainer-modes"[\s\S]*?<\/div>/)?.[0] || "";
 assert.ok(modeControls.indexOf("id=\"challenge\"") < modeControls.indexOf("id=\"normal\""));
@@ -26,12 +24,14 @@ assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=57"/);
+assert.match(html, /src="recognition-trainer\.js\?v=67"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
-assert.match(html, /href="recognition-trainer\.css\?v=49"/);
+assert.match(html, /href="recognition-trainer\.css\?v=51"/);
+assert.doesNotMatch(html, /TOTAL SCORE|id="score"|id="scoreLabel"|id="rounds"|id="best"/);
 assert.match(css, /recognition-trainer-options\{margin:0 0 16px/);
-assert.match(html, /id="trainingComingSoon" class="recognition-trainer-coming-soon">近日公開<\/div>/);
-assert.match(html, /id="challengePanel" hidden>[\s\S]*?id="keys" aria-label="鍵盤配置の回答"[\s\S]*?<\/div>\s*<\/div>\s*<section id="challengeResult"/);
+assert.doesNotMatch(html, /trainingComingSoon|challengePanel/);
+assert.match(html, /id="trainingAdvanced" class="recognition-trainer-advanced" hidden>\s*<summary>詳細オプション<\/summary>\s*<div class="grid" id="advancedFields"><\/div>\s*<\/details>/);
+assert.match(html, /id="keys" aria-label="鍵盤配置の回答"[\s\S]*?<\/div>\s*<section id="challengeResult"/);
 assert.match(html, /id="challengeResult" class="recognition-trainer-challenge-result"[\s\S]*?id="challengeNewBest"[^>]*>NEW BEST![\s\S]*?最終完全正解STAGE[\s\S]*?id="finalPerfectStage"[\s\S]*?id="finalPerfectStageDensity"[\s\S]*?id="perfectCount"[\s\S]*?id="partialCount"[\s\S]*?id="earlyCount"[\s\S]*?id="lateCount"[\s\S]*?id="challengeResultDetails"[\s\S]*?リザルト詳細[\s\S]*?id="challengeStageBreakdown"[\s\S]*?id="challengeShare"[\s\S]*?id="challengeRetry"[\s\S]*?<a class="recognition-trainer-challenge-result__home" href="https:\/\/cpi-next\.com\/">CPI:Next<\/a>/);
 assert.match(html, /id="densityReference" class="recognition-trainer-challenge-result__density-reference" hidden>[\s\S]*?id="densityReferenceTitle"[\s\S]*?id="densityReferenceList"/);
 assert.match(html, /id="reset" type="button" class="recognition-trainer-reset">やり直す<\/button>/);
@@ -39,7 +39,7 @@ assert.match(html, /class="row recognition-trainer-actions" hidden aria-hidden="
 assert.match(html, /<button id="overlay" type="button" aria-live="polite">START<\/button>/);
 assert.match(html, /id="startHint" class="recognition-trainer-start-hint" hidden>目線位置（緑ライン）はオプションから調整できます<\/div>/);
 assert.match(html, /id="roundResult" class="recognition-trainer-result" aria-live="polite" hidden/);
-assert.match(html, /<div class="row recognition-trainer-footer">\s*<span id="challengeStage" class="recognition-trainer-stage-label" hidden><\/span>\s*<div id="challengeLife" class="recognition-trainer-life" role="img" aria-label="残りライフ 5 \/ 5" hidden><\/div>\s*<button id="reset"/);
+assert.match(html, /<div class="row recognition-trainer-footer">\s*<span id="challengeStage" class="recognition-trainer-stage-label" hidden><\/span>\s*<div id="challengeLife" class="recognition-trainer-life" role="img" aria-label="残りライフ 5 \/ 5" hidden><\/div>\s*<span id="trainingDensity" class="recognition-trainer-density" hidden><\/span>\s*<button id="reset"/);
 assert.match(html, /id="challengeStage" class="recognition-trainer-stage-label" hidden/);
 assert.match(html, /id="countdown" class="recognition-trainer-countdown" aria-live="assertive" hidden/);
 assert.match(html, /id="actionOverlay" class="recognition-trainer-action-overlay"/);
@@ -48,13 +48,13 @@ assert.match(html, /id="displayArea"[\s\S]*?<\/div>\s*<div class="recognition-tr
 assert.match(html, /id="answerPrompt" class="recognition-trainer-answer-prompt" aria-live="polite" hidden>目線位置の配置は？/);
 assert.doesNotMatch(html, /id="accuracy"|完全一致率/);
 assert.doesNotMatch(html, /id="stageInfo"|id="info"|id="message"/);
-assert.match(html, /class="recognition-trainer-options__title">オプション<\/div>\s*<div class="recognition-trainer-options">\s*<div class="grid" id="fields">/);
+assert.match(html, /class="recognition-trainer-options__title">オプション<\/div>\s*<div class="recognition-trainer-options">\s*<div class="grid" id="fields">[\s\S]*?id="trainingAdvanced"/);
 assert.match(menuJs, /label: "譜面認識トレーナー", href: staticPrefix \+ "recognition-trainer\.html"/);
 assert.doesNotMatch(css, /(^|\n)\s*(?:body|html|\*|button|input|select|canvas|small|#app)\s*\{/m);
 assert.match(css, /recognition-trainer-header #menuRoot \.menu-popover\{color:#1e293b\}/);
 assert.match(css, /recognition-trainer-header h1\{[^}]*font-size:clamp\(1\.05rem,4\.7vw,1\.2rem\)[^}]*overflow-wrap:anywhere\}/);
 assert.match(css, /recognition-trainer-modes button\[aria-pressed="true"\]/);
-assert.match(css, /recognition-trainer-widget \.recognition-trainer-version\{[^}]*color:#858d99;text-align:left;font-size:\.7rem/);
+assert.doesNotMatch(css, /recognition-trainer-score|recognition-trainer-version/);
 assert.match(css, /recognition-trainer-start-hint\{[^}]*color:#fff[^}]*font-weight:800/);
 assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(css, /recognition-trainer-options \.grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:9px;font-size:13px\}/);
@@ -63,7 +63,6 @@ assert.match(css, /recognition-trainer-options \[hidden\]\{display:none!importan
 assert.match(css, /recognition-trainer-options select,\.recognition-trainer-widget \.recognition-trainer-options input\[type=number\]\{height:33px;font-size:13px\}/);
 assert.match(css, /recognition-trainer-ahead,\.recognition-trainer-widget \.recognition-trainer-lane-area\{grid-column:auto\}/);
 assert.match(css, /recognition-trainer-side-toggle button\[aria-pressed="true"\]/);
-assert.match(css, /recognition-trainer-score\[hidden\]\{display:none\}/);
 assert.match(css, /recognition-trainer-footer\{height:30px;justify-content:space-between\}/);
 assert.match(css, /recognition-trainer-reset\{margin-left:auto/);
 assert.match(css, /recognition-trainer-widget select,\.recognition-trainer-widget input\[type=number\]\{width:100%;height:34px/);
@@ -107,7 +106,10 @@ assert.match(trainerJs, /laneArea=clamp\(num\('laneArea'\)\|\|400,150,800\)/);
 assert.match(trainerJs, /\['ahead','目線位置（緑のライン）',null,180,0,1000\]/);
 assert.match(trainerJs, /\['green','緑数字（ノーツ表示時間）',null,300,150,1000\]/);
 assert.match(trainerJs, /green=clamp\(num\('green'\)\|\|300,150,1000\)/);
-assert.match(trainerJs, /fieldGrid\.insertBefore\(aheadField,judgeField\);fieldGrid\.append\(judgeField\)/);
+assert.match(trainerJs, /for\(const id of \['side','green','laneArea','ahead','judge','autoDifficulty'\]\)fieldGrid\.append/);
+assert.doesNotMatch(trainerJs, /autoDifficultyStatus|updateTrainingDifficultyStatus|段階 \$\{level\}/);
+assert.doesNotMatch(trainerJs, /trainingAutoLevel/);
+assert.match(trainerJs, /\$\('bpm'\)\.value=String\(next\.bpm\);\$\('mean'\)\.value=String\(next\.mean\);saveTrainerState\(\)/);
 assert.match(trainerJs, /recognition-trainer-side-toggle/);
 assert.match(trainerJs, /dataset\.sideValue=String\(v\)/);
 assert.match(trainerJs, /syncSideToggle\(\)/);
@@ -158,6 +160,8 @@ assert.doesNotMatch(trainerJs, /#CPINext|完全正解 \$\{counts\.perfect\}回 \
 assert.match(trainerJs, /\$\('challengeRetry'\)\.onclick=\(\)=>/);
 assert.match(trainerJs, /\$\('challengeRetry'\)\.onclick=\(\)=>\{debugResultMode=false;if\(mode!==\x27challenge\x27\)mode=\x27challenge\x27;countdownDone=false;[\s\S]*?begin\(\)\}/);
 assert.match(trainerJs, /function renderLives\(previous=life\)/);
+assert.match(trainerJs, /\$\('trainingDensity'\)\.hidden=ch;renderLives\(\)/);
+assert.match(trainerJs, /phase='answer';if\(mode==='normal'\)updateTrainingDensity\(\);draw\(\);buttons\(\);return/);
 assert.match(trainerJs, /stageLabel\.textContent='STAGE '\+\(phase==='complete'\?records\.length:stage\(\)\)/);
 assert.match(trainerJs, /busy=\(\)=>phase==='running'\|\|phase==='answer'\|\|phase==='countdown'/);
 assert.match(trainerJs, /countdownValue=3/);
@@ -169,7 +173,7 @@ assert.match(trainerJs, /check\.className='recognition-trainer-key-check'/);
 assert.match(trainerJs, /prompt\.hidden=phase!=='answer'/);
 assert.match(trainerJs, /if\(ch\)renderLives\(lifeBefore\)/);
 assert.doesNotMatch(trainerJs, /LIFE '\+life/);
-assert.match(trainerJs, /g\.points===20\?'正解！'/);
+assert.match(trainerJs, /g\.dist===0\?'正解！':g\.partial\?'JUST・部分正解':'不正解'/);
 assert.match(trainerJs, /offset:r\.time-elapsed-cfg\.aheadMs/);
 assert.match(trainerJs, /offset:r\.offset/);
 assert.match(trainerJs, /let label=answerLabel\(g\)/);
@@ -177,16 +181,18 @@ assert.match(trainerJs, /\$\('displayArea'\)\.dataset\.phase=phase/);
 assert.match(trainerJs, /positionActionButton\(preview\)/);
 assert.match(trainerJs, /positionResult\(preview\)/);
 assert.match(trainerJs, /classList\.toggle\('is-timing',g\.rank===1&&g\.dist===0\)/);
-assert.match(trainerJs, /damage=g\.rank===1\?\(g\.dist===0\?1:2\)/);
-assert.match(trainerJs, /g\.points>=0\?'\+'/);
-assert.match(trainerJs, /let answerText=g\.rank===1\?label:\(ch\?label:/);
+assert.match(trainerJs, /damage=g\.rank===1\?\(g\.dist===0\?1:2\):g\.dist===0\?0:g\.partial\?1:2/);
+assert.match(trainerJs, /let answerText=label/);
 assert.match(trainerJs, /if\(ch&&damage>0\)answerText\+='\\nライフ-'\+damage/);
-assert.match(trainerJs, /answerText\+\(g\.rank===1\?'':phase==='complete'\?/);
+assert.match(trainerJs, /\$\('roundResult'\)\.textContent=answerText\+\(ch&&phase==='complete'\?'\\nGAME OVER':''\)/);
 assert.match(trainerJs, /let preview=feedbackPreviewFor\(g\);feedbackTargets=preview;draw\(preview,preview\.length\?1:0,preview\.length>0\)/);
 assert.doesNotMatch(trainerJs, /NO DAMAGE|完全一致|overlayFeedback/);
-assert.match(trainerJs, /\$\('trainingComingSoon'\)\.hidden=ch/);
-assert.match(trainerJs, /\$\('challengePanel'\)\.hidden=!ch/);
-assert.match(trainerJs, /recognition-trainer-score'\)\.hidden=ch/);
+assert.match(trainerJs, /const sharedSettings=new Set\(\['side','green','laneArea','ahead','judge','autoDifficulty'\]\)/);
+assert.match(trainerJs, /\$\(sharedSettings\.has\(id\)\?'fields':'advancedFields'\)\.append\(l\)/);
+assert.match(trainerJs, /for\(const id of \['side','green','laneArea','ahead','judge','autoDifficulty'\]\)fieldGrid\.append/);
+assert.match(trainerJs, /\$\('trainingAdvanced'\)\.hidden=ch;\$\('fields'\)\.querySelector\('\[data-setting="autoDifficulty"\]'\)\.hidden=ch/);
+assert.match(trainerJs, /if\(ch\)records\.push\(g\);\s*phase=ch&&life<=0\?'complete':'feedback'/);
+assert.doesNotMatch(trainerJs, /TOTAL SCORE|TOTAL '\+score|g\.points|score=\(\)/);
 assert.match(trainerJs, /let size=64\.5,str='HAPPY '\+combo;ctx\.font=`italic 900 \$\{size\}px Arial`/);
 assert.match(trainerJs, /let x=W\/2;ctx\.strokeText\(str,x,L\*\.66\)/);
 assert.doesNotMatch(trainerJs, /measureText\(str\)|size\*326\/width/);
@@ -194,19 +200,21 @@ assert.match(trainerJs, /let ahead=clamp\(num\('ahead'\),0,green\);\$\('ahead'\)
 assert.match(trainerJs, /aheadMs:visible\*ahead\/green/);
 assert.match(trainerJs, /let y=L\*\(1-cfg\.ahead\/cfg\.green\)/);
 assert.match(trainerJs, /L=laneArea;H=laneArea\+3/);
-assert.match(trainerJs, /field\.hidden=ch&&!\['side','green','judge','laneArea','ahead'\]\.includes\(field\.dataset\.setting\)/);
 assert.match(trainerJs, /\['scratch','スクラッチ',\[\[0,'なし'\],\[1,'あり'\]\],1\]/);
-assert.match(trainerJs, /\['fade','フェードアウト',\[\.5,1,2,3,5\]\.map\(x=>\[x,x\+'秒'\]\),1\]/);
-assert.match(trainerJs, /\['minimum','消失後最低時間',\[1,2,3,5,8\]\.map\(x=>\[x,x\+'秒'\]\),2\]/);
+assert.match(trainerJs, /\['fade','目線フェードアウト',\[\[0,'なし'\],\.\.\.\[\.5,1,2,3,5\]\.map\(x=>\[x,x\+'秒'\]\)\],1\]/);
+assert.doesNotMatch(trainerJs, /\['(?:guide|minimum)'/);
 assert.match(trainerJs, /scratch:ch\?true:num\('scratch'\)===1/);
 assert.match(trainerJs, /if\(cfg\.scratch&&t-lastNote\[0\]>=cfg\.minRepeat\/2-1e-7\)available\.push\(0\)/);
-assert.match(trainerJs, /\['minRepeat','最小縦連間隔',\[\[0,'制限なし'\]/);
-assert.match(trainerJs, /minRepeat:ch\?d\.minRepeat:num\('minRepeat'\)/);
+assert.match(trainerJs, /\['minRepeat','最小縦連間隔',\[\[0,'制限なし'\],\['current8','現在BPMの8分'\],\['current16','現在BPMの16分'\]/);
+assert.match(trainerJs, /\['mean','期待同時押し数',null,2,1,4\]/);
+assert.match(trainerJs, /\$\('mean'\)\.step='any'/);
+assert.match(trainerJs, /\],\s*'current8'\]/);
+assert.match(trainerJs, /minRepeat:ch\?d\.minRepeat:minRepeatFor\(\$\('minRepeat'\)\.value,bpm\)/);
 assert.match(trainerJs, /motif\.map\(k=>k===0\?0:k\+direction\)/);
 assert.doesNotMatch(trainerJs, /Math\.random\(\)<\.16/);
-assert.match(trainerJs, /guide:ch\?2000/);
+assert.match(trainerJs, /guide:2000/);
 assert.match(trainerJs, /fade:ch\?1000/);
-assert.match(trainerJs, /minimum:ch\?2000/);
+assert.match(trainerJs, /minimum:2000/);
 assert.match(trainerJs, /empty:ch\?\.1/);
 assert.doesNotMatch(trainerJs, /rhoLabel|shiftLabel/);
 assert.match(trainerJs, /setAttribute\('aria-pressed',String\(!ch\)\)/);
@@ -238,8 +246,8 @@ assert.equal(timingColor({ rank: 1, offset: 130 }), "#2563eb");
 const answerLabelSource = trainerJs.match(/function answerLabel\(g\)\{[^}]+\}/)?.[0];
 assert.ok(answerLabelSource, "answer labels are present");
 const answerLabel = vm.runInNewContext(`(${answerLabelSource})`, { timingLabel });
-assert.equal(answerLabel({ rank: 0, points: 10 }), "JUST・部分正解");
-assert.equal(answerLabel({ rank: 0, points: 0 }), "不正解");
+assert.equal(answerLabel({ rank: 0, dist: 1, partial: true }), "JUST・部分正解");
+assert.equal(answerLabel({ rank: 0, dist: 2, partial: false }), "不正解");
 assert.equal(answerLabel({ rank: 1, dist: 0, offset: 0 }), "LATE+0ms");
 assert.equal(answerLabel({ rank: 1, dist: 1, offset: 130 }), "不正解");
 const actionStart = trainerJs.indexOf("function actionCenter(");
@@ -281,11 +289,15 @@ const gradeContext = vm.createContext({
 });
 vm.runInContext(trainerJs.slice(gradeStart, gradeEnd), gradeContext);
 assert.deepEqual(JSON.parse(JSON.stringify(gradeContext.grade())), {
-  points: -10, rank: 1, dist: 0, offset: 40, bpm: 150, mean: 0,
+  rank: 1, dist: 0, partial: false, offset: 40, bpm: 150, mean: 0,
 });
 gradeContext.selected = new Set([1, 2, 3, 4]);
 assert.deepEqual(JSON.parse(JSON.stringify(gradeContext.grade())), {
-  points: -20, rank: 1, dist: 1, offset: 40, bpm: 150, mean: 0,
+  rank: 1, dist: 1, partial: false, offset: 40, bpm: 150, mean: 0,
+});
+gradeContext.selected = new Set([1, 3]);
+assert.deepEqual(JSON.parse(JSON.stringify(gradeContext.grade())), {
+  rank: 0, dist: 1, partial: true, offset: -40, bpm: 150, mean: 0,
 });
 
 const difficultyStart = trainerJs.indexOf("function difficulty(s){");
@@ -314,11 +326,38 @@ assert.equal(stageFour.mean, 1.11);
 assert.equal(difficultyContext.difficulty(13).mean, 2.1);
 assert.equal(difficultyContext.difficulty(25).mean, 3.42);
 assert.equal(difficultyContext.difficulty(26).mean, 3.5);
+const autoDifficultyStart = trainerJs.indexOf("const autoDifficultySteps=");
+const autoDifficultyEnd = trainerJs.indexOf("\nfunction difficulty", autoDifficultyStart);
+assert.ok(autoDifficultyStart >= 0 && autoDifficultyEnd > autoDifficultyStart, "adaptive difficulty steps are present");
+const autoDifficultyContext = vm.createContext({ clamp: (value, min, max) => Math.max(min, Math.min(max, value)) });
+vm.runInContext(trainerJs.slice(autoDifficultyStart, autoDifficultyEnd), autoDifficultyContext);
+assert.equal(autoDifficultyContext.normalizeMean(2.345), 2.35);
+assert.equal(autoDifficultyContext.normalizeMean(1.005), 1.01);
+assert.equal(autoDifficultyContext.normalizeMean(4.876), 4);
+assert.equal(autoDifficultyContext.normalizeMean(0.99), 1);
+assert.equal(autoDifficultyContext.minRepeatFor("current8", 80), 375);
+assert.equal(autoDifficultyContext.minRepeatFor("current16", 80), 187.5);
+assert.equal(autoDifficultyContext.minRepeatFor("125", 80), 125, "fixed millisecond settings remain supported");
+assert.equal(autoDifficultyContext.fadeAlpha(1500, 2000, 0), 1, "no eye-line fade keeps the line visible before its guide point");
+assert.equal(autoDifficultyContext.fadeAlpha(2000, 2000, 0), 1, "no eye-line fade keeps the line visible at its guide point");
+assert.equal(autoDifficultyContext.fadeAlpha(5000, 2000, 0), 1, "no eye-line fade keeps the line visible for the entire session");
+assert.equal(autoDifficultyContext.fadeAlpha(2500, 2000, 1000), 0.5, "timed fades retain their gradual opacity");
+assert.equal(Math.ceil(stageOne.minRepeat / stageOne.interval) * stageOne.interval, autoDifficultyContext.minRepeatFor("current8", stageOne.bpm), "Challenge's effective minimum gap matches the current-BPM eighth-note option");
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("bpm", 150, 2, { rank: 0, dist: 0, partial: false }))), { bpm: 160, mean: 2 });
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("bpm", 150, 2, { rank: 0, dist: 2, partial: false }))), { bpm: 140, mean: 2 });
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("presses", 150, 2, { rank: 0, dist: 0, partial: false }))), { bpm: 150, mean: 2.1 });
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("balanced", 150, 2, { rank: 0, dist: 0, partial: false }))), { bpm: 155, mean: 2.05 });
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("balanced", 150, 2, { rank: 0, dist: 1, partial: true }))), { bpm: 150, mean: 2 });
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("balanced", 150, 2, { rank: 1, dist: 0, partial: false }))), { bpm: 150, mean: 2 });
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("balanced", 150, 2, { rank: 0, dist: 2, partial: false }))), { bpm: 145, mean: 1.95 });
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("none", 150, 2, { rank: 0, dist: 0, partial: false }))), { bpm: 150, mean: 2 });
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("bpm", 400, 2, { rank: 0, dist: 0, partial: false }))), { bpm: 400, mean: 2 }, "BPM remains within the configured maximum");
+assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("presses", 150, 4, { rank: 0, dist: 0, partial: false }))), { bpm: 150, mean: 4 }, "simultaneous-note count remains within the configured maximum");
 const readFields = {
   green: { value: "3" }, laneArea: { value: "3" }, field: { height: 403 }, ahead: { value: "180", max: "1000" },
-  bpm: { value: "150" }, mean: { value: "2" }, division: { value: "16" }, minRepeat: { value: "125" }, side: { value: "1" },
-  scratch: { value: "1" }, guide: { value: "2" }, fade: { value: "1" }, minimum: { value: "2" }, empty: { value: "0.1" },
-  judge: { value: "blink" }, feedback: { value: "1" }, rho: { value: "0.35" }, shift: { value: "0.5" },
+  bpm: { value: "150" }, mean: { value: "2" }, division: { value: "16" }, minRepeat: { value: "current8" }, side: { value: "1" },
+  scratch: { value: "1" }, fade: { value: "1" }, empty: { value: "0.1" },
+  judge: { value: "blink" }, autoDifficulty: { value: "none" }, feedback: { value: "1" }, rho: { value: "0.35" }, shift: { value: "0.5" },
 };
 const readStart = trainerJs.indexOf("function read(){");
 const readEnd = trainerJs.indexOf("\nconst bestKey", readStart);
@@ -326,12 +365,24 @@ assert.ok(readStart >= 0 && readEnd > readStart, "trainer input normalization is
 const readContext = vm.createContext({
   mode: "normal", L: 407, H: 410, stage: () => 1, difficulty: () => ({ bpm: 150, mean: 2, interval: 100, minRepeat: 125 }),
   num: id => Number(readFields[id].value), $: id => readFields[id], clamp: (value, min, max) => Math.max(min, Math.min(max, value)),
+  minRepeatFor: (value, bpm) => value === "current8" ? 30000 / bpm : value === "current16" ? 15000 / bpm : Number(value), normalizeMean: autoDifficultyContext.normalizeMean,
 });
 vm.runInContext(trainerJs.slice(readStart, readEnd), readContext);
 assert.equal(readContext.read().green, 150, "green number below minimum is clamped");
 assert.equal(readFields.green.value, 150, "clamped green number is reflected in the input");
 assert.equal(readContext.read().laneArea, 150, "lane display area below minimum is clamped");
 assert.equal(readFields.laneArea.value, 150, "clamped lane display area is reflected in the input");
+assert.equal(readContext.read().bpm, 150, "the detailed-option BPM is used directly as the training baseline");
+assert.equal(readContext.read().mean, 2, "the detailed-option simultaneous-note count is used directly as the training baseline");
+readFields.mean.value = "2.345";
+assert.equal(readContext.read().mean, 2.35, "the third decimal place is rounded during settings normalization");
+assert.equal(readFields.mean.value, "2.35");
+readFields.mean.value = "2";
+assert.equal(readContext.read().guide, 2000, "the initial guide visibility uses the fixed Challenge value");
+assert.equal(readContext.read().minimum, 2000, "minimum visible duration uses the fixed Challenge value");
+assert.equal(readContext.read().minRepeat, 200, "current-BPM eighth-note spacing uses the effective BPM");
+readFields.minRepeat.value = "125";
+assert.equal(readContext.read().minRepeat, 125, "fixed interval options remain unchanged");
 const stageThirtyOne = difficultyContext.difficulty(31);
 assert.equal(stageThirtyOne.bpm, 352);
 assert.equal(stageThirtyOne.interval, 240000 / (352 * 16));
@@ -346,8 +397,12 @@ const densityStart = trainerJs.indexOf("function currentNoteDensity(){");
 const densityEnd = trainerJs.indexOf("\nfunction timingLabel", densityStart);
 assert.ok(densityStart >= 0 && densityEnd > densityStart, "measured note-density logic is present");
 const densityContext = vm.createContext({ generated: 10, noteCount: 25, cfg: { interval: 125 } });
+const trainingDensityElement = { textContent: "" };
+densityContext.$ = () => trainingDensityElement;
 vm.runInContext(trainerJs.slice(densityStart, densityEnd), densityContext);
 assert.equal(densityContext.currentNoteDensity(), 20);
+ densityContext.updateTrainingDensity();
+assert.equal(trainingDensityElement.textContent, "20.0ノーツ/秒");
 assert.equal(vm.runInContext("densityReferenceCharts.length", densityContext), 37);
 assert.equal(densityContext.densityReferenceFor(10.49), null, "density references below the 11 band are omitted");
 assert.equal(densityContext.densityReferenceFor(10.5).range, "10.5-11.5");
@@ -432,7 +487,7 @@ assert.deepEqual(Array.from(makePatternContext(false, 1, -Infinity, 50, 400).pat
 const stored = new Map();
 stored.set("cpi-next-recognition-trainer:v1", JSON.stringify({
   mode: "normal",
-  settings: { side: "2", bpm: "210", green: "450", ahead: "300", scratch: "0", fade: "2", minimum: "3" },
+  settings: { side: "2", bpm: "210", green: "450", ahead: "300", scratch: "0", fade: "2", minimum: "3", minRepeat: "125", mean: "4.75" },
   bests: { savedChallenge: 4, longChallenge: 12, invalid: 1.5, unsafe: 9007199254740992 },
 }));
 const fields = {
@@ -441,14 +496,16 @@ const fields = {
   green: { tagName: "INPUT", value: "300", min: "150", max: "1000" },
   ahead: { tagName: "INPUT", value: "180", min: "0", max: "1000" },
   scratch: { tagName: "SELECT", value: "0", options: [{ value: "0" }, { value: "1" }] },
-  fade: { tagName: "SELECT", value: "2", options: [{ value: "0.5" }, { value: "1" }, { value: "2" }] },
-  minimum: { tagName: "SELECT", value: "3", options: [{ value: "1" }, { value: "2" }, { value: "3" }] },
+  fade: { tagName: "SELECT", value: "2", options: [{ value: "0" }, { value: "0.5" }, { value: "1" }, { value: "2" }] },
+  minRepeat: { tagName: "SELECT", value: "current8", options: [{ value: "current8" }, { value: "current16" }, { value: "125" }] },
+  mean: { tagName: "INPUT", value: "2", min: "1", max: "4", step: "any" },
 };
-const ids = ["side", "bpm", "green", "ahead", "scratch", "fade", "minimum"];
+const ids = ["side", "bpm", "green", "ahead", "scratch", "fade", "minRepeat", "mean"];
 const context = vm.createContext({
   ids,
   bests: {},
   mode: "normal",
+  normalizeMean: autoDifficultyContext.normalizeMean,
   $: id => fields[id],
   window: { localStorage: {
     getItem: key => stored.get(key) ?? null,
@@ -465,7 +522,8 @@ assert.equal(fields.green.value, "450");
 assert.equal(fields.ahead.value, "180", "legacy ms target is converted to green-number units");
 assert.equal(fields.scratch.value, "1", "previous default scratch-off setting is migrated to on");
 assert.equal(fields.fade.value, "1", "previous default fade duration is migrated to one second");
-assert.equal(fields.minimum.value, "2", "previous default minimum duration is migrated to two seconds");
+assert.equal(fields.minRepeat.value, "current8", "legacy default 125ms is migrated to current-BPM eighth-note spacing");
+assert.equal(fields.mean.value, "4", "saved simultaneous-note values are clamped to the new maximum");
 assert.deepEqual(JSON.parse(JSON.stringify(context.bests)), { savedChallenge: 4, longChallenge: 12 });
 assert.equal(context.mode, "challenge");
 
@@ -475,12 +533,14 @@ const roundTrip = JSON.parse(stored.get("cpi-next-recognition-trainer:v1"));
 assert.equal(roundTrip.settings.bpm, "230");
 assert.equal(roundTrip.settings.side, "2");
 assert.equal(roundTrip.settings.ahead, "180");
-assert.equal(roundTrip.settingsVersion, 5);
+assert.equal(roundTrip.settings.minRepeat, "current8");
+assert.equal(roundTrip.settings.mean, "4");
+assert.equal(roundTrip.settingsVersion, 6);
 assert.equal(roundTrip.bests.savedChallenge, 4);
 assert.equal(roundTrip.bests.longChallenge, 12);
 assert.equal(roundTrip.mode, "challenge");
 
-stored.set("cpi-next-recognition-trainer:v1", JSON.stringify({ mode: "normal", settingsVersion: 5 }));
+stored.set("cpi-next-recognition-trainer:v1", JSON.stringify({ mode: "normal", settingsVersion: 6 }));
 vm.runInContext("restoreTrainerState()", context);
 assert.equal(context.mode, "normal", "a mode choice made after the challenge-default update remains remembered");
 
