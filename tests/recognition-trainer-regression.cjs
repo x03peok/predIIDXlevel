@@ -23,7 +23,7 @@ assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=49"/);
+assert.match(html, /src="recognition-trainer\.js\?v=50"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
 assert.match(html, /href="recognition-trainer\.css\?v=47"/);
 assert.match(css, /recognition-trainer-options\{margin:0 0 16px/);
@@ -98,7 +98,8 @@ assert.match(trainerJs, /'配置の繰り返し',\[\[0,'ほぼなし'\],\[\.25,'
 assert.match(trainerJs, /'配置の傾向',\[\[0,'トリル多め'\],\[\.25,'ややトリル'\],\[\.5,'普通'\],\[\.75,'やや階段'\],\[1,'階段多め'\]\],\.5/);
 assert.match(trainerJs, /\['laneArea','レーン表示領域',null,400,100,800\]/);
 assert.match(trainerJs, /\['ahead','目線位置（緑のライン）',null,180,0,1000\]/);
-assert.match(trainerJs, /\['green','緑数字（ノーツ表示時間）',null,300,100,1000\]/);
+assert.match(trainerJs, /\['green','緑数字（ノーツ表示時間）',null,300,150,1000\]/);
+assert.match(trainerJs, /green=clamp\(num\('green'\)\|\|300,150,1000\)/);
 assert.match(trainerJs, /fieldGrid\.insertBefore\(aheadField,judgeField\);fieldGrid\.append\(judgeField\)/);
 assert.match(trainerJs, /recognition-trainer-side-toggle/);
 assert.match(trainerJs, /dataset\.sideValue=String\(v\)/);
@@ -386,7 +387,7 @@ stored.set("cpi-next-recognition-trainer:v1", JSON.stringify({
 const fields = {
   side: { tagName: "SELECT", value: "1", options: [{ value: "1" }, { value: "2" }] },
   bpm: { tagName: "INPUT", value: "150", min: "60", max: "400" },
-  green: { tagName: "INPUT", value: "300", min: "100", max: "1000" },
+  green: { tagName: "INPUT", value: "300", min: "150", max: "1000" },
   ahead: { tagName: "INPUT", value: "180", min: "0", max: "1000" },
   scratch: { tagName: "SELECT", value: "0", options: [{ value: "0" }, { value: "1" }] },
   fade: { tagName: "SELECT", value: "2", options: [{ value: "0.5" }, { value: "1" }, { value: "2" }] },
