@@ -24,7 +24,7 @@ assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=67"/);
+assert.match(html, /src="recognition-trainer\.js\?v=69"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
 assert.match(html, /href="recognition-trainer\.css\?v=51"/);
 assert.doesNotMatch(html, /TOTAL SCORE|id="score"|id="scoreLabel"|id="rounds"|id="best"/);
@@ -208,6 +208,7 @@ assert.match(trainerJs, /if\(cfg\.scratch&&t-lastNote\[0\]>=cfg\.minRepeat\/2-1e
 assert.match(trainerJs, /\['minRepeat','最小縦連間隔',\[\[0,'制限なし'\],\['current8','現在BPMの8分'\],\['current16','現在BPMの16分'\]/);
 assert.match(trainerJs, /\['mean','期待同時押し数',null,2,1,4\]/);
 assert.match(trainerJs, /\$\('mean'\)\.step='any'/);
+assert.match(trainerJs, /function singlePressChance\(mean\)/);
 assert.match(trainerJs, /\],\s*'current8'\]/);
 assert.match(trainerJs, /minRepeat:ch\?d\.minRepeat:minRepeatFor\(\$\('minRepeat'\)\.value,bpm\)/);
 assert.match(trainerJs, /motif\.map\(k=>k===0\?0:k\+direction\)/);
@@ -331,6 +332,29 @@ const autoDifficultyEnd = trainerJs.indexOf("\nfunction difficulty", autoDifficu
 assert.ok(autoDifficultyStart >= 0 && autoDifficultyEnd > autoDifficultyStart, "adaptive difficulty steps are present");
 const autoDifficultyContext = vm.createContext({ clamp: (value, min, max) => Math.max(min, Math.min(max, value)) });
 vm.runInContext(trainerJs.slice(autoDifficultyStart, autoDifficultyEnd), autoDifficultyContext);
+const desiredStart = trainerJs.indexOf("function singlePressChance(mean){");
+const desiredEnd = trainerJs.indexOf("\nfunction pattern", desiredStart);
+assert.ok(desiredStart >= 0 && desiredEnd > desiredStart, "shared note-count generation is present");
+let desiredRandoms = [0.049];
+const desiredContext = vm.createContext({ cfg: { mean: 4 }, Math: { random: () => desiredRandoms.shift(), floor: Math.floor, max: Math.max, min: Math.min } });
+vm.runInContext(trainerJs.slice(desiredStart, desiredEnd), desiredContext);
+for (const mean of [1.5, 1.99, 2, 2.05, 2.5, 3, 3.5, 4]) assert.ok(desiredContext.singlePressChance(mean) >= 0.05, `mean ${mean} retains at least a 5% single-press chance`);
+for (const mean of [1.05, 1.1, 1.5, 1.99, 2, 2.05, 2.5, 3, 3.5, 4]) {
+  const singleChance = desiredContext.singlePressChance(mean);
+  const doubleChance = Math.min(0.1, 1 - singleChance);
+  const remainingChance = 1 - singleChance - doubleChance;
+  const remainingMean = remainingChance > 0 ? (mean - singleChance - 2 * doubleChance) / remainingChance : 0;
+  assert.ok(Math.abs(singleChance + 2 * doubleChance + remainingChance * remainingMean - mean) < 1e-9, `mean ${mean} remains the expected press count`);
+  if (mean >= 1.1) assert.ok(doubleChance >= 0.1 - 1e-9, `mean ${mean} retains at least a 10% two-press chance`);
+}
+assert.equal(desiredContext.desired(), 1, "the guaranteed single-press probability is available at the maximum mean");
+desiredRandoms = [0.051];
+assert.equal(desiredContext.desired(), 2, "the guaranteed two-press probability is available at the maximum mean");
+desiredRandoms = [0.151, 0.1];
+assert.equal(desiredContext.desired(), 5, "remaining outcomes are adjusted around the requested mean");
+desiredContext.cfg.mean = 1.05;
+desiredRandoms = [0.951];
+assert.equal(desiredContext.desired(), 2, "two-press chance can fall below 10% when the mean is too close to one");
 assert.equal(autoDifficultyContext.normalizeMean(2.345), 2.35);
 assert.equal(autoDifficultyContext.normalizeMean(1.005), 1.01);
 assert.equal(autoDifficultyContext.normalizeMean(4.876), 4);
