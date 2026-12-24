@@ -15,6 +15,9 @@ assert.match(html, /<body data-page="recognition-trainer">/);
 assert.match(html, /<title>IIDX風 譜面認識トレーナー by CPI:Next<\/title>/);
 assert.match(html, /<h1>IIDX風 譜面認識トレーナー by CPI:Next<\/h1>/);
 assert.match(html, /class="recognition-trainer-header"/);
+assert.match(html, /class="recognition-trainer-version">v1\.1<\/div>/);
+const challengeVersionIndex = html.indexOf('<div class="recognition-trainer-version">v1.1</div>');
+assert.ok(html.indexOf('id="challenge"') < challengeVersionIndex && challengeVersionIndex < html.indexOf('<div class="recognition-trainer-options__title">オプション</div>'));
 assert.doesNotMatch(html, /譜面・訓練設定/);
 const modeControls = html.match(/<div class="row recognition-trainer-modes"[\s\S]*?<\/div>/)?.[0] || "";
 assert.ok(modeControls.indexOf("id=\"challenge\"") < modeControls.indexOf("id=\"normal\""));
@@ -23,9 +26,9 @@ assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=52"/);
+assert.match(html, /src="recognition-trainer\.js\?v=56"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
-assert.match(html, /href="recognition-trainer\.css\?v=47"/);
+assert.match(html, /href="recognition-trainer\.css\?v=48"/);
 assert.match(css, /recognition-trainer-options\{margin:0 0 16px/);
 assert.match(html, /id="trainingComingSoon" class="recognition-trainer-coming-soon">近日公開<\/div>/);
 assert.match(html, /id="challengePanel" hidden>[\s\S]*?id="keys" aria-label="鍵盤配置の回答"[\s\S]*?<\/div>\s*<\/div>\s*<section id="challengeResult"/);
@@ -50,6 +53,7 @@ assert.doesNotMatch(css, /(^|\n)\s*(?:body|html|\*|button|input|select|canvas|sm
 assert.match(css, /recognition-trainer-header #menuRoot \.menu-popover\{color:#1e293b\}/);
 assert.match(css, /recognition-trainer-header h1\{[^}]*font-size:clamp\(1\.05rem,4\.7vw,1\.2rem\)[^}]*overflow-wrap:anywhere\}/);
 assert.match(css, /recognition-trainer-modes button\[aria-pressed="true"\]/);
+assert.match(css, /recognition-trainer-widget \.recognition-trainer-version\{[^}]*color:#858d99;text-align:left;font-size:\.7rem/);
 assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(css, /recognition-trainer-options \.grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:9px;font-size:13px\}/);
 assert.match(css, /recognition-trainer-options__title\{margin:10px 0 6px;padding-left:8px;border-left:3px solid #69a3e7;color:#e8f1fb;font-size:15px;font-weight:800/);
@@ -137,13 +141,14 @@ assert.match(trainerJs, /\$\('partialCount'\)\.textContent=debugResultMode\?'－
 assert.match(trainerJs, /\$\('earlyCount'\)\.textContent=debugResultMode\?'－':counts\.early/);
 assert.match(trainerJs, /\$\('lateCount'\)\.textContent=debugResultMode\?'－':counts\.late/);
 assert.match(trainerJs, /twitter\.com\/intent\/tweet\?text=/);
-assert.match(trainerJs, /densityReferenceShareLine\(reference,lastPerfectDensity\)/);
+assert.match(trainerJs, /densityReferenceShareLine\(reference,density\)/);
 assert.match(trainerJs, /title\.textContent='最高密度の近い譜面'/);
 assert.match(trainerJs, /link\.href=`https:\/\/cpi-next\.com\/chart-pages\/\$\{chart\.id\}\.html`/);
-assert.match(trainerJs, /lines\.push\('▼あなたも挑戦！','https:\/\/cpi-next\.com\/recognition-trainer\.html'\)/);
-assert.match(trainerJs, /let lines=\[`IIDX風 譜面認識トレーナー CHALLENGE`,`最終完全正解: \$\{label\}/);
-assert.match(trainerJs, /let densityLine=lastPerfectStage\?\(densityReferenceShareLine\(reference,lastPerfectDensity\)\|\|/);
-assert.match(trainerJs, /最終完全正解: \$\{label\}\$\{densityLine\}/);
+assert.match(trainerJs, /challengeShareText\(label,lastPerfectDensity,reference,cfg,Boolean\(lastPerfectStage\)\)/);
+assert.match(trainerJs, /`緑数字：\$\{settings\.green\}`/);
+assert.match(trainerJs, /`レーン表示領域：\$\{settings\.laneArea\}`/);
+assert.match(trainerJs, /`目線位置：\$\{settings\.ahead\}`/);
+assert.match(trainerJs, /判定文字\$\{settings\.judge==='off'\?'なし':'あり'\}/);
 assert.doesNotMatch(trainerJs, /#CPINext|完全正解 \$\{counts\.perfect\}回 \/ 部分正解/);
 assert.match(trainerJs, /\$\('challengeRetry'\)\.onclick=\(\)=>/);
 assert.match(trainerJs, /\$\('challengeRetry'\)\.onclick=\(\)=>\{debugResultMode=false;if\(mode!==\x27challenge\x27\)mode=\x27challenge\x27;countdownDone=false;[\s\S]*?begin\(\)\}/);
@@ -299,8 +304,11 @@ assert.equal(stageThree.mean, 1);
 assert.equal(stageThree.interval, 150);
 assert.equal(stageThree.minRepeat, 225);
 const stageFour = difficultyContext.difficulty(4);
-assert.equal(stageFour.bpm, 110);
-assert.equal(stageFour.mean, 1.1);
+assert.equal(stageFour.bpm, 109);
+assert.equal(stageFour.mean, 1.11);
+assert.equal(difficultyContext.difficulty(13).mean, 2.1);
+assert.equal(difficultyContext.difficulty(25).mean, 3.42);
+assert.equal(difficultyContext.difficulty(26).mean, 3.5);
 const readFields = {
   green: { value: "3" }, laneArea: { value: "3" }, field: { height: 403 }, ahead: { value: "180", max: "1000" },
   bpm: { value: "150" }, mean: { value: "2" }, division: { value: "16" }, minRepeat: { value: "125" }, side: { value: "1" },
@@ -320,11 +328,14 @@ assert.equal(readFields.green.value, 150, "clamped green number is reflected in 
 assert.equal(readContext.read().laneArea, 150, "lane display area below minimum is clamped");
 assert.equal(readFields.laneArea.value, 150, "clamped lane display area is reflected in the input");
 const stageThirtyOne = difficultyContext.difficulty(31);
-assert.equal(stageThirtyOne.bpm, 380);
-assert.equal(stageThirtyOne.interval, 240000 / (380 * 16));
-assert.equal(stageThirtyOne.minRepeat, 240000 / (380 * 16) * 1.5);
-assert.equal(difficultyContext.difficulty(32).bpm, 390);
-assert.equal(difficultyContext.difficulty(33).minRepeat, 56.25);
+assert.equal(stageThirtyOne.bpm, 352);
+assert.equal(stageThirtyOne.interval, 240000 / (352 * 16));
+assert.equal(stageThirtyOne.minRepeat, 240000 / (352 * 16) * 1.5);
+assert.equal(difficultyContext.difficulty(32).bpm, 361);
+assert.equal(difficultyContext.difficulty(33).bpm, 370);
+assert.equal(difficultyContext.difficulty(37).bpm, 400);
+assert.equal(difficultyContext.difficulty(37).minRepeat, 56.25);
+assert.equal(difficultyContext.difficulty(38).bpm, 400);
 
 const densityStart = trainerJs.indexOf("function currentNoteDensity(){");
 const densityEnd = trainerJs.indexOf("\nfunction timingLabel", densityStart);
@@ -351,6 +362,22 @@ assert.equal(densityContext.densityReferenceFor(46.5).message, "IIDXのどの1�
 assert.equal(densityContext.densityReferenceFor(60).message, "IIDXのどの1秒よりも高密度");
 assert.equal(densityContext.densityReferenceShareLine(density11, 11.1), "（11.1ノーツ/秒 相当、☆8 Snow Goose [H]の最高密度くらい）");
 assert.equal(densityContext.densityReferenceShareLine(densityContext.densityReferenceFor(46.5), 111.1), "（111.1ノーツ/秒 相当、IIDXのどの1秒よりも高密度）");
+assert.equal(densityContext.challengeShareText("STAGE 28", 37.8, densityContext.densityReferenceFor(37.8), { green: 300, laneArea: 400, ahead: 180, side: 1, judge: "blink" }, true), [
+  "IIDX風 譜面認識トレーナー", "CHALLENGE", "最終完全正解：STAGE 28（37.8ノーツ/秒 相当、☆12 嘆きの樹 [A]の最高密度くらい）", "",
+  "緑数字：300", "レーン表示領域：400", "目線位置：180", "1P / 判定文字あり", "", "▼あなたも挑戦！",
+  "https://cpi-next.com/recognition-trainer.html",
+].join("\n"));
+assert.match(densityContext.challengeShareText("STAGE 28", 37.8, densityContext.densityReferenceFor(37.8), { green: 300, laneArea: 400, ahead: 180, side: 2, judge: "off" }, true), /2P \/ 判定文字なし/);
+const xWeightedLength = text => Array.from(text.replace("https://cpi-next.com/recognition-trainer.html", "x".repeat(23)))
+  .reduce((length, character) => length + (character.codePointAt(0) <= 0x10ff ? 1 : 2), 0);
+const shareDensityBands = vm.runInContext("densityReferenceCharts.map(chart => chart.density)", densityContext);
+const maxShareWeight = [...new Set([...shareDensityBands, 46.5, 999.9])]
+  .map(density => xWeightedLength(densityContext.challengeShareText(
+    "STAGE 999", density, densityContext.densityReferenceFor(density),
+    { green: 1000, laneArea: 800, ahead: 1000, side: 2, judge: "steady" }, true,
+  )))
+  .reduce((max, length) => Math.max(max, length), 0);
+assert.ok(maxShareWeight <= 280, `share text remains within the X limit (${maxShareWeight}/280)`);
 
 const patternStart = trainerJs.indexOf("function pattern(t){");
 const patternEnd = trainerJs.indexOf("\nfunction draw", patternStart);
