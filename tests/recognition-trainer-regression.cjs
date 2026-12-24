@@ -23,7 +23,7 @@ assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=50"/);
+assert.match(html, /src="recognition-trainer\.js\?v=52"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
 assert.match(html, /href="recognition-trainer\.css\?v=47"/);
 assert.match(css, /recognition-trainer-options\{margin:0 0 16px/);
@@ -96,7 +96,8 @@ assert.match(css, /recognition-trainer-coming-soon\{display:grid;min-height:124p
 new vm.Script(trainerJs, { filename: "recognition-trainer.js" });
 assert.match(trainerJs, /'配置の繰り返し',\[\[0,'ほぼなし'\],\[\.25,'少なめ'\],\[\.35,'やや少なめ'\],\[\.5,'普通'\],\[\.75,'多め'\],\[1,'かなり多め'\]\],\.35/);
 assert.match(trainerJs, /'配置の傾向',\[\[0,'トリル多め'\],\[\.25,'ややトリル'\],\[\.5,'普通'\],\[\.75,'やや階段'\],\[1,'階段多め'\]\],\.5/);
-assert.match(trainerJs, /\['laneArea','レーン表示領域',null,400,100,800\]/);
+assert.match(trainerJs, /\['laneArea','レーン表示領域',null,400,150,800\]/);
+assert.match(trainerJs, /laneArea=clamp\(num\('laneArea'\)\|\|400,150,800\)/);
 assert.match(trainerJs, /\['ahead','目線位置（緑のライン）',null,180,0,1000\]/);
 assert.match(trainerJs, /\['green','緑数字（ノーツ表示時間）',null,300,150,1000\]/);
 assert.match(trainerJs, /green=clamp\(num\('green'\)\|\|300,150,1000\)/);
@@ -300,6 +301,24 @@ assert.equal(stageThree.minRepeat, 225);
 const stageFour = difficultyContext.difficulty(4);
 assert.equal(stageFour.bpm, 110);
 assert.equal(stageFour.mean, 1.1);
+const readFields = {
+  green: { value: "3" }, laneArea: { value: "3" }, field: { height: 403 }, ahead: { value: "180", max: "1000" },
+  bpm: { value: "150" }, mean: { value: "2" }, division: { value: "16" }, minRepeat: { value: "125" }, side: { value: "1" },
+  scratch: { value: "1" }, guide: { value: "2" }, fade: { value: "1" }, minimum: { value: "2" }, empty: { value: "0.1" },
+  judge: { value: "blink" }, feedback: { value: "1" }, rho: { value: "0.35" }, shift: { value: "0.5" },
+};
+const readStart = trainerJs.indexOf("function read(){");
+const readEnd = trainerJs.indexOf("\nconst bestKey", readStart);
+assert.ok(readStart >= 0 && readEnd > readStart, "trainer input normalization is present");
+const readContext = vm.createContext({
+  mode: "normal", L: 407, H: 410, stage: () => 1, difficulty: () => ({ bpm: 150, mean: 2, interval: 100, minRepeat: 125 }),
+  num: id => Number(readFields[id].value), $: id => readFields[id], clamp: (value, min, max) => Math.max(min, Math.min(max, value)),
+});
+vm.runInContext(trainerJs.slice(readStart, readEnd), readContext);
+assert.equal(readContext.read().green, 150, "green number below minimum is clamped");
+assert.equal(readFields.green.value, 150, "clamped green number is reflected in the input");
+assert.equal(readContext.read().laneArea, 150, "lane display area below minimum is clamped");
+assert.equal(readFields.laneArea.value, 150, "clamped lane display area is reflected in the input");
 const stageThirtyOne = difficultyContext.difficulty(31);
 assert.equal(stageThirtyOne.bpm, 380);
 assert.equal(stageThirtyOne.interval, 240000 / (380 * 16));
