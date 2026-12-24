@@ -13,6 +13,7 @@ function normalizeMean(value){let number=value===''?2:Number(value);if(!Number.i
 function fadeAlpha(elapsed,guide,fade){return fade<=0?1:clamp(1-(elapsed-guide)/fade,0,1)}
 function advanceTrainingDifficulty(kind,bpm,mean,g){let step=autoDifficultySteps[kind]||autoDifficultySteps.none,change=g.rank===0&&g.dist===0?1:g.rank===0&&!g.partial||g.rank===1&&g.dist>0?-1:0;return {bpm:clamp(bpm+step.bpm*change,60,400),mean:Number(clamp(mean+step.mean*change,1,4).toFixed(2))}}
 function difficulty(s){let progression=Math.max(0,s-3),bpm=s===1?80:s===2?90:Math.min(400,100+9*progression),mean=Math.min(3.5,1+.11*progression),division=16,interval=240000/(bpm*division);return {bpm,mean,division,interval,minRepeat:interval*1.5}}
+function trainingSettingsForChallenge(stageNumber){let d=difficulty(stageNumber);return {bpm:d.bpm,scratch:1,division:d.division,minRepeat:'current8',mean:d.mean,fade:1,empty:.1,feedback:1,rho:.35,shift:.5}}
 function read(){
 let ch=mode==='challenge',d=difficulty(stage()),bpm=ch?d.bpm:clamp(num('bpm')||150,60,400),mean=ch?d.mean:normalizeMean($('mean').value),division=ch?16:num('division');
 if(!ch)$('mean').value=String(mean);
@@ -116,6 +117,7 @@ let density=$('finalPerfectStageDensity');
 if(lastPerfectStage){density.textContent=lastPerfectDensity.toFixed(1)+'ノーツ/秒 相当';density.hidden=false}else{density.textContent='';density.hidden=true}
 const reference=lastPerfectStage?densityReferenceFor(lastPerfectDensity):null;
 renderDensityReference(reference);
+$('challengeTrainWithCondition').hidden=!lastPerfectStage;
 $('perfectCount').textContent=debugResultMode?'－':counts.perfect;$('partialCount').textContent=debugResultMode?'－':counts.partial;$('earlyCount').textContent=debugResultMode?'－':counts.early;$('lateCount').textContent=debugResultMode?'－':counts.late;
 renderChallengeBreakdown();$('challengeResultDetails').open=false;
 $('challengeShare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(challengeShareText(label,lastPerfectDensity,reference,cfg,Boolean(lastPerfectStage)));
@@ -147,7 +149,7 @@ let preview=feedbackPreviewFor(g);feedbackTargets=preview;draw(preview,preview.l
 $('start').textContent=phase==='complete'?'RESULT ▶':ch?'NEXT STAGE ▶':'次の試行';
 buttons();positionActionButton(preview);positionResult(preview);stats();if(ch)renderLives(lifeBefore)};
  $('overlay').onclick=()=>{if(phase==='answer')$('submit').click();else if(phase==='complete'&&mode==='challenge')showChallengeResults();else if(phase==='idle'||phase==='feedback'||phase==='complete')$('start').click()};
- $('challengeRetry').onclick=()=>{debugResultMode=false;if(mode!=='challenge')mode='challenge';countdownDone=false;$('challengeResult').hidden=true;$('trainerApp').hidden=false;begin()};$('challengeShare').addEventListener('click',event=>{if(!$('challengeShare').href||$('challengeShare').getAttribute('href')==='#')event.preventDefault()});
+ $('challengeRetry').onclick=()=>{debugResultMode=false;if(mode!=='challenge')mode='challenge';countdownDone=false;$('challengeResult').hidden=true;$('trainerApp').hidden=false;begin()};$('challengeTrainWithCondition').onclick=event=>{event.preventDefault();if(!lastPerfectStage)return;for(const [id,value] of Object.entries(trainingSettingsForChallenge(lastPerfectStage)))$(id).value=String(value);$('trainingAdvanced').open=true;$('challengeResult').hidden=true;$('trainerApp').hidden=false;changeMode('normal');$('trainingAdvanced').open=true;$('trainerApp').scrollIntoView({behavior:'smooth',block:'start'})};$('challengeShare').addEventListener('click',event=>{if(!$('challengeShare').href||$('challengeShare').getAttribute('href')==='#')event.preventDefault()});
 function changeMode(m){if(locked())return;debugResultMode=false;mode=m;records=[];life=5;saveTrainerState();abort()}
 $('normal').onclick=()=>changeMode('normal');
 $('challenge').onclick=()=>changeMode('challenge');

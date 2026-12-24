@@ -96,6 +96,8 @@ body[data-page="recognition-trainer"]::before{display:none}
 .recognition-trainer-challenge-result__density-reference-title{margin:0 0 8px;color:#aeb7c4;font-size:.82rem;font-weight:750;line-height:1.35;text-align:center}
 .recognition-trainer-challenge-result__density-reference-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;text-align:center}
 .recognition-trainer-challenge-result__density-reference-list a{display:block;color:#fff;font-size:.9rem;font-weight:700;line-height:1.35;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.recognition-trainer-challenge-result__training-link{display:block;width:max-content;max-width:100%;margin:14px auto 0;color:#a9c9f1;font-size:.88rem;font-weight:750;line-height:1.4;text-align:center;text-decoration:underline;text-underline-offset:3px;touch-action:manipulation}
+.recognition-trainer-challenge-result__training-link[hidden]{display:none}
 .recognition-trainer-challenge-result__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .recognition-trainer-challenge-result__stats>div{display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:0;padding:10px 5px;border:1px solid #303946;border-radius:8px;background:#191e26;color:#aeb7c4;font-size:.78rem;font-weight:700;white-space:nowrap}
 .recognition-trainer-challenge-result__stats strong{color:#f3f6fa;font-size:1.15rem;font-variant-numeric:tabular-nums}
