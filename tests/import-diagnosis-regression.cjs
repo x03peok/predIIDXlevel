@@ -75,17 +75,24 @@ test("INF bulk changes protect played, unset, overlapping and absent charts", ()
   vm.runInContext(`
     const packs = [
       {state:"owned", chartIds:["1","2","3"]},
-      {state:"unowned", chartIds:["1","4","5","6"]},
+      {state:"unowned", chartIds:["1","4","5","6","7","8"]},
       {state:"", chartIds:["5"]},
     ];
-    const catalog = new Set(["1","2","3","4","5"]);
+    const catalog = new Set(["1","2","3","4","5","7","8","9","10","11"]);
     const records = new Map([["2",{status:"hard"}],["3",{status:"unowned"}],
       ["4",{status:"easy"}],["5",{status:"clear"}],["6",{status:"hard"}]]);
+    records.set("8", {status:"unowned"});
+    records.set("10", {status:"unowned"});
+    records.set("11", {status:"clear"});
     for (const order of [packs, [...packs].reverse()]) {
       const changes = action => recordPackChanges(order, action, catalog, records).updates;
-      assert.equal(changes("unowned").size, 1);
-      assert.equal(changes("unowned").get("4"), "unregistered");
-      assert.equal(changes("owned").size, 2);
+      assert.equal(changes("unowned").size, 2);
+      assert.equal(changes("unowned").get("4"), "unowned");
+      assert.equal(changes("unowned").get("7"), "unowned");
+      assert.equal(changes("owned").size, 4);
+      assert.equal(changes("owned").get("9"), "no-play");
+      assert.equal(changes("owned").get("10"), "no-play");
+      assert.equal(recordPackChanges(order, "owned", catalog, records).unpackedCount, 2);
       assert.equal(changes("owned").get("1"), "no-play");
       assert.equal(changes("owned").get("3"), "no-play");
     }

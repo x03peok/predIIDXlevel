@@ -950,14 +950,17 @@ function recordPackChanges(packs, action, catalog, records) {
     }
   }
   const updates = new Map(), expectedStatuses = new Map();
-  for (const [id, state] of ownership) {
-    if (state !== action) continue;
+  let unpackedCount = 0;
+  for (const id of catalog.keys()) {
+    const unpacked = !ownership.has(id);
+    if (unpacked ? action !== "owned" : ownership.get(id) !== action) continue;
     const before = records.get(id)?.status ?? "unregistered";
-    if (action === "owned" ? !["unregistered", "unowned"].includes(before) : before === "unregistered") continue;
-    updates.set(id, action === "owned" ? "no-play" : "unregistered");
+    if (action === "owned" ? !["unregistered", "unowned"].includes(before) : before === "unowned") continue;
+    updates.set(id, action === "owned" ? "no-play" : "unowned");
+    if (unpacked) unpackedCount++;
     expectedStatuses.set(id, before);
   }
-  return { updates, expectedStatuses };
+  return { updates, expectedStatuses, unpackedCount };
 }
 
 async function recordApplyPacks(action) {
@@ -974,15 +977,16 @@ async function recordApplyPacks(action) {
       message.textContent = "所持状況が変わったため中止しました。内容を確認して再度お試しください。";
       return;
     }
-    const { updates, expectedStatuses } = recordPackChanges(packs, action, recordState.rowsByChartId, records);
+    const { updates, expectedStatuses, unpackedCount } = recordPackChanges(packs, action, recordState.rowsByChartId, records);
     if (!updates.size) {
       message.textContent = "変更対象の譜面はありません。";
       return;
     }
     const played = [...expectedStatuses.values()].filter(s => !["unowned", "no-play", "unregistered"].includes(s)).length;
-    const target = action === "owned" ? "NO PLAY" : "未登録";
+    const target = action === "owned" ? "NO PLAY" : "未所持・未解禁";
     const warning = played ? "\nプレイ済みの" + played + "譜面のランプも消えます。" : "";
-    if (!window.confirm("INFINITASの" + updates.size + "譜面を" + target + "に変更しますか？" + warning + "\nこの操作は取り消せません。")) return;
+    const detail = action === "owned" ? "（うちパック情報のない譜面：" + unpackedCount + "件）" : "";
+    if (!window.confirm("INFINITASの" + updates.size + "譜面を" + target + "に変更しますか？" + detail + warning + "\nこの操作は取り消せません。")) return;
     window.cpiStatusToast?.hide();
     if (packs.some(pack => (window.localStorage.getItem(recordPackKey + pack.id) || "") !== pack.state)) {
       recordRenderPacks();
@@ -993,7 +997,7 @@ async function recordApplyPacks(action) {
     window.cpiRecommendationCache?.invalidate("inf");
     recordApplyRecords(await recordReadAll());
     recordRender();
-    message.textContent = updates.size + "譜面を" + target + "に変更しました。";
+    message.textContent = updates.size + "譜面を" + target + "に変更しました。" + detail;
   } catch (error) {
     message.textContent = error.message || "パックの一括変更に失敗しました。";
   } finally {

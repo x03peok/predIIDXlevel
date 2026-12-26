@@ -38,7 +38,7 @@
   <script defer src="storage.js?v=20261121-1"></script>
   <script defer src="update-history.js?v=20261002-1"></script>
   <script defer src="recommendation-cache.js?v=20261121-1"></script>
-  <script defer src="record.js?v=20261226-3"></script>
+  <script defer src="record.js?v=20261226-5"></script>
   <script defer src="platform-migration.js?v=20261121-1"></script>
 </head>
 <body data-page="record">
@@ -106,8 +106,8 @@
           </div>
           <div class="pack-actions pack-actions--lamps" role="group" aria-labelledby="packLampHeading">
             <h2 id="packLampHeading">クリアランプの一括変更</h2>
-            <button type="button" data-pack-action="owned">所持パックの<wbr>「未登録」<wbr>「未所持・未解禁」を<wbr>「NO PLAY」にする</button>
-            <button type="button" data-pack-action="unowned">未所持パックの全譜面を<wbr>「未登録」にする</button>
+            <button type="button" data-pack-action="owned">所持パックとパック情報のない譜面の<wbr>「未登録」<wbr>「未所持・未解禁」を<wbr>「NO PLAY」にする</button>
+            <button type="button" data-pack-action="unowned">未所持パックの全譜面を<wbr>「未所持・未解禁」にする</button>
           </div>
           <p id="recordPackMessage" role="status"></p>
           <div id="recordPackSummary"></div>
