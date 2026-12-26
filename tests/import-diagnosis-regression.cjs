@@ -49,7 +49,7 @@ test("official CSV lookup follows current data without rebuilding the static ali
   `, createContext(["record.js"]));
 });
 
-test("every current official title resolves to its chart, including the 75 new charts", () => {
+test("every official title resolves and recent charts import across all difficulties", () => {
   vm.runInContext(`
     recordEntityDecoder = document.createElement('textarea');
     recordState.rows = recordLoadRows();
@@ -59,10 +59,10 @@ test("every current official title resolves to its chart, including the 75 new c
     }
     const newRows = recordState.rows.filter(row => Number(row.chartId) >= 6143);
     const quote = value => '"' + String(value).replaceAll('"', '""') + '"';
-    const csv = ['バージョン,タイトル,ANOTHER クリアタイプ,ANOTHER 難易度,HYPER クリアタイプ,HYPER 難易度',
+    const difficulties = ['NORMAL', 'HYPER', 'ANOTHER', 'LEGGENDARIA'];
+    const csv = [['バージョン', 'タイトル', ...difficulties.flatMap(d => [d + ' クリアタイプ', d + ' 難易度'])].join(','),
       ...newRows.map(row => [row.officialVersion, row.officialTitle,
-        row.difficulty === 'ANOTHER' ? 'CLEAR' : '', row.difficulty === 'ANOTHER' ? row.level : '',
-        row.difficulty === 'HYPER' ? 'CLEAR' : '', row.difficulty === 'HYPER' ? row.level : '',
+        ...difficulties.flatMap(d => row.difficulty === d ? ['CLEAR', row.level] : ['', '']),
       ].map(quote).join(','))].join('\\n');
     const result = recordParseOfficialCsv(csv);
     assert.equal(result.updates.size, newRows.length);
