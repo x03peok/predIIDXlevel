@@ -199,7 +199,48 @@ function settingsWriteSharedOptionMemos(database, memos) {
   });
 }
 
+const settingsPackPrefix = "cpi-next-inf-pack:";
+function settingsValidatePacks(packs) {
+  if (!packs || typeof packs !== "object" || Array.isArray(packs)
+    || Object.entries(packs).some(([id, state]) => !/^[a-z0-9_-]{1,128}$/i.test(id) || !["owned", "unowned"].includes(state))) {
+    throw new Error("パック所持状況の形式が不正です。");
+  }
+  return packs;
+}
+
+function settingsReadPacks() {
+  const storage = window.localStorage;
+  const entries = [];
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (!key?.startsWith(settingsPackPrefix)) continue;
+    const state = storage.getItem(key);
+    if (state) entries.push([key.slice(settingsPackPrefix.length), state]);
+  }
+  return settingsValidatePacks(Object.fromEntries(entries));
+}
+
+function settingsReplacePacks(packs) {
+  const current = settingsReadPacks();
+  for (const id of Object.keys(current)) {
+    if (!Object.hasOwn(packs, id)) window.localStorage.removeItem(settingsPackPrefix + id);
+  }
+  for (const [id, state] of Object.entries(packs)) window.localStorage.setItem(settingsPackPrefix + id, state);
+}
+
 async function settingsWriteBackup(records, manualMemos, historyChanges, source, snapshot, rollbackSnapshot) {
+  const replace = settingsPlatform === "inf" && snapshot?.packOwnership !== undefined;
+  const previous = replace && settingsReadPacks();
+  try {
+    if (replace) settingsReplacePacks(snapshot.packOwnership);
+    await settingsWriteBackupStores(records, manualMemos, historyChanges, source, snapshot, rollbackSnapshot);
+  } catch (error) {
+    if (replace) settingsReplacePacks(previous);
+    throw error;
+  }
+}
+
+async function settingsWriteBackupStores(records, manualMemos, historyChanges, source, snapshot, rollbackSnapshot) {
   if (settingsPlatform !== "inf" || !Array.isArray(snapshot?.optionMemos)) {
     await settingsWriteAll(records, manualMemos, historyChanges, source, snapshot);
     return;
@@ -335,6 +376,9 @@ function settingsValidateBackup(payload) {
   });
 
   const extra = payload.version >= 3 ? window.cpiBackupData.validateExtra({ ...payload, platform }) : {};
+  if (platform === "inf" && Object.hasOwn(payload, "packOwnership")) {
+    extra.packOwnership = settingsValidatePacks(payload.packOwnership);
+  }
   return { records, manualMemos, platform, version: payload.version, ...extra };
 }
 async function settingsHandleExport() {
@@ -358,6 +402,7 @@ async function settingsHandleExport() {
       updateHistory: snapshot.updateHistory,
       dailyTargets: snapshot.dailyTargets,
       optionMemos: snapshot.optionMemos,
+      ...(settingsPlatform === "inf" ? { packOwnership: settingsReadPacks() } : {}),
     };
     settingsValidateBackup(payload);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -412,10 +457,12 @@ async function settingsHandleImport(event) {
     const affected = ["クリアランプ記録"];
     if (backup.version >= 2) affected.push("手動メモ");
     if (backup.version >= 3) affected.push("今日の10曲", "更新履歴");
+    if (backup.packOwnership) affected.push("パック所持状況");
     const shared = Array.isArray(backup.optionMemos) ? "AC／INFINITAS共通のオプションメモも置き換えます。" : "";
     if (!window.confirm(label + "版の" + affected.join("、") + "を、このバックアップで置き換えます。" + shared + "よろしいですか？")) return;
     settingsDatabase = await settingsOpenDatabase();
     const previousSnapshot = await settingsReadBackupSnapshot(Boolean(shared));
+    if (backup.packOwnership) previousSnapshot.packOwnership = settingsReadPacks();
     const previousRecords = settingsGetValidRecords(previousSnapshot.records);
     const previousManualMemos = settingsGetValidManualMemos(previousSnapshot.manualMemos);
     await settingsWriteBackup(

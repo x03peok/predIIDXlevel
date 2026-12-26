@@ -123,6 +123,35 @@ body[data-page="record"][data-platform="inf"] :is(.record-search input, .record-
   line-height: 1.5;
 }
 
+#recordPackTab[hidden] { display:none }
+body[data-platform="inf"] .record-mode-switch .record-mode-switch__button {
+  padding-inline:2px; font-size:clamp(11px,3.36vw,15px); white-space:nowrap;
+}
+#recordPackPanel { font-size:.88rem; line-height:1.55 }
+#recordPackList label { font-weight:700 }
+#recordPackList label select:not([data-state="owned"]) { font-weight:400 }
+#recordPackMessage { font-weight:700 }
+#recordPackMessage:empty { margin:0 }
+#recordPackSummary { margin:12px 0 6px; font-size:.78rem; font-weight:400; color:#64748b }
+.pack-actions { display:grid; gap:8px; margin-top:12px }
+.pack-actions--lamps { margin-top:22px; padding-top:16px; border-top:1px solid var(--line-strong) }
+#packOwnershipHeading, #packLampHeading { grid-column:1/-1; margin:0; font-size:.95rem; font-weight:700; color:inherit }
+.pack-actions:not(.pack-actions--lamps) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.pack-actions button {
+  min-height:44px; padding:8px 5px; border:1px solid #b6c3d2; border-radius:9px;
+  background:#fff; color:#475569; font:inherit; font-size:.82rem; font-weight:700;
+  line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; cursor:pointer;
+}
+#recordOwnAllPacks { color:var(--accent); background:#e3f7ee; border-color:#80bca9 }
+.pack-actions--lamps button { padding:11px 8px; background:var(--accent); color:white; border-color:transparent; font-size:.88rem }
+.pack-actions button[data-pack-action="unowned"] { background:#fff6f5; color:#a32e32; border-color:#e6abaa }
+.pack-actions button:enabled:active { filter:brightness(.95) }
+.pack-actions button:disabled { opacity:.55; cursor:default }
+#recordPackList label { display:grid; grid-template-columns:minmax(0,1fr) 7em; gap:8px; align-items:center; padding:10px 0; border-top:1px solid var(--line-strong); overflow-wrap:anywhere }
+#recordPackList select { width:100%; padding:7px 4px; border:1px solid #a6b5c5; border-radius:7px; background:white; color:#475569; font:inherit; appearance:auto }
+#recordPackList select[data-state="owned"] { color:var(--accent); background:#e3f7ee; font-weight:700 }
+#recordUnownAllPacks, #recordPackList select[data-state="unowned"] { color:#a32e32; background:#fff0ee; border-color:#e6abaa }
+
 .record-mode-switch {
   display: flex;
   flex-wrap: wrap;

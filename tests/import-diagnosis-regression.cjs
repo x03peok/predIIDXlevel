@@ -71,6 +71,27 @@ test("every official title resolves and recent charts import across all difficul
   `, createContext(["data.js", "record-import-index.js", "record.js"]));
 });
 
+test("INF bulk changes protect played, unset, overlapping and absent charts", () => {
+  vm.runInContext(`
+    const packs = [
+      {state:"owned", chartIds:["1","2","3"]},
+      {state:"unowned", chartIds:["1","4","5","6"]},
+      {state:"", chartIds:["5"]},
+    ];
+    const catalog = new Set(["1","2","3","4","5"]);
+    const records = new Map([["2",{status:"hard"}],["3",{status:"unowned"}],
+      ["4",{status:"easy"}],["5",{status:"clear"}],["6",{status:"hard"}]]);
+    for (const order of [packs, [...packs].reverse()]) {
+      const changes = action => recordPackChanges(order, action, catalog, records).updates;
+      assert.equal(changes("unowned").size, 1);
+      assert.equal(changes("unowned").get("4"), "unregistered");
+      assert.equal(changes("owned").size, 2);
+      assert.equal(changes("owned").get("1"), "no-play");
+      assert.equal(changes("owned").get("3"), "no-play");
+    }
+  `, createContext(["record.js"]));
+});
+
 test("AC and INFINITAS import NO PLAY without changing absent charts", () => {
   vm.runInContext(`
     recordEntityDecoder = document.createElement('textarea');

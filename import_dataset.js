@@ -270,11 +270,14 @@ function importDataset(directory, root = __dirname, elementsPath) {
     throw new Error("Continuous Feature data requires embedded metrics, chart_elements_48.csv, or an explicit metrics CSV argument. No files were changed.");
   }
   const packData = splitSources && buildPackData(source, path.basename(path.resolve(directory)));
-  const pagePath = path.join(root, "infinitas-packs.html");
-  const page = packData && fs.existsSync(pagePath) && fs.readFileSync(pagePath, "utf8");
   if (packData) {
     fs.writeFileSync(path.join(root, "infinitas-packs-data.js"), "window.__INFINITAS_PACKS__ = " + JSON.stringify(packData) + ";\n");
-    if (page) fs.writeFileSync(pagePath, page.replace(/infinitas-packs-data\.js\?v=[\w-]+/, "infinitas-packs-data.js?v="+packData.dataVersion));
+    for (const file of ["infinitas-packs.html", "record.html"]) {
+      const pagePath = path.join(root, file);
+      if (!fs.existsSync(pagePath)) continue;
+      const page = fs.readFileSync(pagePath, "utf8");
+      fs.writeFileSync(pagePath, page.replace(/infinitas-packs-data\.js\?v=[\w-]+/, "infinitas-packs-data.js?v="+packData.dataVersion));
+    }
   }
   fs.writeFileSync(dataPath, bundles?.charts ?? `window.__CSV_BUNDLE__ = ${JSON.stringify(serializeCsv(charts))};\n`);
   if (bundles) fs.writeFileSync(path.join(root, "feature-data.js"), bundles.corrections);

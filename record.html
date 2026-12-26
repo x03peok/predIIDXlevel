@@ -28,16 +28,17 @@
   <!-- Google Analytics -->
   <script defer src="analytics.js?v=20261013-1"></script>
   <link rel="stylesheet" href="styles.css?v=20261122-1">
-  <link rel="stylesheet" href="record.css?v=20261122-1">
+  <link rel="stylesheet" href="record.css?v=20261226-8">
   <link rel="stylesheet" href="menu.css?v=20261216-1">
   <script defer src="menu.js?v=20261207-3"></script>
-  <script defer src="data.js?v=20261206-3"></script>
+  <script defer src="data.js?v=20261226-1"></script>
+  <script defer src="infinitas-packs-data.js?v=20261226"></script>
   <script defer src="record-import-index.js?v=20261013-2"></script>
   <script defer src="status-toast.js?v=20260908-1"></script>
   <script defer src="storage.js?v=20261121-1"></script>
   <script defer src="update-history.js?v=20261002-1"></script>
   <script defer src="recommendation-cache.js?v=20261121-1"></script>
-  <script defer src="record.js?v=20261206-1"></script>
+  <script defer src="record.js?v=20261226-3"></script>
   <script defer src="platform-migration.js?v=20261121-1"></script>
 </head>
 <body data-page="record">
@@ -94,7 +95,24 @@
             aria-selected="false"
             aria-controls="recordCsvPanel"
           >CSVインポート</button>
+          <button id="recordPackTab" class="record-mode-switch__button" type="button" role="tab" aria-selected="false" aria-controls="recordPackPanel" hidden>パック管理</button>
         </div>
+        <section id="recordPackPanel" class="record-mode-panel" role="tabpanel" aria-labelledby="recordPackTab" hidden>
+          <p>楽曲パック所持状況を設定します。<strong>設定だけではランプは変わりません。</strong><br>未設定のパックは一括変更の対象外です。</p>
+          <div class="pack-actions" role="group" aria-labelledby="packOwnershipHeading">
+            <h2 id="packOwnershipHeading">一括変更</h2>
+            <button type="button" id="recordOwnAllPacks">「所持」に変更</button>
+            <button type="button" id="recordUnownAllPacks">「未所持」に変更</button>
+          </div>
+          <div class="pack-actions pack-actions--lamps" role="group" aria-labelledby="packLampHeading">
+            <h2 id="packLampHeading">クリアランプの一括変更</h2>
+            <button type="button" data-pack-action="owned">所持パックの<wbr>「未登録」<wbr>「未所持・未解禁」を<wbr>「NO PLAY」にする</button>
+            <button type="button" data-pack-action="unowned">未所持パックの全譜面を<wbr>「未登録」にする</button>
+          </div>
+          <p id="recordPackMessage" role="status"></p>
+          <div id="recordPackSummary"></div>
+          <div id="recordPackList"></div>
+        </section>
 
         <section id="recordManualPanel" class="record-mode-panel" role="tabpanel" aria-labelledby="recordManualTab">
           <div class="toolbar record-toolbar">

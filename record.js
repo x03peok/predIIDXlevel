@@ -270,6 +270,13 @@ function recordWriteStatuses(statuses, options = {}) {
     let changes = [];
     let existingRecords;
     const apply = (records) => {
+      if (options.expectedStatuses) {
+        for (const [id, expected] of options.expectedStatuses) {
+          if ((records.get(id)?.status ?? "unregistered") !== expected) {
+            throw new Error("ランプが変更されたため中止しました。再度お試しください。");
+          }
+        }
+      }
       existingRecords = records;
       changes = [...statuses].map(([chartId, status]) => {
         const normalizedChartId = String(chartId);
@@ -861,6 +868,139 @@ function recordSetupFilterDetails() {
     closeOtherFilterDetails(target?.closest(".record-filter-details") ?? null);
   });
 }
+const recordPackKey = "cpi-next-inf-pack:";
+
+function recordPackSelections() {
+  return window.__INFINITAS_PACKS__.packs.map(pack => ({
+    ...pack, state: window.localStorage.getItem(recordPackKey + pack.id) || "",
+  }));
+}
+
+function recordRenderPacks() {
+  const list = document.getElementById("recordPackList");
+  const message = document.getElementById("recordPackMessage");
+  const summary = document.getElementById("recordPackSummary");
+  const ownAll = document.getElementById("recordOwnAllPacks");
+  const unownAll = document.getElementById("recordUnownAllPacks");
+  ownAll.disabled = unownAll.disabled = true;
+  list.replaceChildren();
+  message.textContent = "";
+  try {
+    const packs = recordPackSelections();
+    const summarize = () => {
+      ownAll.disabled = packs.every(pack => pack.state === "owned");
+      unownAll.disabled = packs.every(pack => pack.state === "unowned");
+      const count = state => packs.filter(pack => pack.state === state).length;
+      summary.textContent = "所持 " + count("owned") + " ／ 未所持 " + count("unowned") + " ／ 未設定 " + count("");
+    };
+    const setAll = (state, label) => {
+      if (recordState.platform !== "inf" || recordState.busy) return;
+      let saved = 0;
+      try {
+        const pending = recordPackSelections().filter(pack => pack.state !== state);
+        if (pending.length && !window.confirm(pending.length + "パックを「" + label + "」に変更しますか？\nクリアランプは変更されません。")) return;
+        for (const pack of pending) {
+          window.localStorage.setItem(recordPackKey + pack.id, state);
+          saved++;
+        }
+        recordRenderPacks();
+        message.textContent = "全パックを「" + label + "」にしました。";
+      } catch {
+        recordRenderPacks();
+        message.textContent = saved + "パックを変更したところで保存に失敗しました。";
+      }
+    };
+    ownAll.onclick = () => setAll("owned", "所持");
+    unownAll.onclick = () => setAll("unowned", "未所持");
+    for (const pack of packs) {
+      const label = document.createElement("label");
+      label.textContent = pack.name.replace(/^beatmania IIDX INFINITAS\s*/i, "");
+      const select = document.createElement("select");
+      select.add(new Option("未設定", ""));
+      select.add(new Option("所持", "owned"));
+      select.add(new Option("未所持", "unowned"));
+      select.value = select.dataset.state = pack.state;
+      select.onchange = () => {
+        try {
+          window.localStorage.setItem(recordPackKey + pack.id, select.value);
+          pack.state = select.dataset.state = select.value;
+          summarize();
+          message.textContent = "";
+        } catch {
+          select.value = pack.state;
+          message.textContent = "所持状況を保存できませんでした。";
+        }
+      };
+      label.append(select);
+      list.append(label);
+    }
+    summarize();
+  } catch {
+    message.textContent = "パック情報を読み込めませんでした。";
+  }
+}
+
+function recordPackChanges(packs, action, catalog, records) {
+  const ownership = new Map();
+  for (const { chartIds, state } of packs) {
+    for (const id of chartIds) {
+      if (!catalog.has(id)) continue;
+      // Only reset charts for which every containing pack is explicitly unowned.
+      if (state === "owned" || !ownership.has(id) || ownership.get(id) === "unowned") ownership.set(id, state);
+    }
+  }
+  const updates = new Map(), expectedStatuses = new Map();
+  for (const [id, state] of ownership) {
+    if (state !== action) continue;
+    const before = records.get(id)?.status ?? "unregistered";
+    if (action === "owned" ? !["unregistered", "unowned"].includes(before) : before === "unregistered") continue;
+    updates.set(id, action === "owned" ? "no-play" : "unregistered");
+    expectedStatuses.set(id, before);
+  }
+  return { updates, expectedStatuses };
+}
+
+async function recordApplyPacks(action) {
+  if (recordState.platform !== "inf" || !recordState.db || recordState.busy) return;
+  const message = document.getElementById("recordPackMessage");
+  recordSetBusy(true);
+  try {
+    const rows = await recordReadAll();
+    const records = new Map(rows.map(row => [String(row.chartId), row]));
+    const packs = recordPackSelections();
+    const visible = document.querySelectorAll("#recordPackList select");
+    if (visible.length !== packs.length || packs.some((pack, i) => visible[i].value !== pack.state)) {
+      recordRenderPacks();
+      message.textContent = "所持状況が変わったため中止しました。内容を確認して再度お試しください。";
+      return;
+    }
+    const { updates, expectedStatuses } = recordPackChanges(packs, action, recordState.rowsByChartId, records);
+    if (!updates.size) {
+      message.textContent = "変更対象の譜面はありません。";
+      return;
+    }
+    const played = [...expectedStatuses.values()].filter(s => !["unowned", "no-play", "unregistered"].includes(s)).length;
+    const target = action === "owned" ? "NO PLAY" : "未登録";
+    const warning = played ? "\nプレイ済みの" + played + "譜面のランプも消えます。" : "";
+    if (!window.confirm("INFINITASの" + updates.size + "譜面を" + target + "に変更しますか？" + warning + "\nこの操作は取り消せません。")) return;
+    window.cpiStatusToast?.hide();
+    if (packs.some(pack => (window.localStorage.getItem(recordPackKey + pack.id) || "") !== pack.state)) {
+      recordRenderPacks();
+      message.textContent = "所持状況が変わったため中止しました。内容を確認して再度お試しください。";
+      return;
+    }
+    await recordWriteStatuses(updates, { readCurrentRecords: true, expectedStatuses, recordHistory: false });
+    window.cpiRecommendationCache?.invalidate("inf");
+    recordApplyRecords(await recordReadAll());
+    recordRender();
+    message.textContent = updates.size + "譜面を" + target + "に変更しました。";
+  } catch (error) {
+    message.textContent = error.message || "パックの一括変更に失敗しました。";
+  } finally {
+    recordSetBusy(false);
+  }
+}
+
 function recordSetupTabs() {
   const manualTab = document.getElementById("recordManualTab");
   const csvTab = document.getElementById("recordCsvTab");
@@ -871,15 +1011,29 @@ function recordSetupTabs() {
   }
 
   const setActiveTab = (mode) => {
+    const packs = mode === "packs" && recordState.platform === "inf";
+    document.getElementById("recordPackPanel").hidden = !packs;
+    packTab.classList.toggle("is-active", packs);
+    packTab.setAttribute("aria-selected", String(packs));
+    if (packs) recordRenderPacks();
     const isCsv = mode === "csv";
-    manualTab.classList.toggle("is-active", !isCsv);
+    manualTab.classList.toggle("is-active", !isCsv && !packs);
     csvTab.classList.toggle("is-active", isCsv);
-    manualTab.setAttribute("aria-selected", String(!isCsv));
+    manualTab.setAttribute("aria-selected", String(!isCsv && !packs));
     csvTab.setAttribute("aria-selected", String(isCsv));
-    manualPanel.hidden = isCsv;
+    manualPanel.hidden = isCsv || packs;
     csvPanel.hidden = !isCsv;
   };
 
+  const packTab = document.getElementById("recordPackTab");
+  packTab.onclick = () => setActiveTab("packs");
+  window.addEventListener("storage", event => {
+    if (recordState.platform === "inf" && !document.getElementById("recordPackPanel").hidden
+      && (event.key === null || event.key.startsWith(recordPackKey))) recordRenderPacks();
+  });
+  for (const button of document.querySelectorAll("[data-pack-action]")) {
+    button.onclick = () => recordApplyPacks(button.dataset.packAction);
+  }
   manualTab.addEventListener("click", () => setActiveTab("manual"));
   csvTab.addEventListener("click", () => setActiveTab("csv"));
   setActiveTab("manual");
@@ -1091,6 +1245,9 @@ function recordReadPlatform() {
 
 function recordSyncPlatformControl() {
   const platform = recordState.platform;
+  const tab = document.getElementById("recordPackTab");
+  tab.hidden = platform !== "inf";
+  if (tab.hidden && tab.classList.contains("is-active")) document.getElementById("recordManualTab").click();
   document.body.dataset.platform = platform;
   recordElements.platformPicker.dataset.platform = platform;
   recordElements.platformBadge.textContent = recordPlatformLabels[platform];
@@ -1107,6 +1264,7 @@ function recordSyncPlatformControl() {
 }
 
 function recordSetBusy(busy) {
+  document.getElementById("recordPackPanel").inert = busy || !recordState.db;
   recordState.busy = busy;
   recordElements.tableBody.inert = busy || !recordState.db;
   recordElements.platformBadge.disabled = busy;
