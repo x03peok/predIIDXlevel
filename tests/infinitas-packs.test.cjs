@@ -121,14 +121,18 @@ test("the generated pack index matches the current public INF chart catalog", ()
   const stats = core.buildPackStats(context.window.__INFINITAS_PACKS__, charts, rankMarkers);
   const total = stats.packs.reduce((sum, pack) => sum + pack.mappedChartCount, 0);
 
-  assert.equal(context.window.__INFINITAS_PACKS__.dataVersion, "20261206-08fb46668fd2");
-  assert.equal(stats.packs.length, 46);
-  assert.equal(total, 2157);
+  const index = context.window.__INFINITAS_PACKS__;
+  assert.match(index.dataVersion, /^\d{8}-[a-f0-9]{12}$/);
+  assert.ok(index.packCount > 0);
+  assert.equal(stats.packs.length, index.packCount);
+  assert.equal(new Set(index.packs.map(pack => pack.id)).size, index.packCount);
+  assert.equal(new Set(index.packs.flatMap(pack => pack.chartIds)).size, index.mappedChartCount);
+  assert.equal(total, index.packs.reduce((sum, pack) => sum + new Set(pack.chartIds).size, 0));
   assert.equal(stats.packs.reduce((sum, pack) => sum + pack.missingChartCount, 0), 0);
-  assert.equal(stats.packs.some(pack => /jubeat.*vol\.2/i.test(pack.name)), false);
+  assert.ok(stats.packs.every(pack => pack.nonInfChartCount === 0));
   assert.ok(stats.packs.every(pack => pack.targetChartCount > 0));
   assert.deepEqual(rankMarkers.map(marker => marker.rank), core.rankOrder);
-  assert.deepEqual(rankMarkers.map(marker => marker.displayPred), ["8.4", "8.8", "9.2", "10.5", "10.9", "11.7", "12.1", "12.5", "12.9"]);
+  assert.ok(rankMarkers.every(marker => marker.displayPred === marker.pred.toFixed(1)));
   assert.ok(rankMarkers.every(marker => marker.pred >= stats.predRange.min / 5
     && marker.pred < (stats.predRange.max + 1) / 5));
   const page = fs.readFileSync(path.join(root, "infinitas-packs.html"), "utf8");

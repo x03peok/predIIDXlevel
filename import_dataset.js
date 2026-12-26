@@ -178,6 +178,36 @@ function joinRegistrySources(registry, predictions, overrides, existing) {
   });
 }
 
+function buildPackData(rows, version) {
+  const groups = new Map();
+  const mapped = new Set();
+  const split = value => value?.trim() ? value.split("|").map(part => part.trim()) : [];
+  for (const row of rows) {
+    const ids = split(row.inf_pack_ids);
+    const names = split(row.inf_pack_names);
+    const chart = row.chart_id.trim();
+    if (ids.length !== names.length || (ids.length && !readChartPlatforms(row.platform, chart).includes("inf"))) {
+      throw new Error("Invalid INF pack assignment: " + chart);
+    }
+    ids.forEach((id, i) => {
+      const name = names[i];
+      const pack = groups.get(id) || { id, name, chartIds: [] };
+      if (!/^[a-z0-9_-]+$/i.test(id) || !name || pack.name !== name || pack.chartIds.includes(chart)) {
+        throw new Error("Invalid INF pack: " + id + " / " + chart);
+      }
+      pack.chartIds.push(chart);
+      groups.set(id, pack);
+      mapped.add(chart);
+    });
+  }
+  if (!groups.size || !/^\d{6}$/.test(version)) throw new Error("Expected INF pack data in a YYMMDD directory");
+  const packs = [...groups.values()].sort((a,b) => a.id.localeCompare(b.id, "en"));
+  for (const pack of packs) pack.chartIds.sort((a,b) => Number(a)-Number(b));
+  const hash = require("node:crypto").createHash("sha256").update(JSON.stringify(packs)).digest("hex").slice(0,12);
+  return { schemaVersion: 1, dataVersion: "20"+version+"-"+hash, sourceRegistryVersion: version,
+    packCount: packs.length, mappedChartCount: mapped.size, packs };
+}
+
 function importDataset(directory, root = __dirname, elementsPath) {
   const inputFile = (legacy, current) => {
     const currentPath = path.join(directory, current);
@@ -239,7 +269,13 @@ function importDataset(directory, root = __dirname, elementsPath) {
   } else if (fs.existsSync(path.join(root, "feature-data.js"))) {
     throw new Error("Continuous Feature data requires embedded metrics, chart_elements_48.csv, or an explicit metrics CSV argument. No files were changed.");
   }
-  // Validate both sources before replacing either runtime bundle.
+  const packData = splitSources && buildPackData(source, path.basename(path.resolve(directory)));
+  const pagePath = path.join(root, "infinitas-packs.html");
+  const page = packData && fs.existsSync(pagePath) && fs.readFileSync(pagePath, "utf8");
+  if (packData) {
+    fs.writeFileSync(path.join(root, "infinitas-packs-data.js"), "window.__INFINITAS_PACKS__ = " + JSON.stringify(packData) + ";\n");
+    if (page) fs.writeFileSync(pagePath, page.replace(/infinitas-packs-data\.js\?v=[\w-]+/, "infinitas-packs-data.js?v="+packData.dataVersion));
+  }
   fs.writeFileSync(dataPath, bundles?.charts ?? `window.__CSV_BUNDLE__ = ${JSON.stringify(serializeCsv(charts))};\n`);
   if (bundles) fs.writeFileSync(path.join(root, "feature-data.js"), bundles.corrections);
   fs.writeFileSync(path.join(root, "danilabo-data.js"), `window.__DANILABO_ROWS__ = ${JSON.stringify(stages)};\n`);
