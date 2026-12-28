@@ -62,7 +62,7 @@ assert.deepEqual(record.nav.children.map(link => link.children[1].textContent),
   ["難易度表", "選曲", "マイページ", "クリア登録"]);
 assert.equal(record.nav.children[3].attributes["aria-current"], "page");
 const menuItems = record.elements.siteMenu.children.flatMap(group => group.children.slice(1));
-assert.equal(menuItems.length, 13);
+assert.equal(menuItems.length, 14);
 const daniIndex = menuItems.findIndex(item => item.dataset.page === "danilabo");
 assert.equal(menuItems[daniIndex + 1].dataset.page, "similar");
 assert.equal(menuItems[daniIndex + 1].dataset.href, "similar.html");
@@ -72,6 +72,12 @@ assert.equal(menuItems[daniIndex + 2].textContent, "譜面認識トレーナー"
 assert.equal(menuItems[daniIndex + 3].dataset.page, "infinitas-packs");
 assert.equal(menuItems[daniIndex + 3].dataset.href, "infinitas-packs.html");
 assert.equal(menuItems[daniIndex + 3].textContent, "INF楽曲パック検索");
+const diagnosis = menuItems.find(item => item.dataset.page === "diagnosis");
+assert.equal(diagnosis.dataset.href, "report.html?mode=simple");
+const targetIndex = menuItems.findIndex(item => item.dataset.page === "target");
+assert.equal(menuItems[targetIndex + 1].dataset.page, "report");
+assert.equal(menuItems[targetIndex + 1].dataset.href, "report.html");
+assert.equal(menuItems[targetIndex + 2].dataset.page, "settings");
 const trainer = load("https://example.test/recognition-trainer.html", { page: "recognition-trainer" }, "ac");
 assert.equal(trainer.nav, undefined);
 assert.equal(trainer.body.classList.contains("has-mobile-bottom-nav"), false);
