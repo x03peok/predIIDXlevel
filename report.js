@@ -97,7 +97,7 @@ function multi(key,label,options){
   if (key === "traits") {
     const selected = value => state[key].includes(value);
     const items = options.filter(([value]) => value !== "?");
-    return '<h3>'+label+' <small>複数選択可</small></h3><div class="multi multi--traits" data-field="'+key+'" role="group" aria-label="'+label+'">'+
+    return '<h3>'+label+' <small>3つまで選択可</small></h3><div class="multi multi--traits" data-field="'+key+'" role="group" aria-label="'+label+'">'+
       items.map(([value,text],index)=>{
         const id="trait-help-"+index;
         return '<div class="trait-option"><button type="button" class="trait-option__label" aria-expanded="false" aria-controls="'+id+'" aria-label="'+esc(text)+'の説明">'+esc(text)+'</button>'+
@@ -193,7 +193,7 @@ function render(){
       '<p>最も当てはまるものを選んでください。診断は何度でもやり直せます。</p>',
       goals, i => {
         if (s.goal !== i) {
-          s.targets = ["?"]; s.chart = null; s.stages = []; s.traits = []; s.lamp = "normal";
+          s.targets = ["?"]; s.chart = null; s.stages = []; s.traits = []; s.lamp = "normal"; s.recommendationLamp = "normal";
         }
         if (i === 3) s.targets = ["?"];
         s.goal = i;
@@ -229,7 +229,10 @@ function render(){
     display(question(2,"具体的な目標は？",3)+fields+'<button class="action">次へ</button>',"goal");
     const next=view.querySelector(".action");
     function sync(){
-      next.disabled=(g===1&&!rows.some(r=>r.id===s.chart))||[...view.querySelectorAll(".multi")].some(el=>!el.querySelector('[aria-pressed=true]'))||
+      view.querySelectorAll(".trait-option__select").forEach(button=>{
+        button.disabled=s.traits.length>=3 && !s.traits.includes(button.dataset.value);
+      });
+      next.disabled=(g===3 && s.traits.length>3)||(g===1&&!rows.some(r=>r.id===s.chart))||[...view.querySelectorAll(".multi")].some(el=>!el.querySelector('[aria-pressed=true]'))||
         [...view.querySelectorAll(".single-choice")].some(el=>!el.querySelector('[aria-pressed=true]'));
     }
     function bind(){
@@ -429,7 +432,7 @@ function openPlatform(p, refresh = false, simple = false) {
   platform = box.dataset.platform = p;
   if (!refresh) {
     state = { step: "goal", exam: p === "inf" ? "inf" : "ac", rank: "", stages: [],
-      traits: [], targets: ["?"], base: "10", lamp: "normal", answers: {}, simple };
+      traits: [], targets: ["?"], base: "10", lamp: "normal", recommendationLamp: "normal", answers: {}, simple };
     if(simple) state.step="baseline";
   }
   ({ rows, records } = profiles[p]);
@@ -564,6 +567,13 @@ function report() {
     bindReport();
     return;
   }
+  if (state.goal === 3 && state.concern === "traits") {
+    const available = readyModes(profile);
+    if (!available.includes(state.recommendationLamp)) {
+      state.recommendationLamp = available.includes(state.lamp) ? state.lamp : available[0] || "normal";
+    }
+    state.lamp = available.includes("normal") ? "normal" : available[0] || state.lamp;
+  }
   const z = analysisCore.build(profile, state, state.goal === 2 ? course() : []);
   const current = ranges.find(entry => entry[0] === state.lamp);
   if (current) current[1] = z.ranges[2];
@@ -574,6 +584,12 @@ function report() {
   bindReport();
 }
 function bindReport(){
+  view.querySelectorAll("[data-recommendation-mode]").forEach(button => button.onclick = () => {
+    if ((state.recommendationLamp || "normal") === button.dataset.recommendationMode) return;
+    state.recommendationLamp = button.dataset.recommendationMode;
+    go("report");
+    view.querySelector('[data-recommendation-mode="' + state.recommendationLamp + '"]')?.focus({ preventScroll: true });
+  });
   view.querySelectorAll("[data-mode]").forEach(button => button.onclick = () => {
     if (state.lamp === button.dataset.mode) return;
     state.lamp = button.dataset.mode;

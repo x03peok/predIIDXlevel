@@ -75,6 +75,11 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
   }
 
   function traitAnswer(z, personal) {
+    if (personal && z.selected.length > 1) {
+      const weak = z.selected.filter(t=>t.sign==="weak").map(t=>t.name);
+      return {headline:weak.length ? weak.join("・")+"で苦戦する傾向があります。" : z.selected.some(t=>t.weight<=1) ? "苦手かどうかを判断するには、まだ記録が足りません。" : "選んだ特徴に明確な苦手傾向は見られません。",
+        reason:"同じくらいの難しさの譜面で、特徴ごとにクリア状況を比べました。", visual:"traits"};
+    }
     const results = personal ? z.selected : z.traits;
     const t = results.find(t => t.weight);
     if (!t) return {
@@ -246,6 +251,15 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
   function questionAnswer(z, state, main) {
     const key = state.concern;
     const { target, picks } = z;
+    if (state.goal === 3 && z.selected.length > 1 && ["practice","auto","difficulty"].includes(key)) {
+      const missing = z.selected.filter(t=>!picks.some(p=>p.item.r.tags.includes(t.name)));
+      const gentle = key === "difficulty";
+      const notes = missing.length ? [missing.map(t=>t.name).join("・")+"は該当する候補がありません。"] : [];
+      if (key === "auto") notes.push(...z.selected.map(traitVerdict));
+      return {headline: !picks.length ? "条件に合う練習曲がありません。" : gentle ? "「やや狙い目」レベルがおすすめです。" :
+        lamps[z.mode]+"なら、"+picks.map(p=>p.name).join("・")+"の練習におすすめの曲はこちらです。",
+        reason:notes.join("<br>"), visual:gentle ? "missing" : "picks"};
+    }
     if (key === "advance") return advance(z);
     if (key === "fill") return fill(z);
     if (key === "updates" || key === "gauges") return gaugeAnswer(z, key === "updates");
@@ -254,7 +268,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       const first = picks[0];
       if (first?.paired) return { headline: `「${first.name}」の強さが違う2譜面で比べてみませんか？`, reason: plan(z, state), visual: "picks" };
       return { headline: first?.purpose === "target" ? "別の曲を挟まず、目標曲に挑むのもよさそうです"
-        : first ? "練習するなら「" + textTitle(first.item.r) + "」がおすすめです" : "条件に合う練習曲がありません",
+        : first ? lamps[z.mode] + "なら「" + textTitle(first.item.r) + "」がおすすめです" : "条件に合う練習曲がありません",
         reason: (state.goal === 1 ? targetShift(z) : "") + plan(z, state), visual: "picks" };
     }
     if (key === "distance" || key === "strategy") return courseAnswer(z, key === "distance");
@@ -298,12 +312,14 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         [best,"クリアした中で最も難しい譜面"],[low,"未達成の中で最も易しい譜面"]]) {
         if (item) groups.set(item,[...(groups.get(item)||[]),label]);
       }
-      const cards = [...groups].map(([item,labels])=>`<div class="rr-pick">
-        <strong>${labels.join("<br>")}</strong><br>${chartLink(item.r,item.r.playable[0])}
-        ${chartInfo(item)}${difficultyDetails(item)}</div>`).join("");
+      const cards = [...groups].map(([item,labels])=>`<article class="rr-pick rr-answer-pick">
+        <div class="rr-purpose">${labels.join("・")}</div>
+        <div class="rr-pick-heading">${chartLink(item.r,item.r.playable[0])}</div>
+        ${chartInfo(item)}${difficultyDetails(item)}</article>`).join("");
       const explanation = gap ? `<p>「${esc(gap.name)}」との相性を考えると、${gap.after > 0 ? "最も難しい達成曲と最も易しい未達成曲の差は小さくなります" : gap.after === 0 ? "この2曲は同じくらいの難しさです" : "クリア済みの曲のほうが、あなたには易しい可能性があります"}。</p>` : "";
-      return { headline: x ? "今の実力の目安は「"+textTitle(x.r)+"」です" : "今の実力に近い曲では、まだクリアの記録がありません。",
-        reason: lamps[z.mode]+"の記録がある譜面から選びました。最も難しい曲と易しい曲は、得意・苦手を考慮する前の難しさで選んでいます。",
+      const gauge = z.mode === "normal" ? "ノマゲ" : lamps[z.mode];
+      return { headline: x ? gauge+"力の目安は「"+textTitle(x.r)+"」です" : gauge+"力の目安になる曲は、まだ見つかりません。",
+        reason: "",
         chart: positionGraph(z, [...groups.keys()].map(item => [textTitle(item.r),item]), true) + cards + explanation + '<p class="rr-caption">未達成には下位ランプも含みます。このランプに挑戦して失敗したとは限りません。</p>' };
     }
     return main;
@@ -313,7 +329,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
   const chartHref = (row, platform) => `chart-pages/${encodeURIComponent(row.id)}.html?platform=${platform}`;
 
   const badge = x => `<span class="rr-band" data-band="${bandKey(x)}">${bandLabel(x)}</span>`;
-  const chartLink = (r, version) => `<a class="rr-chart" href="${chartHref(r, version)}">☆${r.level} ${titleChip(r)}</a>`;
+  const chartLink = (r, version, showLevel = true) => `<a class="rr-chart" href="${chartHref(r, version)}">${showLevel ? "☆" + r.level + " " : ""}${titleChip(r)}</a>`;
 
   function chartInfo(x, metrics = "", mode = "", review = false) {
     const chips = (x.r.features || "").split("、").filter(f => f && f !== "特徴なし").map(f => {
@@ -504,6 +520,11 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     </div>`;
   }
 
+  function traitVerdict(t) {
+    if (t.weight <= 1) return t.name+"は比較できる記録が不足しています。";
+    return t.name+({weak:"は実績でも苦手寄りです。",strong:"は実績では得意寄りです。"}[t.sign] || "は実績からは苦手とは言い切れません。");
+  }
+
   function comparison(t, z, ranges) {
     const bar = (label, rate, n) => `<div class="rr-rate"><span>${label}</span>
       <span class="rr-meter"><i style="width:${rate}%"></i></span><b>${rate}%</b><small>${count(n)}</small></div>`;
@@ -518,6 +539,8 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
 
   function traitsVisual(z, focus, ranges) {
     const list = focus ? z.selected : z.traits;
+    if (focus && list.length > 1) return list.map(t =>
+      (t.weight ? comparison(t,z,t === list.find(entry=>entry.weight) ? ranges : []) : "") + "<p>"+traitVerdict(t)+"</p>").join("");
     const t = list.find(t => t.weight);
     if (!t) return "";
     const extra = focus ? list.filter(other => other !== t) : [];
@@ -611,7 +634,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       case "zones": return zoneVisual(z);
       case "strength": {
         const example = [...z.near.done].sort((a,b) => Math.abs(a.probability - .5) - Math.abs(b.probability - .5))[0];
-        return levelVisual(z) + (example ? `<div class="rr-pick"><div class="rr-purpose">今の実力に近いクリア済みの曲</div>${chartLink(example.r, example.r.playable[0])}${chartInfo(example)}</div>` : "");
+        return levelVisual(z) + (example ? `<article class="rr-pick rr-answer-pick"><div class="rr-purpose">今の実力に近いクリア済みの曲</div><div class="rr-pick-heading">${chartLink(example.r, example.r.playable[0])}</div>${chartInfo(example)}</article>` : "");
       }
       case "progress": return progressVisual(z);
       case "fill": return fillVisual(z);
@@ -674,21 +697,22 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       fit: x.played ? "ランプ更新" : "今の実力を試す",
       review: "クリア済みの曲で復習", explore: "新しい候補", variety: "もう1曲", alternate: bandLabel(x),
       stretch: "少し上に挑戦", target: "目標曲", related: "目標曲と比較", bridge: "中間ステップ",
-      stage: `${stage}・${pick.step === "Stage適正付近" ? "課題曲に近い難しさ" : pick.step}`, trait: pick.step === "gentle" ? `${name}・やや狙い目` : pick.paired ? `${name}が強め` : `${name}あり`, compare: `${name}が弱め`, level: "指定レベル",
+      stage: `${stage}・${pick.step === "Stage適正付近" ? "課題曲に近い難しさ" : pick.step}`, trait: pick.pair ? `${name}あり` : pick.step === "gentle" ? `${name}・やや狙い目` : pick.paired ? `${name}が強め` : `${name}あり`, compare: pick.pair ? `${name}なし` : `${name}が弱め`, level: "指定レベル",
     }[purpose];
     if (purpose === "stage" || purpose === "related") return `${label} · ${connection}`;
     if (purpose === "bridge" && shared?.length) return `${label} · ${connection}`;
     return label;
   }
 
-  function pickCard(pick, z, platform) {
+  function pickCard(pick, z, platform, showMode = true) {
     const x = pick.item;
     const option = platform === "both" ? x.r.playable.map(v => editions[v]).join(" / ") : "";
     return `<article class="rr-pick">
-      <div class="rr-purpose">${pick.mode ? esc(lamps[pick.mode])+" · " : ""}${purposeText(pick, z)}</div>
-      <div class="rr-pick-heading">${chartLink(x.r, x.r.playable[0])}${badge(x)}</div>
+      <div class="rr-pick__top"><div class="rr-purpose">${showMode && pick.mode ? esc(lamps[pick.mode])+" · " : ""}${purposeText(pick, z)}</div>${badge(x)}</div>
+      <div class="rr-pick-heading">${chartLink(x.r, x.r.playable[0], false)}<span class="rr-pick-level">☆${x.r.level}</span></div>
       ${chartInfo(x, "", pick.mode || z.mode, true)}${difficultyDetails(x)}
-      ${option ? `<small>${option}</small>` : ""}
+      ${pick.pair ? `<div class="rr-pair-difficulty"><span>譜面の目安 <b>${fmt(x.raw)}</b></span><span>あなた向け <b>${fmt(x.adj)}</b></span></div>` : ""}
+      ${option ? `<small class="rr-pick__platform">${option}</small>` : ""}
     </article>`;
   }
 
@@ -793,6 +817,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     const shown = new Set([answer.visual]);
     const isSpecific = state.goal === 1 || state.goal === 2 || state.goal === 3;
     const multiLampTrait = state.goal === 3 && state.concern === "difficulty";
+    const featurePairRecommendation = state.goal === 3 && state.concern === "traits";
     const traitRecommendation = state.goal === 3 && z.requested && ["auto", "practice"].includes(state.concern);
     const traitComparison = answer.visual === "traits" && z.selected?.some(t => t.weight);
     const traitProfileAnswer = state.goal === 4 && state.concern === "traits";
@@ -808,7 +833,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       ? `${z.selected.map(t => t.name).join("・") || "選んだ特徴"}の練習曲は？`
       : state.concern === "auto" ? heading : question;
     const version = editions[platform] + (platform === "both" ? "（上位ランプで集計）" : "");
-    const tabs = single || z.comparison || multiLampTrait || traitRecommendation || traitComparison || traitProfileAnswer ? "" : `<div class="rr-tabs" role="group" aria-label="ランプ別の適正Pred">
+    const tabs = single || z.comparison || multiLampTrait || featurePairRecommendation || traitRecommendation || traitComparison || traitProfileAnswer ? "" : `<div class="rr-tabs" role="group" aria-label="ランプ別の適正Pred">
       ${ranges.map(([mode]) => `<button type="button" data-mode="${mode}" aria-pressed="${mode === z.mode}">
         <span>${lamps[mode]}</span></button>`).join("")}
     </div>`;
@@ -817,14 +842,28 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       shown.add(main.visual);
       goalSection = `<section class="rr-evidence"><h4>${esc(main.headline)}</h4><p>${main.reason}</p>${visual(main.visual, z, state, true, ranges)}</section>`;
     }
-    const practice = answer.visual === "picks" || (multiLampTrait && !z.model) ? "" : plan(z, state);
-    const practiceCards = multiLampTrait
-      ? (z.traitSuggestions || []).map(({mode,pick}) => pick ? pickCard(pick,z,platform)
-        : `<article class="rr-pick rr-pick--empty"><div class="rr-purpose">${lamps[mode]}</div><p>このランプで「やや狙い目」に当たる候補は見つかりませんでした。</p></article>`).join("")
-      : z.picks.map(pick => pickCard(pick,z,platform)).join("");
-    const practiceSection = practice || (multiLampTrait && z.model) ? `<section class="rr-section rr-next">
+    const recommendationMode = state.recommendationLamp || z.mode;
+    const recommendationEntry = (z.traitSuggestions || []).find(entry => entry.mode === recommendationMode);
+    const recommendationPicks = recommendationEntry?.picks || [];
+    const recommendationName = z.selected?.find(t => t.weight)?.name || z.selected?.[0]?.name || "";
+    const practice = featurePairRecommendation || answer.visual === "picks" || (multiLampTrait && !z.model) ? "" : plan(z, state);
+    const practiceCards = featurePairRecommendation
+      ? recommendationPicks.length
+        ? recommendationPicks.map(pick => pickCard({ ...pick, mode:recommendationMode },z,platform,false)).join("")
+        : `<article class="rr-pick rr-pick--empty"><p>${recommendationName ? `「${esc(recommendationName)}」の有無で比べられる譜面は` : "比較できる譜面ペアは"}、${lamps[recommendationMode]}の適正帯では見つかりませんでした。別のランプを選ぶと候補が見つかる場合があります。</p></article>`
+      : multiLampTrait
+        ? (z.traitSuggestions || []).map(({mode,pick}) => pick ? pickCard(pick,z,platform)
+          : `<article class="rr-pick rr-pick--empty"><div class="rr-purpose">${lamps[mode]}</div><p>このランプで「やや狙い目」に当たる候補は見つかりませんでした。</p></article>`).join("")
+        : z.picks.map(pick => pickCard(pick,z,platform)).join("");
+    const recommendationTabs = (z.traitSuggestions || []).length ? `<div class="rr-recommendation-mode"><span>比較するランプ</span><div class="rr-tabs rr-tabs--inline" role="group" aria-label="比較するランプ">
+      ${z.traitSuggestions.map(({mode,available})=>`<button type="button" data-recommendation-mode="${mode}" aria-pressed="${mode===recommendationMode}"${available ? "" : " disabled"}><span>${lamps[mode]}</span></button>`).join("")}
+    </div></div>` : "";
+    const pairIntro = recommendationPicks.length
+      ? `<p class="rr-pair-intro">同じランプの適正帯から、譜面全体の難しさが近く、${esc(recommendationName)}の有無が異なる2譜面を選びました。あなた向けの難しさの違いを見比べられます。</p>`
+      : "";
+    const practiceSection = practice || (multiLampTrait && z.model) || featurePairRecommendation ? `<section class="rr-section rr-next">
       <h3>${state.goal === 1 && z.target?.done ? "次の目標" : "次の選曲のヒント"}</h3>${practice ? `<p>${practice}</p>` : ""}
-      ${practiceCards}
+      ${featurePairRecommendation ? recommendationTabs + pairIntro : ""}${practiceCards}
     </section>` : "";
     const share = ["CPI:Next マイ分析レポート｜" + editions[platform], goal,
       (z.comparison || multiLampTrait ? "" : lamps[z.mode] + "：") + answer.headline,
@@ -843,7 +882,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       </header>
       <section class="rr-answer">
         <div class="rr-question">${esc(questionHeading)}</div>
-        <h2>${esc(answer.headline)}</h2><p>${answer.reason}</p>
+        <h2>${esc(answer.headline)}</h2>${answer.reason ? `<p>${answer.reason}</p>` : ""}
         ${answerBody}
         <button id="changeQuestion" class="rr-edit">別の質問を選ぶ</button>
       </section>

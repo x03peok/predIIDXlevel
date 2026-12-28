@@ -156,7 +156,7 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
     const weak = z.traits.filter(t => t.sign === "weak");
     const requested = state.goal === 3 && !state.traits.includes("?");
     const selected = requested ? z.traits.filter(t => state.traits.includes(t.name))
-      : state.goal === 3 ? weak.slice(0, 1)
+      : state.goal === 3 ? [weak.at(-1)].filter(Boolean)
       : weak.filter(t => refs.some(x => has(x, t.name)));
     const targetBefore = target ? band(pred.probability(z.model, target.raw)) : -1;
     return { target, targetBefore, stages, high, priorities, broad, refs, selected, requested };
@@ -196,8 +196,8 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
       for (const b of controls) {
         const distance = Math.abs(a.raw - b.raw);
         const contrast = a.v[k] - b.v[k];
-        // Within one 0.2 Pred interval, with at least 1 SD of contrast.
-        if (distance >= 20 || contrast < 1) continue;
+        // Compare charts in the same unadjusted 0.2 Pred band.
+        if (rawBand(a.x) !== rawBand(b.x) || contrast < 1) continue;
         let squared = 0, largest = 0, otherImpact = 0;
         for (let i = 0; i < names.length; i++) {
           if (i === k) continue;
@@ -211,7 +211,8 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
         // Don't let unrelated adjustments or the starting difficulty mask the contrast.
         if (impact && (otherImpact >= Math.abs(impact) ||
             (Math.round(a.x.adj * 100) - Math.round(b.x.adj * 100)) * impact <= 0)) continue;
-        const score = (1 + distance / 20 + Math.sqrt(squared) + otherImpact / (Math.abs(impact) || 1)) / contrast;
+        const adjustedGap = Math.abs(Math.round(a.x.adj * 100) - Math.round(b.x.adj * 100));
+        const score = distance * 100 + otherImpact * 10 + Math.sqrt(squared) - adjustedGap * 2;
         if (!best || score < best.score) best = { high:a.x, low:b.x, score };
       }
     }
@@ -266,6 +267,16 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
     if (goal === 3) {
       const pool = z.model ? [...fit, ...gentle] : fallback;
       const chosen = selected.map(t => t.name);
+      if (state.concern === "traits") {
+        const focus = selected.find(t => t.weight) || selected[0];
+        if (!z.model || !focus) return picks;
+        const pair = practicePair(unused(fit), z, focus.name);
+        if (pair) {
+          add(pair.high, "trait", { name:focus.name, paired:true, pair:true });
+          add(pair.low, "compare", { name:focus.name, pair:true });
+        }
+        return picks;
+      }
       if (state.concern === "difficulty") {
         for (const name of chosen) {
           const candidates = gentle.filter(x => has(x, name));
@@ -282,19 +293,17 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
         const exploratory = best(pool.filter(x => x.r.tags.length));
         if (exploratory) chosen.push(exploratory.r.tags[0]);
       }
-      if (z.model && state.concern === "traits") for (const name of chosen) {
-        const pair = practicePair(unused(pool), z, name);
-        if (!pair) continue;
-        add(pair.high, "trait", { name, paired:true });
-        add(pair.low, "compare", { name });
-        break;
-      }
       for (const name of chosen) {
-        if (picks.some(p => p.name === name)) continue;
-        add(best(pool.filter(x => has(x, name))), "trait", { name });
+        const candidates = pool.filter(x => has(x, name));
+        const item = best(candidates);
+        if (item) add(item, "trait", { name });
+        else {
+          const shared = picks.find(p => has(p.item,name));
+          if (shared) shared.name += "・" + name;
+        }
         if (picks.length >= 3) break;
       }
-      if (picks.length === 1) {
+      if (picks.length === 1 && chosen.length === 1) {
         const name = picks[0].name;
         add(best(pool.filter(x => has(x, name) && !x.done)), "trait", { name });
       }
@@ -386,17 +395,38 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
         }
       }
     }
-    if (state.goal === 3 && state.concern === "difficulty") {
-      const suggestions = [];
-      for (const mode of search.modes) {
+    if (state.goal === 3 && state.concern === "traits") {
+      const focus = z.selected.find(t => t.weight) || z.selected[0];
+      const suggestions = search.modes.map(mode => {
         const data = mode === z.mode ? z : readMode(profile, mode, state.answers || {});
-        if (data !== z) {
-          data.stages = [];
-          data.selected = data.traits.filter(t => state.traits.includes(t.name));
-        }
+        data.stages = [];
+        data.selected = focus ? data.traits.filter(t => t.name === focus.name) : [];
+        const picks = practice(profile, data, { ...state, lamp:mode });
+        return { mode, picks, available:!!data.model };
+      });
+      z.traitSuggestions = suggestions;
+      z.picks = suggestions.flatMap(entry => entry.picks);
+    } else if (state.goal === 3 && state.concern === "difficulty") {
+      const suggestions = [];
+      const options = search.modes.map(mode => {
+        const data = mode === z.mode ? z : readMode(profile, mode, state.answers || {});
+        return { mode, data, choices: z.selected.filter(t => data.usable.some(x => x.b === 1 && has(x,t.name))) };
+      });
+      // Try all assignments (at most 3^3) so a scarce feature gets its only available lamp.
+      const assignments = options.reduce((sets,{choices}) =>
+        sets.flatMap(set => (choices.length ? choices : [null]).map(t => [...set,t])), [[]]);
+      const coverage = set => new Set(set.filter(Boolean)).size;
+      const [assignment] = assignments.sort((a,b) => coverage(b)-coverage(a));
+      function suggest({mode,data}, trait) {
         const used = suggestions.map(entry => entry.pick?.item.r.id).filter(Boolean);
-        const pick = practice(profile, data, { ...state, lamp: mode, excludeChartIds:used })[0] || null;
-        suggestions.push({ mode, pick: pick ? { ...pick, mode } : null });
+        const pick = trait && practice(profile, {...data, stages:[], selected:[trait]},
+          {...state, lamp:mode, excludeChartIds:used})[0];
+        suggestions.push({mode, pick:pick ? {...pick,mode} : null});
+      }
+      options.forEach((option,i) => suggest(option,assignment[i]));
+      for (const trait of z.selected) {
+        const option = options.find(o => o.choices.includes(trait));
+        if (option && !assignment.includes(trait)) suggest(option,trait);
       }
       z.traitSuggestions = suggestions;
       z.picks = z.traitSuggestions.flatMap(entry => entry.pick ? [entry.pick] : []);
