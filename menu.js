@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { page: "similar", label: "類似譜面検索", href: staticPrefix + "similar.html" },
         { page: "recognition-trainer", label: "譜面認識トレーナー", href: staticPrefix + "recognition-trainer.html" },
         { page: "infinitas-packs", label: "INF楽曲パック検索", href: staticPrefix + "infinitas-packs.html" },
-        { page: "diagnosis", label: "適正診断", href: staticPrefix + "diagnosis.html" },
+        { page: "diagnosis", label: "適正診断", href: staticPrefix + "report.html?mode=simple" },
       ],
     },
     {
@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { page: "record", label: "クリアランプ登録", href: staticPrefix + "record.html" },
         { page: "mypage", label: "マイページ", href: staticPrefix + "mypage.html" },
         { page: "target", label: "マイターゲット", href: staticPrefix + "target.html" },
+        { page: "report", label: "マイ分析レポート", href: staticPrefix + "report.html" },
         { page: "settings", label: "設定", href: staticPrefix + "settings.html" },
       ],
     },
@@ -143,7 +144,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   for (const item of menuItems) {
-    item.classList.toggle("is-active", item.dataset.page === currentPage);
+    const simpleReport = currentPage === "report" && new URLSearchParams(location.search).get("mode") === "simple";
+    item.classList.toggle("is-active", item.dataset.page === (simpleReport ? "diagnosis" : currentPage));
     item.addEventListener("click", () => {
       setMenuOpen(false);
       if (item.dataset.page === "similar") return;

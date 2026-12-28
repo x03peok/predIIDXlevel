@@ -1196,7 +1196,7 @@ function targetGenerateAutoRecommendations() {
     selected.map((candidate) => [getCandidateKey(candidate), candidate]),
   );
   targetState.autoRecommendationsInitialized = true;
-  window.cpiRecommendationCache?.write(
+  if (!targetReportSettings) window.cpiRecommendationCache?.write(
     targetState.recommendationSettings,
     selected.map(candidate => ({ chartId: String(candidate.row.chart_id), goal: candidate.goal })),
     candidates.length,
@@ -1223,6 +1223,7 @@ function targetGetRetainedRecommendationCandidate(row, goal) {
 }
 
 function targetRestoreAutoRecommendations() {
+  if (targetReportSettings) return false;
   const cache = window.cpiRecommendationCache?.read(targetState.recommendationSettings, targetPlatform?.platform);
   if (!cache) return false;
   const candidates = cache.items.flatMap(({ chartId, goal }) => {
@@ -1537,6 +1538,25 @@ function targetNormalizeRecommendationCount(value) {
     : 10;
 }
 
+function targetSettingsFromReport(saved) {
+  const params = new URLSearchParams(window.location.search);
+  const goal = params.get("reportGoal");
+  const bands = (params.get("bands") || "").split(",").filter(b => targetRecommendationDifficultyValues.includes(b));
+  if (!targetGoalStatuses.some(g => g.value === goal) || !bands.length) return null;
+  const settings = targetGetDefaultRecommendationSettings();
+  settings.count = saved.count;
+  settings.targetGoals = [goal];
+  settings.difficultyReasons = bands;
+  const levels = (params.get("levels") || "").split(",").map(Number);
+  if (levels.length && levels.every(n => targetRecommendationLevelValues.includes(n))) settings.levels = levels;
+  const order = ["unregistered","no-play","failed","assisted","easy","clear","hard"];
+  settings.statuses = order.slice(0, params.get("fresh") === "1" ? 2 : order.indexOf(goal));
+  const feature = params.get("feature");
+  if (targetFeatureNames.includes(feature)) settings.featureFilters[feature].min = 1;
+  return settings;
+}
+
+let targetReportSettings = null;
 function targetReadRecommendationSettings() {
   const fallback = targetGetDefaultRecommendationSettings();
   try {
@@ -2161,8 +2181,16 @@ function targetSaveRecommendationSettings() {
     const settingsChanged = JSON.stringify(draft) !== JSON.stringify(targetState.recommendationSettings);
     const predDifferencesChanged = showPredDifferences !== targetState.recommendationPredDifferencesVisible;
     if (!settingsChanged && !predDifferencesChanged) return;
-    window.localStorage?.setItem(targetEmptyTargetGoalsConfirmedKey, draft.targetGoals.length === 0 ? "1" : "0");
-    window.localStorage?.setItem(targetRecommendationSettingsKey, JSON.stringify(draft));
+    if (targetReportSettings && settingsChanged) {
+      targetReportSettings = null;
+      const url = new URL(location.href);
+      for (const key of ["reportGoal","bands","levels","fresh","feature"]) url.searchParams.delete(key);
+      history.replaceState(history.state, "", url);
+    }
+    if (settingsChanged) {
+      window.localStorage?.setItem(targetEmptyTargetGoalsConfirmedKey, draft.targetGoals.length === 0 ? "1" : "0");
+      window.localStorage?.setItem(targetRecommendationSettingsKey, JSON.stringify(draft));
+    }
     window.localStorage?.setItem(targetRecommendationPredDifferencesVisibleKey, showPredDifferences ? "1" : "0");
     targetState.recommendationSettings = targetCloneRecommendationSettings(draft);
     targetState.recommendationPredDifferencesVisible = showPredDifferences;
@@ -2432,6 +2460,7 @@ async function targetLoadOptionMemos() {
 }
 
 function targetSyncRecommendationSettings() {
+  if (targetReportSettings) return false;
   const next = targetReadRecommendationSettings();
   if (JSON.stringify(next) === JSON.stringify(targetState.recommendationSettings)) return false;
   targetState.recommendationSettings = next;
@@ -2962,6 +2991,8 @@ async function targetInitialize() {
     targetElements.autoNotice.hidden = targetReadAutoRecommendationNoticeDismissed();
   }
   targetState.recommendationSettings = targetReadRecommendationSettings();
+  targetReportSettings = targetSettingsFromReport(targetState.recommendationSettings);
+  if (targetReportSettings) targetState.recommendationSettings = targetReportSettings;
   targetState.recommendationPredDifferencesVisible = targetReadRecommendationPredDifferencesVisible();
   targetRecommendationDraft = targetCloneRecommendationSettings(targetState.recommendationSettings);
   targetRecommendationPredDifferencesVisibleDraft = targetState.recommendationPredDifferencesVisible;

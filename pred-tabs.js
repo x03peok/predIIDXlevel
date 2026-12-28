@@ -739,6 +739,17 @@ document.addEventListener("DOMContentLoaded", () => {
       lampInputs.forEach(input => { input.checked = input.value === selection.lamp; });
     }
   } catch { /* Keep the default selection when storage is unavailable or invalid. */ }
+  if (typeof URLSearchParams === "function") {
+    const reportParams = new URLSearchParams(window.location.search);
+    const reportLamp = reportParams.get("reportLamp");
+    if (lampInputs.some(input => input.value === reportLamp)) {
+      const requestedLevels = (reportParams.get("levels") || "").split(",");
+      lampInputs.forEach(input => { input.checked = input.value === reportLamp; });
+      if (levelInputs.some(input => requestedLevels.includes(input.value))) {
+        levelInputs.forEach(input => { input.checked = requestedLevels.includes(input.value); });
+      }
+    }
+  }
   const sortButton = document.getElementById("predSummarySort");
   sortButton?.addEventListener("click", () => {
     predSummarySortDirection = predSummarySortDirection === "asc" ? "desc" : "asc";
