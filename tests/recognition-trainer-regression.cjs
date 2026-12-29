@@ -24,7 +24,7 @@ assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=86"/);
+assert.match(html, /src="recognition-trainer\.js\?v=88"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
 assert.match(html, /href="recognition-trainer\.css\?v=57"/);
 assert.doesNotMatch(html, /TOTAL SCORE|id="score"|id="scoreLabel"|id="rounds"|id="best"/);
@@ -278,7 +278,9 @@ assert.doesNotMatch(trainerJs, /TOTAL SCORE|TOTAL '\+score|g\.points|score=\(\)/
 assert.match(trainerJs, /let size=64\.5,str='HAPPY '\+combo;ctx\.font=`italic 900 \$\{size\}px Arial`/);
 assert.match(trainerJs, /let x=W\/2;ctx\.strokeText\(str,x,L\*\.66\)/);
 assert.doesNotMatch(trainerJs, /measureText\(str\)|size\*326\/width/);
-assert.match(trainerJs, /let ahead=clamp\(num\('ahead'\),0,green\);\$\('ahead'\)\.max=green/);
+assert.match(trainerJs, /let aheadMin=binary\(\)\?30:0,ahead=clamp\(num\('ahead'\),aheadMin,green\);\$\('ahead'\)\.min=aheadMin;\$\('ahead'\)\.max=green/);
+assert.match(trainerJs, /ids\.forEach\(id=>\{const field=\$\(id\);field\.addEventListener\('change'/);
+assert.doesNotMatch(trainerJs, /event=id==='ahead'\?'input':'change'/, "number settings should not be normalized during each keystroke");
 assert.match(trainerJs, /aheadMs:visible\*ahead\/green/);
 assert.match(trainerJs, /let y=L\*\(1-cfg\.ahead\/cfg\.green\)/);
 assert.match(trainerJs, /L=laneArea;H=laneArea\+3/);
@@ -471,7 +473,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTraining
 assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("bpm", 400, 2, { rank: 0, dist: 0, partial: false }))), { bpm: 400, mean: 2 }, "BPM remains within the configured maximum");
 assert.deepEqual(JSON.parse(JSON.stringify(autoDifficultyContext.advanceTrainingDifficulty("presses", 150, 4, { rank: 0, dist: 0, partial: false }))), { bpm: 150, mean: 4 }, "simultaneous-note count remains within the configured maximum");
 const readFields = {
-  green: { value: "3" }, laneArea: { value: "3" }, field: { height: 403 }, ahead: { value: "180", max: "1000" },
+  green: { value: "3" }, laneArea: { value: "3" }, field: { height: 403 }, ahead: { value: "180", min: "0", max: "1000" }, answerType: { value: "keys" },
   bpm: { value: "150" }, mean: { value: "2" }, division: { value: "16" }, minRepeat: { value: "current8" }, side: { value: "1" },
   scratch: { value: "1" }, fade: { value: "1" }, empty: { value: "0.1" },
   judge: { value: "blink" }, autoDifficulty: { value: "none" }, feedback: { value: "1" }, rho: { value: "0.35" }, shift: { value: "0.5" },
@@ -480,7 +482,7 @@ const readStart = trainerJs.indexOf("function read(){");
 const readEnd = trainerJs.indexOf("\nconst bestKey", readStart);
 assert.ok(readStart >= 0 && readEnd > readStart, "trainer input normalization is present");
 const readContext = vm.createContext({
-  mode: "normal", L: 407, H: 410, stage: () => 1, difficulty: () => ({ bpm: 150, mean: 2, interval: 100, minRepeat: 125 }),
+  mode: "normal", L: 407, H: 410, stage: () => 1, difficulty: () => ({ bpm: 150, mean: 2, interval: 100, minRepeat: 125 }), binary: () => readFields.answerType.value === "binary",
   num: id => Number(readFields[id].value), $: id => readFields[id], clamp: (value, min, max) => Math.max(min, Math.min(max, value)),
   minRepeatFor: (value, bpm) => value === "current8" ? 30000 / bpm : value === "current16" ? 15000 / bpm : Number(value), normalizeMean: autoDifficultyContext.normalizeMean,
 });
@@ -491,6 +493,14 @@ assert.equal(readContext.read().laneArea, 150, "lane display area below minimum 
 assert.equal(readFields.laneArea.value, 150, "clamped lane display area is reflected in the input");
 assert.equal(readContext.read().bpm, 150, "the detailed-option BPM is used directly as the training baseline");
 assert.equal(readContext.read().mean, 2, "the detailed-option simultaneous-note count is used directly as the training baseline");
+readFields.answerType.value = "binary";
+readFields.ahead.value = "0";
+assert.equal(readContext.read().ahead, 30, "binary mode clamps the eye position to its 30-unit minimum");
+assert.equal(readFields.ahead.min, 30, "binary mode exposes the eye-position minimum in the input");
+readFields.answerType.value = "keys";
+readFields.ahead.value = "0";
+assert.equal(readContext.read().ahead, 0, "placement mode restores the eye-position minimum to zero");
+assert.equal(readFields.ahead.min, 0, "placement mode restores the input minimum to zero");
 readFields.mean.value = "2.345";
 assert.equal(readContext.read().mean, 2.35, "the third decimal place is rounded during settings normalization");
 assert.equal(readFields.mean.value, "2.35");

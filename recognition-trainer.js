@@ -69,7 +69,7 @@ function trainingSettingsForChallenge(stageNumber){let d=difficulty(stageNumber)
 function read(){
 let ch=mode==='challenge',d=difficulty(stage()),bpm=ch?d.bpm:clamp(num('bpm')||150,60,400),mean=ch?d.mean:normalizeMean($('mean').value),division=ch?16:num('division');
 if(!ch)$('mean').value=String(mean);
-let green=clamp(num('green')||300,150,1000),laneArea=clamp(num('laneArea')||400,150,800),visible=green/600*1000;L=laneArea;H=laneArea+3;$('green').value=green;$('laneArea').value=laneArea;if($('field').height!==H)$('field').height=H;let ahead=clamp(num('ahead'),0,green);$('ahead').max=green;$('ahead').value=ahead;return {bpm,mean,division,minRepeat:ch?d.minRepeat:minRepeatFor($('minRepeat').value,bpm),green,laneArea,visible,ahead,aheadMs:visible*ahead/green,side:num('side'),scratch:ch?true:num('scratch')===1,guide:2000,fade:ch?1000:num('fade')*1000,minimum:2000,empty:ch?.1:num('empty'),judge:$('judge').value,feedback:ch?true:num('feedback')===1,interval:ch?d.interval:240000/(bpm*division),rho:division>=16?(ch?.35:num('rho')):0,shift:ch?.5:num('shift')}}
+let green=clamp(num('green')||300,150,1000),laneArea=clamp(num('laneArea')||400,150,800),visible=green/600*1000;L=laneArea;H=laneArea+3;$('green').value=green;$('laneArea').value=laneArea;if($('field').height!==H)$('field').height=H;let aheadMin=binary()?30:0,ahead=clamp(num('ahead'),aheadMin,green);$('ahead').min=aheadMin;$('ahead').max=green;$('ahead').value=ahead;return {bpm,mean,division,minRepeat:ch?d.minRepeat:minRepeatFor($('minRepeat').value,bpm),green,laneArea,visible,ahead,aheadMs:visible*ahead/green,side:num('side'),scratch:ch?true:num('scratch')===1,guide:2000,fade:ch?1000:num('fade')*1000,minimum:2000,empty:ch?.1:num('empty'),judge:$('judge').value,feedback:ch?true:num('feedback')===1,interval:ch?d.interval:240000/(bpm*division),rho:division>=16?(ch?.35:num('rho')):0,shift:ch?.5:num('shift')}}
 const bestKey=()=> (binary()?'binary|':'')+(mode==='challenge'?['side','green','judge','laneArea','ahead']:ids).map(k=>$(k).value).join('|');
 function syncSideToggle(){const value=$('side').value,lock=locked();$('fields').querySelectorAll('[data-side-value]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.sideValue===value));button.disabled=lock})}
 const recognitionTrainerStorageKey='cpi-next-recognition-trainer:v1';
@@ -230,7 +230,7 @@ function showTrainerHelp(manual=false){
 }
 $('trainerHelpLink').onclick=()=>showTrainerHelp(true);
 $('reset').onclick=()=>{records=[];life=maxLives();abort()};
-ids.forEach(id=>{const field=$(id),event=id==='ahead'?'input':'change';field.addEventListener(event,()=>{if(!locked()){if(id==='answerType'&&mode==='challenge')life=maxLives();setup();draw([],1);stats()}});field.addEventListener('change',saveTrainerState)});
+ids.forEach(id=>{const field=$(id);field.addEventListener('change',()=>{if(!locked()){if(id==='answerType'&&mode==='challenge')life=maxLives();setup();draw([],1);stats()}});field.addEventListener('change',saveTrainerState)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(phase==='running'||phase==='countdown'))abort()});
 window.addEventListener('resize',()=>{if(phase==='feedback'||phase==='complete'){positionActionButton(feedbackTargets);positionResult(feedbackTargets)}});
 setup();saveTrainerState();draw([],1);stats();openDebugResultFromUrl();
