@@ -133,12 +133,29 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
     };
   }
 
-  function goalsFor(z, state, course) {
+  function referenceItem(row, z) {
+    if (!row) return null;
+    const r = {
+      ...row,
+      id: String(row.id ?? row.chart_id),
+      chart_id: String(row.chart_id ?? row.id),
+      tags: row.tags || String(row.features || "").split("、").map(baseName).filter(name => names.includes(name)),
+      playable: row.playable || row.platforms || [],
+    };
+    const raw = row.pred?.[z.mode] ?? row[z.mode];
+    const adj = z.model && Number.isFinite(raw) ? pred.adjustPred(raw, vector(r, z.mode), z.deltas) : null;
+    const probability = pred.probability(z.model, adj);
+    return { r, st: "unregistered", raw, adj, probability, b: band(probability), played: false, done: false, referenceOnly: true };
+  }
+
+  function goalsFor(z, state, course, referenceRows) {
     const target = z.items.find(x => x.r.id === state.chart);
     // Stage Pred is a course benchmark, never a chart to adjust for the player.
     const limit = z.ranges[2]?.max;
+    const chartById = new Map(referenceRows.map(row => [String(row.id ?? row.chart_id), row]));
     const stages = course.map(c => {
-      const x = z.items.find(item => item.r.id === String(c.chart_id));
+      const id = String(c.chart_id);
+      const x = z.items.find(item => item.r.id === id) || referenceItem(chartById.get(id), z);
       const benchmark = Number(c.pred) > 0 && Number.isFinite(+c.pred) ? +c.pred : null;
       const adjustment = Number.isFinite(x?.adj) && Number.isFinite(x.raw)
         ? Math.round(x.adj * 100) - Math.round(x.raw * 100) : null;
@@ -173,7 +190,10 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
     for (const version of versions(profile.platform)) {
       for (const [direction, referencePred] of references) {
         if (!Number.isFinite(referencePred)) continue;
-        const hits = search.search(profile.rows, featureData, ref.r, {
+        // The exam chart may belong to another platform. Keep it as the reference,
+        // while search.search filters candidate charts to the practice platform.
+        const base = stage ? { ...ref.r, platforms: [version] } : ref.r;
+        const hits = search.search(profile.rows, featureData, base, {
           platform: version, baseMode: z.mode, targetMode: z.mode, direction, referencePred, levels, featureWeight,
         });
         for (const hit of hits) {
@@ -290,8 +310,11 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
         return picks;
       }
       if (!chosen.length) {
-        const exploratory = best(pool.filter(x => x.r.tags.length));
-        if (exploratory) chosen.push(exploratory.r.tags[0]);
+        const first = best(pool);
+        add(first, "fit");
+        const differentLevel = pool.filter(x => x.r.level !== first?.r.level);
+        add(best(differentLevel) || best(pool), "variety");
+        return picks;
       }
       for (const name of chosen) {
         const candidates = pool.filter(x => has(x, name));
@@ -314,7 +337,7 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
       return [{ item: target, purpose: "target" }];
     }
     const scores = z.refs.map(ref => similarScores(profile, z, ref));
-    function addRelated(index, candidates, purpose, aim, step) {
+    function addRelated(index, candidates, purpose, aim, step, horizon) {
       const ref = z.refs[index];
       const score = x => scores[index].get(x.r.id) ?? Infinity;
       const shared = x => ref.r.tags.filter(name => has(x, name));
@@ -327,7 +350,7 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
       const item = related[0];
       if (item) add(item, purpose, {
         shared: shared(item), similar: Number.isFinite(score(item)),
-        stage: stages.find(t => t.x === ref)?.c.stage, step,
+        stage: stages.find(t => t.x === ref)?.c.stage, step, horizon,
       });
     }
     if (goal === 1) {
@@ -347,38 +370,38 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
       const midpoint = z.model ? (z.ranges[2].min + limit) / 2 : null;
       for (const [index, ref] of z.refs.entries()) {
         const stage = stages.find(t => t.x === ref);
-        if (!picks.length || !stage.high) addRelated(index, pool, "stage", midpoint, z.model ? "今の適正付近" : "参考候補");
-        if (!picks.length && stage.high) add(best(fit) || best(pool), "fit");
+        if (!picks.length || !stage.high) addRelated(index, pool, "stage", midpoint, z.model ? "今の適正付近" : "参考候補", "current");
+        if (!picks.length && stage.high) add(best(fit) || best(pool), "fit", { horizon: "current" });
         if (stage.high && picks.length && picks.length < 3) {
           const [low,high] = search.bands.same;
           const between = z.usable.filter(x => x.adj > limit && x.adj < stage.benchmark + low);
-          addRelated(index, between, "stage", (limit + stage.benchmark)/2, "中間ステップ");
+          addRelated(index, between, "stage", (limit + stage.benchmark)/2, "段位曲より易しめ", "future");
           if (picks.length < 3) {
             const around = z.usable.filter(x => x.adj > limit && x.adj >= stage.benchmark + low && x.adj <= stage.benchmark + high);
-            addRelated(index, around, "stage", stage.benchmark, "Stage適正付近");
+            addRelated(index, around, "stage", stage.benchmark, "Stage適正付近", "future");
           }
         }
         if (picks.length >= 3) break;
       }
       if (!picks.length || (z.broad && picks.length < 2)) {
-        if (!picks.length) add(best(pool), z.model ? "fit" : "level");
+        if (!picks.length) add(best(pool), z.model ? "fit" : "level", { horizon: "current" });
         const others = pool.filter(x => x.r.tags.some(t => !picks[0]?.item.r.tags.includes(t)));
-        add(best(others) || best(pool), z.model ? "variety" : "level");
+        add(best(others) || best(pool), z.model ? "variety" : "level", { horizon: "current" });
       }
-      const order = p => p.step === "Stage適正付近" ? 2 : p.step === "中間ステップ" ? 1 : 0;
+      const order = p => p.step === "Stage適正付近" ? 2 : p.step === "段位曲より易しめ" ? 1 : 0;
       picks.sort((a,b) => order(a)-order(b) || a.item.adj-b.item.adj);
     }
     return picks;
   }
 
-  function build(profile, state, course = []) {
+  function build(profile, state, course = [], referenceRows = profile.rows) {
     const z = readMode(profile, state.lamp, state.answers || {});
     if (state.goal === 2) {
       const analysis = profile.analyze(profile.records);
       z.courseRanges = search.modes.map(mode => [mode, mode === z.mode ? z.ranges[2]
         : pred.probabilityRange(analysis.modelsByMode[mode], analysis.boundsByMode[mode])]);
     }
-    Object.assign(z, goalsFor(z, state, course));
+    Object.assign(z, goalsFor(z, state, course, referenceRows));
     if (state.concern === "example" && z.model) {
       const best = z.played.filter(x=>x.done).sort((a,b)=>b.raw-a.raw)[0];
       const low = z.played.filter(x=>!x.done && Number.isFinite(x.raw) && Number.isFinite(x.adj))

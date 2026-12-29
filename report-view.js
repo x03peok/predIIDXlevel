@@ -256,9 +256,10 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       const gentle = key === "difficulty";
       const notes = missing.length ? [missing.map(t=>t.name).join("・")+"は該当する候補がありません。"] : [];
       if (key === "auto") notes.push(...z.selected.map(traitVerdict));
-      return {headline: !picks.length ? "条件に合う練習曲がありません。" : gentle ? "「やや狙い目」レベルがおすすめです。" :
+      return {headline: !picks.length ? "条件に合う練習曲がありません。" : gentle ? "各ランプの「やや狙い目」から練習例を示します。" :
         lamps[z.mode]+"なら、"+picks.map(p=>p.name).join("・")+"の練習におすすめの曲はこちらです。",
-        reason:notes.join("<br>"), visual:gentle ? "missing" : "picks"};
+        reason:[gentle ? "選んだ特徴を含む候補をランプ別に表示しています。特徴ごとに最適なランプを判定したものではありません。" : "",...notes].filter(Boolean).join("<br>"),
+        visual:gentle ? "missing" : "picks"};
     }
     if (key === "advance") return advance(z);
     if (key === "fill") return fill(z);
@@ -337,10 +338,9 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       return `<span class="feature-chip feature-chip--plus-${strength}">${esc(f)}</span>`;
     }).join("");
     const goal = mode && !x.done ? ` → ${goalChip(mode)}` : review && x.done ? "（復習）" : "";
-    return `<div class="rr-chart-meta">
-      <span class="rr-status-line">${statusChip(x.st)}${goal}</span>
-      ${metrics ? `<span>${metrics}</span>` : ""}
-    </div>${chips ? `<div class="rr-features">${chips}</div>` : ""}`;
+    const statusLine = x.referenceOnly ? "" : `<span class="rr-status-line">${statusChip(x.st)}${goal}</span>`;
+    const meta = statusLine || metrics ? `<div class="rr-chart-meta">${statusLine}${metrics ? `<span>${metrics}</span>` : ""}</div>` : "";
+    return `${meta}${chips ? `<div class="rr-features">${chips}</div>` : ""}`;
   }
 
   function updateGraph(rows) {
@@ -654,6 +654,14 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     if (state.goal === 3 && state.concern === "difficulty") return picks.length
       ? ""
       : "選んだ苦手な特徴を含み、「やや狙い目」に当たる譜面は見つかりませんでした。別の質問や特徴を選ぶと、候補が変わることがあります。";
+    if (state.goal === 3 && !z.selected.length) {
+      if (!picks.length) return z.traits.some(t => t.weight > 1)
+        ? "登録された実績では、特定の苦手傾向は見つかっていません。譜面傾向を絞らず、適正帯から練習候補を探せます。"
+        : "譜面傾向を判断する記録はまだ十分ではありません。プレイ結果が増えると、比較しやすくなります。";
+      return z.traits.some(t => t.weight > 1)
+        ? "特定の苦手傾向には絞らず、適正帯から幅広く練習候補を選びました。"
+        : "譜面傾向を判断する記録はまだ十分ではないため、適正帯から一般的な候補を選びました。";
+    }
     if (!picks.length) return state.goal === 3
       ? "指定した特徴を持つ譜面が今の練習範囲にありません。ランプや特徴を変えると、候補が見つかることがあります。"
       : "条件に合う練習曲がありません。選んだ環境や登録状況によって、候補は変わります。";
@@ -677,6 +685,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         : "目標曲に近い候補がないため、今の実力に近い曲から選んでいます。";
     }
     if (state.goal === 2) {
+      if (picks.some(p => p.horizon === "future")) return "今すぐ取り組みやすい候補と、段位曲に近づくための将来候補を分けています。";
       if (picks.some(p => p.purpose === "stage")) return "課題曲に似た譜面を、普段のEASYでの得意・苦手を考慮して選びました。" +
         (picks.some(p => p.step === "Stage適正付近") ? "課題曲に近い難しさの曲は、目標の難易度で手応えを確かめる候補です。" : "");
       return "特定の課題曲に絞らず、幅広く練習したいときの候補です。";
@@ -847,13 +856,20 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     const recommendationPicks = recommendationEntry?.picks || [];
     const recommendationName = z.selected?.find(t => t.weight)?.name || z.selected?.[0]?.name || "";
     const practice = featurePairRecommendation || answer.visual === "picks" || (multiLampTrait && !z.model) ? "" : plan(z, state);
+    const stagePracticeGroups = state.goal === 2 ? [
+      ["今すぐの練習候補", z.picks.filter(pick => pick.horizon !== "future")],
+      ["将来の目標候補", z.picks.filter(pick => pick.horizon === "future")],
+    ].filter(([,picks]) => picks.length).map(([label,picks]) => `<div class="rr-stage-picks-group">
+      <div class="rr-section-meta">${label}</div>${picks.map(pick => pickCard(pick,z,platform)).join("")}</div>`).join("") : "";
     const practiceCards = featurePairRecommendation
       ? recommendationPicks.length
         ? recommendationPicks.map(pick => pickCard({ ...pick, mode:recommendationMode },z,platform,false)).join("")
         : `<article class="rr-pick rr-pick--empty"><p>${recommendationName ? `「${esc(recommendationName)}」の有無で比べられる譜面は` : "比較できる譜面ペアは"}、${lamps[recommendationMode]}の適正帯では見つかりませんでした。別のランプを選ぶと候補が見つかる場合があります。</p></article>`
       : multiLampTrait
-        ? (z.traitSuggestions || []).map(({mode,pick}) => pick ? pickCard(pick,z,platform)
+        ? `<p class="rr-caption rr-multilamp-note">各ランプでの練習例です。特徴ごとに最適なランプを判定したものではなく、該当する「やや狙い目」の候補を分けて表示しています。</p>` +
+          (z.traitSuggestions || []).map(({mode,pick}) => pick ? pickCard(pick,z,platform)
           : `<article class="rr-pick rr-pick--empty"><div class="rr-purpose">${lamps[mode]}</div><p>このランプで「やや狙い目」に当たる候補は見つかりませんでした。</p></article>`).join("")
+      : state.goal === 2 ? stagePracticeGroups
         : z.picks.map(pick => pickCard(pick,z,platform)).join("");
     const recommendationTabs = (z.traitSuggestions || []).length ? `<div class="rr-recommendation-mode"><span>比較するランプ</span><div class="rr-tabs rr-tabs--inline" role="group" aria-label="比較するランプ">
       ${z.traitSuggestions.map(({mode,available})=>`<button type="button" data-recommendation-mode="${mode}" aria-pressed="${mode===recommendationMode}"${available ? "" : " disabled"}><span>${lamps[mode]}</span></button>`).join("")}
@@ -893,7 +909,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         <a class="action" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(share)}">Xで共有</a></details>
       <footer class="rr-footer">
         <button class="action" id="saveReport">この分析を保存する</button>
-        <p class="rr-caption" id="saveNotice" role="status">このブラウザに分析条件を1件保存できます。</p>
+        <p class="rr-caption" id="saveNotice" role="status">簡易分析と詳細レポートは別々に保存されます。</p>
         <button class="rr-refresh" id="refresh">最新のランプで再分析</button>
         ${state.simple ? '<p class="rr-caption">分析を保存してからランプを登録すると、同じ目標で詳しく分析できます。</p>' : ""}
         ${state.simple || !z.model ? `<div class="rr-register">${register}</div>` : ""}
@@ -935,7 +951,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       <footer class="rr-footer">
         <button class="action" id="moreAnswers">回答を追加して精度を高める</button>
         <button class="rr-refresh" id="saveReport">この分析を保存する</button>
-        <p class="rr-caption" id="saveNotice" role="status">回答は正式なクリアランプには登録されません。</p>
+        <p class="rr-caption" id="saveNotice" role="status">回答は正式なクリアランプには登録されません。簡易分析は詳細レポートと別に保存されます。</p>
         <button class="back" id="refresh">最新のランプで再分析</button>
         <button class="back" id="erase">分析をはじめからやり直す</button>
       </footer></div>`;

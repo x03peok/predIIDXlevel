@@ -1,0 +1,144 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { test } = require("node:test");
+
+const root = path.resolve(__dirname, "..");
+const featureNames = ["同時押し", "BPM変化"];
+const modes = ["easy", "normal", "hard"];
+const calls = [];
+const featureData = {
+  features: featureNames,
+  modes,
+  charts: {
+    "1": [[0, 0], [0, 0], [0, 0]],
+    "2": [[0, 2], [0, 2], [0, 2]],
+    "3": [[2, 0], [2, 0], [2, 0]],
+    "4": [[2, 2], [2, 2], [2, 2]],
+    "5": [[0, 2], [0, 2], [0, 2]],
+    "6": [[0, 2], [0, 2], [0, 2]],
+    "7": [[0, 2], [0, 2], [0, 2]],
+    "99": [[0, 2], [0, 2], [0, 2]],
+  },
+};
+const model = { intercept: 0, slope: 1, center: 10, scale: 1 };
+const prediction = {
+  featureVector(row, mode, names) {
+    const values = featureData.charts[String(row.chart_id)]?.[modes.indexOf(mode)] || [];
+    return names.map(name => values[featureNames.indexOf(name)] || 0);
+  },
+  adjustPred(raw, values, deltas) {
+    return raw + values.reduce((sum, value, index) => sum + value * (deltas[index] || 0), 0);
+  },
+  probability(_model, value) { return 1 / (1 + Math.exp(value - 10)); },
+  probabilityRange() { return { min: 9.8, max: 10.2 }; },
+};
+const search = {
+  modes,
+  bands: { same: [-0.2, 0.2], easier: [-1, -0.2] },
+  search(charts, _data, base, options) {
+    calls.push({ ids: charts.map(chart => chart.id), base, options });
+    return [];
+  },
+};
+const context = { window: {
+  cpiPrediction: prediction,
+  cpiSimilarSearch: search,
+  __FEATURE_DATA__: featureData,
+} };
+vm.runInNewContext(fs.readFileSync(path.join(root, "report-analysis.js"), "utf8"), context);
+const analysis = context.window.cpiReportAnalysis;
+
+function makeRow(id, platform, tags, level = 11, raw = 10) {
+  return {
+    id: String(id), chart_id: String(id), title: `Chart ${id}`, difficulty: "A", level,
+    platforms: [platform], playable: [platform], tags,
+    features: tags.length ? tags.join("、") : "特徴なし",
+    pred: { easy: raw, normal: raw, hard: raw },
+  };
+}
+
+function makeProfile(rows, platform) {
+  const records = new Map(rows.map(row => [row.id, { status: "easy" }]));
+  return {
+    rows, records, platform,
+    analyze() {
+      return {
+        modelsByMode: Object.fromEntries(modes.map(mode => [mode, model])),
+        boundsByMode: Object.fromEntries(modes.map(mode => [mode, { min: 8, max: 12 }])),
+        deltas: [0, 0],
+      };
+    },
+  };
+}
+
+test("rank-stage reference charts remain available across practice-platform filtering", () => {
+  calls.length = 0;
+  const practiceRows = [makeRow(1, "inf", ["同時押し"])];
+  const acStage = makeRow(2, "ac", ["BPM変化"]);
+  const profile = makeProfile(practiceRows, "inf");
+  const state = {
+    goal: 2, concern: "distance", lamp: "easy", exam: "ac", rank: "十段",
+    chart: "", stages: [], targets: ["?"], traits: ["?"], answers: {},
+  };
+  const z = analysis.build(profile, state, [{
+    chart_id: "2", stage: "FINAL", pred: 10.8, level: 11, title: acStage.title, difficulty: "A",
+  }], [...practiceRows, acStage]);
+
+  assert.equal(z.stages[0].x.r.id, "2");
+  assert.deepEqual(Array.from(z.stages[0].x.r.tags), ["BPM変化"]);
+  assert.equal(z.stages[0].x.referenceOnly, true);
+  assert.ok(calls.some(call => call.base.id === "2" && call.options.platform === "inf"));
+  assert.ok(calls.every(call => call.ids.every(id => practiceRows.some(row => row.id === id))));
+});
+
+test("rank practice distinguishes current-band picks from future stage-level picks", () => {
+  calls.length = 0;
+  const practiceRows = [
+    makeRow(5, "inf", ["BPM変化"], 11, 10),
+    makeRow(6, "inf", ["BPM変化"], 11, 10.9),
+    makeRow(7, "inf", ["BPM変化"], 11, 12),
+  ];
+  const acStage = makeRow(99, "ac", ["BPM変化"], 11, 12);
+  const profile = makeProfile(practiceRows, "inf");
+  const state = {
+    goal: 2, concern: "distance", lamp: "easy", exam: "ac", rank: "十段",
+    chart: "", stages: [], targets: ["?"], traits: ["?"], answers: {},
+  };
+  const z = analysis.build(profile, state, [{
+    chart_id: "99", stage: "FINAL", pred: 12, level: 11, title: acStage.title, difficulty: "A",
+  }], [...practiceRows, acStage]);
+
+  assert.deepEqual(Array.from(z.picks, pick => pick.item.r.id), ["5", "6", "7"]);
+  assert.deepEqual(Array.from(z.picks, pick => pick.horizon), ["current", "future", "future"]);
+  assert.deepEqual(Array.from(z.picks, pick => pick.step), ["今の適正付近", "段位曲より易しめ", "Stage適正付近"]);
+});
+
+test("no detected weakness yields general practice picks without inventing a feature focus", () => {
+  calls.length = 0;
+  const rows = [
+    makeRow(1, "inf", ["同時押し"]), makeRow(2, "inf", ["同時押し"]),
+    makeRow(3, "inf", ["BPM変化"]), makeRow(4, "inf", ["BPM変化"]),
+  ];
+  const profile = makeProfile(rows, "inf");
+  const state = {
+    goal: 3, concern: "practice", lamp: "easy", exam: "inf", rank: "", stages: [],
+    targets: ["?"], traits: ["?"], answers: {},
+  };
+  const z = analysis.build(profile, state);
+
+  assert.equal(z.selected.length, 0);
+  assert.equal(z.picks.length, 2);
+  assert.deepEqual(Array.from(z.picks, pick => pick.purpose), ["fit", "variety"]);
+  assert.ok(z.picks.every(pick => pick.name === undefined));
+});
+
+test("multi-feature difficulty examples explain that lamp assignments are not a suitability verdict", () => {
+  const view = fs.readFileSync(path.join(root, "report-view.js"), "utf8");
+  assert.match(view, /各ランプの「やや狙い目」から練習例を示します/);
+  assert.match(view, /特徴ごとに最適なランプを判定したものではありません/);
+  assert.match(view, /各ランプでの練習例です/);
+});

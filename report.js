@@ -47,18 +47,17 @@ const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replac
 const title = r => "☆"+r.level+" "+esc(r.title)+" ["+core.labels[r.difficulty]+"]";
 const reportView = window.cpiCreateReportView({ lamps, editions, core, esc });
 let platform, state, rows, records, profiles;
-const savedKey = "cpi-next-report-saved-v1";
-const simpleEntry = new URLSearchParams(location.search).get("mode") === "simple";
-function savedReport(){
-  try { return localStorage.getItem(savedKey); }
+let simpleEntry = new URLSearchParams(location.search).get("mode") === "simple";
+function savedReport(simple = state?.simple ?? simpleEntry){
+  try { return window.cpiReportStorage.read(simple); }
   catch { return null; }
 }
 function restoreReport(){
   try {
-    const saved = JSON.parse(savedReport());
+    const saved = JSON.parse(savedReport(simpleEntry));
     if (!saved || !["ac","inf","both"].includes(saved.platform)) return false;
     const s = saved.state;
-    if (s?.step !== "report" || (!s.simple && (!Number.isInteger(s.goal) || !goals[s.goal])) ||
+    if (Boolean(s?.simple) !== simpleEntry || s?.step !== "report" || (!s.simple && (!Number.isInteger(s.goal) || !goals[s.goal])) ||
         !["ac","inf"].includes(s.exam) || (s.goal === 2 && !ranks.includes(s.rank)) ||
         !core.modes.includes(s.lamp) || !Array.isArray(s.targets) ||
         !s.targets.length || !s.targets.every(t => t === "?" || core.modes.includes(t)) ||
@@ -147,7 +146,13 @@ function render(){
       ${alternatives.map(v => `<button class="action" data-analysis-platform="${v}">${editions[v]}のデータで詳細分析する</button>`).join("")}
       <a class="pick" href="${registration}">クリアランプを追加登録する</a>
       <button class="pick" id="quick">簡易分析を始める</button>`, "ready");
-    view.querySelector("#quick").onclick=()=>openPlatform(platform,false,true);
+    view.querySelector("#quick").onclick=()=>{
+      simpleEntry = true;
+      const url = new URL(location.href);
+      url.searchParams.set("mode", "simple");
+      history.replaceState(history.state, "", url);
+      openPlatform(platform,false,true);
+    };
     view.querySelectorAll("[data-analysis-platform]").forEach(button => {
       button.onclick = () => openPlatform(button.dataset.analysisPlatform);
     });
@@ -405,7 +410,7 @@ async function preflight() {
     console.error(error);
     profiles = null;
   }
-  if (profiles && !simpleEntry && restoreReport()) return;
+  if (profiles && restoreReport()) return;
   state = {step:"ready"};
   render();
 }
@@ -574,7 +579,7 @@ function report() {
     }
     state.lamp = available.includes("normal") ? "normal" : available[0] || state.lamp;
   }
-  const z = analysisCore.build(profile, state, state.goal === 2 ? course() : []);
+  const z = analysisCore.build(profile, state, state.goal === 2 ? course() : [], catalog);
   const current = ranges.find(entry => entry[0] === state.lamp);
   if (current) current[1] = z.ranges[2];
   display(reportView.render({
@@ -627,19 +632,20 @@ function bindReport(){
     saveButton.textContent = "保存済み";
     notice.textContent = "次回はこの条件で、最新のランプを使って分析します。";
   };
-  const previous = savedReport();
+  const simple = Boolean(state.simple);
+  const previous = savedReport(simple);
   if (previous === snapshot) markSaved();
   else if (previous) notice.textContent = "保存すると前回の分析を上書きします。";
   saveButton.onclick = () => {
     try {
-      localStorage.setItem(savedKey, snapshot);
+      window.cpiReportStorage.write(simple, snapshot);
       markSaved();
     } catch { notice.textContent = "このブラウザに保存できませんでした。"; }
   };
   view.querySelector("#erase").onclick = () => {
-    if (savedReport()) {
+    if (savedReport(simple)) {
       if (!confirm("保存した分析を削除して、はじめからやり直しますか？クリアランプは残ります。")) return;
-      try { localStorage.removeItem(savedKey); }
+      try { window.cpiReportStorage.remove(simple); }
       catch { notice.textContent = "保存した分析を削除できませんでした。"; return; }
     }
     preflight();

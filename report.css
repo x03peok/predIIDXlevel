@@ -435,6 +435,9 @@ body[data-page="report"] .app{max-width:760px}
 #coach .rr-next .rr-pick:last-child{padding-bottom:10px;border:1px solid var(--rule)}
 #coach .rr-next .rr-pick__top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 #coach .rr-next .rr-pick__top .rr-purpose{min-width:0;margin:0}
+#coach .rr-stage-picks-group + .rr-stage-picks-group{margin-top:12px;padding-top:9px;border-top:1px solid var(--rule)}
+#coach .rr-stage-picks-group>.rr-section-meta{margin:2px 0 5px;color:var(--tone)}
+#coach .rr-multilamp-note{margin:0 0 5px}
 #coach .rr-next .rr-pick-heading{align-items:flex-start;gap:8px}
 #coach .rr-next .rr-pick-heading .rr-chart{flex:1 1 auto}
 #coach .rr-next .rr-pick-level{flex:none;color:var(--quiet);font-size:.82rem;font-weight:750;white-space:nowrap}
