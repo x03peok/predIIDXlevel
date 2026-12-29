@@ -28,9 +28,9 @@
   <script defer src="analytics.js?v=20261013-1"></script>
   <link rel="stylesheet" href="styles.css?v=20261214-1">
   <link rel="stylesheet" href="menu.css?v=20261216-1">
-  <link rel="stylesheet" href="recognition-trainer.css?v=51">
+  <link rel="stylesheet" href="recognition-trainer.css?v=57">
   <script defer src="menu.js?v=20261223-2"></script>
-  <script defer src="recognition-trainer.js?v=71"></script>
+  <script defer src="recognition-trainer.js?v=86"></script>
 </head>
 <body data-page="recognition-trainer">
   <main class="recognition-trainer-page">
@@ -46,7 +46,7 @@
         <button id="challenge" type="button" style="flex:1" aria-pressed="true">CHALLENGE</button>
         <button id="normal" type="button" style="flex:1" aria-pressed="false">TRAINING</button>
       </div>
-      <div class="recognition-trainer-options__title">オプション</div>
+      <div class="recognition-trainer-options__title">オプション<button type="button" id="trainerHelpLink" aria-haspopup="dialog">遊び方を確認する</button></div>
       <div class="recognition-trainer-options">
       <div class="grid" id="fields">
       </div>
@@ -80,9 +80,17 @@
         </div>
       </div>
       <div id="keys" aria-label="鍵盤配置の回答"></div>
+        <div id="binaryControls" hidden>
+          <div id="binaryReview" aria-live="polite"></div>
+          <div id="binaryChoices" hidden>
+            <button type="button" id="samePattern">○ 同じ</button>
+            <button type="button" id="differentPattern">× 違う</button>
+          </div>
+        </div>
     </div>
     <section id="challengeResult" class="recognition-trainer-challenge-result" aria-labelledby="challengeResultTitle" tabindex="-1" hidden>
       <h2 id="challengeResultTitle">CHALLENGE RESULT</h2>
+      <p id="challengeResultAnswerType" class="recognition-trainer-challenge-result__answer-type">回答形式：○×判定</p>
       <p id="challengeNewBest" class="recognition-trainer-challenge-result__new-best" hidden>NEW BEST!</p>
       <div class="recognition-trainer-challenge-result__score">
         <p>最終完全正解STAGE</p>
@@ -111,5 +119,22 @@
       <a class="recognition-trainer-challenge-result__home" href="https://cpi-next.com/">CPI:Next</a>
     </section>
   </main>
+  <dialog id="trainerHelp" aria-labelledby="trainerHelpTitle">
+    <h2 id="trainerHelpTitle">IIDX風 譜面認識トレーナーの遊び方</h2>
+    <p class="trainer-help__intro">目線を固定して同時押し単位での認識を練習する、いわゆる<strong class="trainer-help__horizontal">横認識</strong>を目指したトレーニングです。</p>
+    <aside class="trainer-help__tip"><strong>IIDXプレイヤー向け</strong><br>プレイサイドや緑数字、目線位置などのオプションは、できるだけ普段のプレイに近い設定にすることをおすすめします。</aside>
+    <h3>1. 目線を合わせる</h3>
+    <p>STARTを押したら、<strong class="trainer-help__green-line">緑のライン</strong>に注目してください。ラインが消えても、できるだけ同じ高さを見続け、ノーツを同時押し単位で横一列のまとまりで捉えます。</p>
+    <h3>2. 出題されたら答える</h3>
+    <div class="trainer-help__answers">
+      <p><strong class="trainer-help__mode trainer-help__mode--binary">○×判定</strong><br>一瞬だけ流れる譜面が消えるので、消えた直前に<strong class="trainer-help__green-line">緑のライン</strong>上にあった配置が、出題されたものと同じなら<span class="trainer-help__correct">○</span>、違ったら<span class="trainer-help__wrong">×</span>を選択。薄いノーツは無視してOKです。</p>
+      <p><strong class="trainer-help__mode">配置回答</strong><br>譜面が消える直前に、<strong class="trainer-help__green-line">緑のライン</strong>上にあったノーツをすべて選び、<kbd>回答確定</kbd>を選択。</p>
+    </div>
+    <h3>3. 次のステージへ</h3>
+    <p>NEXT STAGEで難易度が上がります。ライフがなくなるまで、どこまで正解できるか挑戦しましょう。</p>
+    <h3>4. TRAINING</h3>
+    <p>TRAININGでは、限界に近い難易度や、自分だけのオプション設定を繰り返し練習できます。</p>
+    <form method="dialog"><button autofocus>閉じる</button></form>
+  </dialog>
 </body>
 </html>

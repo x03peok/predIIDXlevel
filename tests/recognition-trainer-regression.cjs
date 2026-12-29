@@ -24,15 +24,25 @@ assert.match(modeControls, /id="normal"[^>]*aria-pressed="false">TRAINING/);
 assert.doesNotMatch(html, /id="progress"/);
 assert.doesNotMatch(html, /class="app recognition-trainer-page"|recognition-trainer-intro|recognition-trainer-shell/);
 assert.match(html, /src="recognition-trainer\.js\?v=/);
-assert.match(html, /src="recognition-trainer\.js\?v=71"/);
+assert.match(html, /src="recognition-trainer\.js\?v=86"/);
 assert.match(html, /href="recognition-trainer\.css\?v=/);
-assert.match(html, /href="recognition-trainer\.css\?v=51"/);
+assert.match(html, /href="recognition-trainer\.css\?v=57"/);
 assert.doesNotMatch(html, /TOTAL SCORE|id="score"|id="scoreLabel"|id="rounds"|id="best"/);
 assert.match(css, /recognition-trainer-options\{margin:0 0 16px/);
 assert.doesNotMatch(html, /trainingComingSoon|challengePanel/);
 assert.match(html, /id="trainingAdvanced" class="recognition-trainer-advanced" hidden>\s*<summary>詳細オプション<\/summary>\s*<div class="grid" id="advancedFields"><\/div>\s*<\/details>/);
 assert.match(html, /id="keys" aria-label="鍵盤配置の回答"[\s\S]*?<\/div>\s*<section id="challengeResult"/);
 assert.match(html, /id="challengeResult" class="recognition-trainer-challenge-result"[\s\S]*?id="challengeNewBest"[^>]*>NEW BEST![\s\S]*?最終完全正解STAGE[\s\S]*?id="finalPerfectStage"[\s\S]*?id="finalPerfectStageDensity"[\s\S]*?id="perfectCount"[\s\S]*?id="partialCount"[\s\S]*?id="earlyCount"[\s\S]*?id="lateCount"[\s\S]*?id="challengeResultDetails"[\s\S]*?リザルト詳細[\s\S]*?id="challengeStageBreakdown"[\s\S]*?id="challengeShare"[\s\S]*?id="challengeRetry"[\s\S]*?<a class="recognition-trainer-challenge-result__home" href="https:\/\/cpi-next\.com\/">CPI:Next<\/a>/);
+assert.match(html, /id="challengeResultAnswerType" class="recognition-trainer-challenge-result__answer-type">回答形式：○×判定<\/p>/);
+assert.match(html, /<h2 id="trainerHelpTitle">IIDX風 譜面認識トレーナーの遊び方<\/h2>/);
+assert.match(html, /いわゆる<strong class="trainer-help__horizontal">横認識<\/strong>を目指したトレーニングです。/);
+assert.match(html, /STARTを押したら、<strong class="trainer-help__green-line">緑のライン<\/strong>に注目してください。/);
+assert.ok(html.indexOf('class="trainer-help__mode trainer-help__mode--binary">○×判定') < html.indexOf('class="trainer-help__mode">配置回答'), "help topics follow the answer format order");
+assert.match(html, /一瞬だけ流れる譜面が消えるので、消えた直前に<strong class="trainer-help__green-line">緑のライン<\/strong>上にあった配置/);
+assert.match(html, /譜面が消える直前に、<strong class="trainer-help__green-line">緑のライン<\/strong>上にあったノーツをすべて選び、<kbd>回答確定<\/kbd>を選択。/);
+assert.ok(html.indexOf("IIDXプレイヤーの方は") < html.indexOf("<h3>1. 目線を合わせる</h3>"), "the IIDX options tip appears before step one");
+assert.match(html, /<h3>4\. TRAINING<\/h3>\s*<p>TRAININGでは、限界に近い難易度や、自分だけのオプション設定を繰り返し練習できます。<\/p>/);
+assert.match(trainerJs, /specs\.push\(\['answerType','回答形式',\[\['binary','○×判定'\],\['keys','配置回答'\]\],'binary'\]\)/);
 assert.match(html, /id="densityReference" class="recognition-trainer-challenge-result__density-reference" hidden>[\s\S]*?id="densityReferenceTitle"[\s\S]*?id="densityReferenceList"/);
 assert.match(html, /id="densityReference"[\s\S]*?id="challengeTrainWithCondition" class="recognition-trainer-challenge-result__training-link" href="#trainerApp" hidden>この条件でTRAININGする ▶<\/a>/);
 assert.match(html, /id="reset" type="button" class="recognition-trainer-reset">やり直す<\/button>/);
@@ -49,7 +59,21 @@ assert.match(html, /id="displayArea"[\s\S]*?<\/div>\s*<div class="recognition-tr
 assert.match(html, /id="answerPrompt" class="recognition-trainer-answer-prompt" aria-live="polite" hidden>目線位置の配置は？/);
 assert.doesNotMatch(html, /id="accuracy"|完全一致率/);
 assert.doesNotMatch(html, /id="stageInfo"|id="info"|id="message"/);
-assert.match(html, /class="recognition-trainer-options__title">オプション<\/div>\s*<div class="recognition-trainer-options">\s*<div class="grid" id="fields">[\s\S]*?id="trainingAdvanced"/);
+assert.match(html, /class="recognition-trainer-options__title">オプション<button [^>]*id="trainerHelpLink"[^>]*>遊び方を確認する<\/button><\/div>\s*<div class="recognition-trainer-options">\s*<div class="grid" id="fields">[\s\S]*?id="trainingAdvanced"/);
+const helpStorage = new Map();
+let opens = 0;
+const helpCode = trainerJs.match(/const helpKey=[\s\S]*?function showTrainerHelp[\s\S]*?\n\}/)[0];
+for (let visit = 1; visit <= 2; visit++) {
+  const page = vm.createContext({ mode: "challenge", busy: () => false, debugResultMode: false,
+    localStorage: {getItem: k => helpStorage.get(k), setItem: (k,v) => helpStorage.set(k,v)},
+    $: () => ({showModal: () => opens++}) });
+  vm.runInContext(helpCode + "\nshowTrainerHelp()", page);
+  assert.equal(opens, 1);
+  if (visit === 2) {
+    vm.runInContext("showTrainerHelp(true)", page);
+    assert.equal(opens, 2);
+  }
+}
 assert.match(menuJs, /label: "譜面認識トレーナー", href: staticPrefix \+ "recognition-trainer\.html"/);
 assert.doesNotMatch(css, /(^|\n)\s*(?:body|html|\*|button|input|select|canvas|small|#app)\s*\{/m);
 assert.match(css, /recognition-trainer-header #menuRoot \.menu-popover\{color:#1e293b\}/);
@@ -125,52 +149,106 @@ assert.match(trainerJs, /\$\('challengeTrainWithCondition'\)\.hidden=!lastPerfec
 assert.match(trainerJs, /\$\('challengeTrainWithCondition'\)\.onclick=event=>/);
 assert.match(trainerJs, /startHintDismissed=false/);
 assert.match(trainerJs, /\$\('startHint'\)\.hidden=mode!==\x27challenge\x27\|\|startHintDismissed\|\|phase!==\x27idle\x27/);
-assert.match(trainerJs, /function begin\(\)\{startHintDismissed=true;/);
+assert.match(trainerJs, /function begin\(waitForStart=false\)\{startHintDismissed=true;/);
 assert.match(trainerJs, /function parseDebugResultParams\(search\)/);
-assert.match(trainerJs, /openDebugResultFromUrl\(\);\s*\}\)\(\);/);
+assert.match(trainerJs, /openDebugResultFromUrl\(\);\s*showTrainerHelp\(\);\s*\}\)\(\);/);
 assert.match(trainerJs, /debugResultMode=false;mode=m/);
 assert.match(trainerJs, /debugResultMode=false;if\(mode!==\x27challenge\x27\)/);
 assert.match(trainerJs, /if\(debugResultMode\)\{let placeholder=document\.createElement\('div'\)/);
 assert.match(trainerJs, /function currentNoteDensity\(\)\{return generated\?noteCount\/generated\*1000\/cfg\.interval:0\}/);
 assert.match(trainerJs, /lastPerfectDensity=g\.noteDensity/);
 assert.match(trainerJs, /g\.lifeBefore=lifeBefore;g\.lifeAfter=life/);
+assert.match(trainerJs, /const maxLives=\(\)=>binary\(\)\?3:5/);
+assert.match(trainerJs, /function challengeDamage\(result,isBinary\)\{return isBinary\?\(result\.dist===0\?0:1\)/);
 assert.match(trainerJs, /function challengeOutcome\(g\)/);
-assert.match(trainerJs, /lifeBox\.setAttribute\('aria-label','残りライフ '\+g\.lifeAfter\+' \/ 5'\)/);
+assert.match(trainerJs, /lifeBox\.setAttribute\('aria-label','残りライフ '\+g\.lifeAfter\+' \/ '\+total\)/);
+assert.match(trainerJs, /box\.setAttribute\('aria-label',`残りライフ \$\{life\} \/ \$\{total\}`\)/);
+assert.match(trainerJs, /for\(let i=0;i<total;i\+\+\)/);
 assert.match(trainerJs, /heart\.textContent=n<g\.lifeAfter\?'♥':'♡'/);
 assert.match(trainerJs, /\$\('challengeResultDetails'\)\.open=false/);
 assert.match(trainerJs, /\$\('challengeNewBest'\)\.hidden=!lastRunNewBest/);
 assert.match(trainerJs, /lastRunNewBest=true;saveTrainerState\(\)/);
 assert.doesNotMatch(trainerJs, /NEW BEST!.*roundResult|roundResult.*NEW BEST!/);
-assert.match(trainerJs, /if\(phase==='complete'\)\{records=\[\];life=5;lastPerfectStage=0;lastPerfectDensity=0;lastRunNewBest=false\}/);
+assert.match(trainerJs, /if\(phase==='complete'\)\{records=\[\];life=maxLives\(\);lastPerfectStage=0;lastPerfectDensity=0;lastRunNewBest=false\}/);
+assert.match(trainerJs, /challengeResultAnswerType'\)\.textContent='回答形式：'\+\(binary\(\)\?'○×判定':'配置回答'\)/);
+assert.match(trainerJs, /finalPerfectStage'\)\.previousElementSibling\.textContent=binary\(\)\?'最終正解STAGE':'最終完全正解STAGE'/);
 assert.match(trainerJs, /density\.textContent=lastPerfectDensity\.toFixed\(1\)\+'ノーツ\/秒 相当'/);
 assert.doesNotMatch(trainerJs, /16分換算 BPM/);
 assert.match(trainerJs, /a\.perfect\+\+/);
 assert.match(trainerJs, /a\.partial\+\+/);
 assert.match(trainerJs, /a\[g\.offset>0\?'early':'late'\]\+\+/);
 assert.match(trainerJs, /\$\('perfectCount'\)\.textContent=debugResultMode\?'－':counts\.perfect/);
-assert.match(trainerJs, /\$\('partialCount'\)\.textContent=debugResultMode\?'－':counts\.partial/);
+assert.match(trainerJs, /\$\('partialCount'\)\.textContent=debugResultMode\?'－':binary\(\)\?records\.length-counts\.perfect:counts\.partial/);
 assert.match(trainerJs, /\$\('earlyCount'\)\.textContent=debugResultMode\?'－':counts\.early/);
 assert.match(trainerJs, /\$\('lateCount'\)\.textContent=debugResultMode\?'－':counts\.late/);
 assert.match(trainerJs, /twitter\.com\/intent\/tweet\?text=/);
 assert.match(trainerJs, /densityReferenceShareLine\(reference,density\)/);
 assert.match(trainerJs, /title\.textContent='最高密度の近い譜面'/);
 assert.match(trainerJs, /link\.href=`https:\/\/cpi-next\.com\/chart-pages\/\$\{chart\.id\}\.html`/);
-assert.match(trainerJs, /challengeShareText\(label,lastPerfectDensity,reference,cfg,Boolean\(lastPerfectStage\)\)/);
+assert.match(trainerJs, /challengeShareText\(label,lastPerfectDensity,reference,\{\.\.\.cfg,binary:binary\(\)\},Boolean\(lastPerfectStage\)\)/);
 assert.match(trainerJs, /`緑数字：\$\{settings\.green\}`/);
 assert.match(trainerJs, /`レーン表示領域：\$\{settings\.laneArea\}`/);
 assert.match(trainerJs, /`目線位置：\$\{settings\.ahead\}`/);
 assert.match(trainerJs, /判定文字\$\{settings\.judge==='off'\?'なし':'あり'\}/);
 assert.doesNotMatch(trainerJs, /#CPINext|完全正解 \$\{counts\.perfect\}回 \/ 部分正解/);
 assert.match(trainerJs, /\$\('challengeRetry'\)\.onclick=\(\)=>/);
-assert.match(trainerJs, /\$\('challengeRetry'\)\.onclick=\(\)=>\{debugResultMode=false;if\(mode!==\x27challenge\x27\)mode=\x27challenge\x27;countdownDone=false;[\s\S]*?begin\(\)\}/);
+assert.match(trainerJs, /\$\('challengeRetry'\)\.onclick=\(\)=>\{debugResultMode=false;if\(mode!==\x27challenge\x27\)mode=\x27challenge\x27;countdownDone=false;begin\(true\)\}/);
 assert.match(trainerJs, /function renderLives\(previous=life\)/);
 assert.match(trainerJs, /\$\('trainingDensity'\)\.hidden=ch;renderLives\(\)/);
 assert.match(trainerJs, /phase='answer';if\(mode==='normal'\)updateTrainingDensity\(\);draw\(\);buttons\(\);return/);
 assert.match(trainerJs, /stageLabel\.textContent='STAGE '\+\(phase==='complete'\?records\.length:stage\(\)\)/);
-assert.match(trainerJs, /busy=\(\)=>phase==='running'\|\|phase==='answer'\|\|phase==='countdown'/);
+assert.match(trainerJs, /busy=\(\)=>phase==='running'\|\|phase==='answer-delay'\|\|phase==='answer'\|\|phase==='countdown'/);
+assert.match(trainerJs, /answerDelayUntil=targets\[0\]\.time\+50-cfg\.aheadMs/);
+assert.match(trainerJs, /if\(phase==='answer-delay'\)\{if\(elapsed>=answerDelayUntil\)/);
+assert.match(trainerJs, /queueThrough\(targets\[0\]\.time\+Math\.max\(50,cfg\.minRepeat\)\)/);
+assert.match(trainerJs, /makeCandidate\(targets\[0\]\.keys,cfg\.scratch,targets\[0\]\.time,noteEvents,cfg\.minRepeat\)/);
+const candidateSource = trainerJs.match(/function makeCandidate\(keys,scratch,targetTime,events,minRepeat\)\{\n[\s\S]*?\n\}/)?.[0];
+assert.ok(candidateSource, "binary candidate generator should be available for focused regression checks");
+function candidateFor(randomValues, ...args) {
+  let index = 0;
+  const testMath = Object.create(Math);
+  testMath.random = () => randomValues[index++] ?? 0.99;
+  const makeCandidate = vm.runInNewContext(`(${candidateSource})`, {
+    Math: testMath,
+  });
+  return Array.from(makeCandidate(...args));
+}
+assert.deepEqual(candidateFor([0, 0, 0], [1], false, 100, [
+  { time: 100, keys: [1] },
+  { time: 150, keys: [2] },
+], 125), [3], "keyboard replacements must not violate the vertical-repeat interval");
+assert.deepEqual(candidateFor([0, 0, 0], [1], true, 100, [
+  { time: 100, keys: [1] },
+  { time: 140, keys: [0] },
+], 100), [2], "scratch replacement must respect its half-interval rule");
+assert.deepEqual(candidateFor([0, 0], [1], false, 100, [
+  { time: 100, keys: [1] },
+  { time: 150, keys: [2, 3, 4, 5, 6, 7] },
+], 125), [], "when no legal replacement exists, remove a key instead of showing an invalid pattern");
+assert.deepEqual(candidateFor([0.9], [1, 3], false, 100, [
+  { time: 100, keys: [1, 3] },
+], 125), [1, 3], "true candidates should preserve the original pattern");
+const challengeDamageSource = trainerJs.match(/function challengeDamage\(result,isBinary\)\{[^}]+\}/)?.[0];
+assert.ok(challengeDamageSource, "challenge damage rules should be testable");
+const challengeDamage = vm.runInNewContext(`(${challengeDamageSource})`);
+assert.equal(challengeDamage({ dist: 0, rank: 0 }, true), 0, "a correct binary answer should not cost a life");
+assert.equal(challengeDamage({ dist: 2, rank: 0 }, true), 1, "an incorrect binary answer should cost exactly one life");
+assert.equal(challengeDamage({ dist: 2, partial: false, rank: 0 }, false), 2, "placement mode should retain its existing damage rule");
+assert.match(trainerJs, /function drawBinaryPrompt\(\)[\s\S]*?draw\(\[\],0\)/);
+const binaryPromptSource = trainerJs.match(/function drawBinaryPrompt\(\)\{[\s\S]*?\n\}/)?.[0] || "";
+assert.match(binaryPromptSource, /ctx\.globalAlpha=isTarget\?1:\.35/);
+assert.ok(binaryPromptSource.indexOf("ctx.strokeStyle='#69d6a1'") < binaryPromptSource.indexOf("for(const event of noteEvents)"), "the shifted eye line should be drawn behind prompt notes");
+assert.doesNotMatch(trainerJs, /Math\.abs\(event\.time-targetTime\)>100/);
+assert.match(trainerJs, /if\(y\+T\/2<0\|\|y-T\/2>L\)continue/);
+assert.match(trainerJs, /const y=eyeY\+\(promptTime-event\.time\)\*L\/cfg\.visible/);
+assert.match(trainerJs, /shiftY=50\*L\/cfg\.visible/);
+assert.match(trainerJs, /promptTime=targetTime\+50/);
+assert.match(trainerJs, /ctx\.strokeStyle='#69d6a1';ctx\.lineWidth=2;ctx\.setLineDash\(\[7,4\]\)/);
+assert.doesNotMatch(trainerJs, /設問対象 \+100ms/);
 assert.match(trainerJs, /countdownValue=3/);
 assert.match(trainerJs, /setInterval\(\(\)=>\{/);
 assert.match(trainerJs, /countdownDone=false/);
+assert.match(trainerJs, /function begin\(waitForStart=false\)[\s\S]*?if\(waitForStart\)\{buttons\(\);stats\(\);draw\(\[\],1\);return\}[\s\S]*?if\(countdownDone\)\{startRun\(\);return\}/);
 assert.match(trainerJs, /if\(countdownDone\)\{startRun\(\);return\}countdownDone=true/);
 assert.match(trainerJs, /label\.textContent=k===0\?'S':String\(k\)/);
 assert.match(trainerJs, /check\.className='recognition-trainer-key-check'/);
@@ -185,13 +263,13 @@ assert.match(trainerJs, /\$\('displayArea'\)\.dataset\.phase=phase/);
 assert.match(trainerJs, /positionActionButton\(preview\)/);
 assert.match(trainerJs, /positionResult\(preview\)/);
 assert.match(trainerJs, /classList\.toggle\('is-timing',g\.rank===1&&g\.dist===0\)/);
-assert.match(trainerJs, /damage=g\.rank===1\?\(g\.dist===0\?1:2\):g\.dist===0\?0:g\.partial\?1:2/);
+assert.match(trainerJs, /damage=challengeDamage\(g,binary\(\)\)/);
 assert.match(trainerJs, /let answerText=label/);
 assert.match(trainerJs, /if\(ch&&damage>0\)answerText\+='\\nライフ-'\+damage/);
 assert.match(trainerJs, /\$\('roundResult'\)\.textContent=answerText\+\(ch&&phase==='complete'\?'\\nGAME OVER':''\)/);
 assert.match(trainerJs, /let preview=feedbackPreviewFor\(g\);feedbackTargets=preview;draw\(preview,preview\.length\?1:0,preview\.length>0\)/);
 assert.doesNotMatch(trainerJs, /NO DAMAGE|完全一致|overlayFeedback/);
-assert.match(trainerJs, /const sharedSettings=new Set\(\['side','green','laneArea','ahead','judge','autoDifficulty'\]\)/);
+assert.match(trainerJs, /const sharedSettings=new Set\(\['answerType','side','green','laneArea','ahead','judge','autoDifficulty'\]\)/);
 assert.match(trainerJs, /\$\(sharedSettings\.has\(id\)\?'fields':'advancedFields'\)\.append\(l\)/);
 assert.match(trainerJs, /for\(const id of \['side','green','laneArea','ahead','judge','autoDifficulty'\]\)fieldGrid\.append/);
 assert.match(trainerJs, /\$\('trainingAdvanced'\)\.hidden=ch;\$\('fields'\)\.querySelector\('\[data-setting="autoDifficulty"\]'\)\.hidden=ch/);
@@ -462,10 +540,11 @@ assert.equal(densityContext.densityReferenceFor(60).message, "IIDXのどの1秒�
 assert.equal(densityContext.densityReferenceShareLine(density11, 11.1), "（11.1ノーツ/秒 相当、☆8 Snow Goose [H]の最高密度くらい）");
 assert.equal(densityContext.densityReferenceShareLine(densityContext.densityReferenceFor(46.5), 111.1), "（111.1ノーツ/秒 相当、IIDXのどの1秒よりも高密度）");
 assert.equal(densityContext.challengeShareText("STAGE 28", 37.8, densityContext.densityReferenceFor(37.8), { green: 300, laneArea: 400, ahead: 180, side: 1, judge: "blink" }, true), [
-  "IIDX風 譜面認識トレーナー", "CHALLENGE", "最終完全正解：STAGE 28（37.8ノーツ/秒 相当、☆12 嘆きの樹 [A]の最高密度くらい）", "",
+  "IIDX風 譜面認識トレーナー", "CHALLENGE（配置回答）", "最終完全正解：STAGE 28（37.8ノーツ/秒 相当、☆12 嘆きの樹 [A]の最高密度くらい）", "",
   "緑数字：300", "レーン表示領域：400", "目線位置：180", "1P / 判定文字あり", "", "▼あなたも挑戦！",
   "https://cpi-next.com/recognition-trainer.html",
 ].join("\n"));
+assert.match(densityContext.challengeShareText("なし", 0, null, { binary: true, green: 300, laneArea: 400, ahead: 180, side: 1, judge: "blink" }, false), /CHALLENGE（○×判定）/);
 assert.match(densityContext.challengeShareText("STAGE 28", 37.8, densityContext.densityReferenceFor(37.8), { green: 300, laneArea: 400, ahead: 180, side: 2, judge: "off" }, true), /2P \/ 判定文字なし/);
 const xWeightedLength = text => Array.from(text.replace("https://cpi-next.com/recognition-trainer.html", "x".repeat(23)))
   .reduce((length, character) => length + (character.codePointAt(0) <= 0x10ff ? 1 : 2), 0);
@@ -544,6 +623,8 @@ const context = vm.createContext({
   ids,
   bests: {},
   mode: "normal",
+  life: 5,
+  maxLives: () => 5,
   normalizeMean: autoDifficultyContext.normalizeMean,
   $: id => fields[id],
   window: { localStorage: {
@@ -574,7 +655,7 @@ assert.equal(roundTrip.settings.side, "2");
 assert.equal(roundTrip.settings.ahead, "180");
 assert.equal(roundTrip.settings.minRepeat, "current8");
 assert.equal(roundTrip.settings.mean, "4");
-assert.equal(roundTrip.settingsVersion, 6);
+assert.equal(roundTrip.settingsVersion, 7);
 assert.equal(roundTrip.bests.savedChallenge, 4);
 assert.equal(roundTrip.bests.longChallenge, 12);
 assert.equal(roundTrip.mode, "challenge");

@@ -1,3 +1,9 @@
+.recognition-trainer-page [hidden]{display:none!important}
+#binaryControls{min-height:90px;margin-bottom:50px;text-align:center;font-weight:700}
+#binaryReview{padding:8px 0;font-size:15px}
+#binaryChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#binaryChoices button{min-height:54px;font-size:19px;background:#236450}
+#binaryChoices #differentPattern{background:#893849}
 body[data-page="recognition-trainer"]{padding:0;background:#11141a;color:#eee}
 body[data-page="recognition-trainer"]::before{display:none}
 .recognition-trainer-page{width:min(440px,100%);min-height:100vh;margin:0 auto;padding:0}
@@ -84,6 +90,7 @@ body[data-page="recognition-trainer"]::before{display:none}
 .recognition-trainer-challenge-result{width:100%;max-width:440px;margin:0 auto;padding:24px 18px 20px;color:#eef2f8;font-family:system-ui;text-align:center}
 .recognition-trainer-challenge-result[hidden]{display:none}
 .recognition-trainer-challenge-result h2{margin:0 0 24px;color:#9fc8fa;font-size:1.05rem;letter-spacing:.12em}
+.recognition-trainer-challenge-result__answer-type{margin:-14px 0 18px;color:#aeb7c4;font-size:.82rem;font-weight:700}
 .recognition-trainer-challenge-result__new-best{margin:-12px 0 18px;color:#f1c76d;font-size:1rem;font-weight:900;letter-spacing:.08em}
 .recognition-trainer-challenge-result__new-best[hidden]{display:none}
 .recognition-trainer-challenge-result__score{padding:18px 10px 22px;border-top:1px solid #39414d;border-bottom:1px solid #39414d}
@@ -124,3 +131,27 @@ body[data-page="recognition-trainer"]::before{display:none}
   .recognition-trainer-widget{padding:8px}
 }
 
+#trainerHelpLink{float:right;width:auto;height:auto;padding:2px 0;background:none;border:0;color:#aad2ff;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#trainerHelp{box-sizing:border-box;width:min(420px,92vw);max-height:88vh;overflow:auto;margin:auto;padding:20px;background:#151d28;color:#e6edf7;border:1px solid #455771;border-radius:16px;font-size:14px;line-height:1.65;text-align:left;overscroll-behavior:contain}
+#trainerHelp::backdrop{background:#040810bd}
+#trainerHelp h2{margin:0;font-size:19px;color:white}
+#trainerHelp h3{margin:16px 0 0;color:#a5cfff;font-size:15px}
+#trainerHelp p{margin:5px 0 8px}
+#trainerHelp b{color:#76e1b2}
+#trainerHelp aside{margin:14px 0;padding:10px 12px;background:#233145;border-radius:8px;font-size:13px}
+#trainerHelp button{width:100%;padding:10px;border:0;border-radius:8px;background:#35669e;color:white;font-weight:bold;cursor:pointer}
+#trainerHelp .trainer-help__intro{margin:12px 0 16px;color:#c7d4e4;font-size:15px}
+#trainerHelp .trainer-help__horizontal{color:#fff;font-weight:850}
+#trainerHelp .trainer-help__tip{padding-left:12px;border-left:3px solid #69d6a1;background:#1b2d2b;color:#d4efe4}
+#trainerHelp .trainer-help__tip strong{color:#7be0b2}
+#trainerHelp h3{padding-left:10px;border-left:3px solid #69d6a1;line-height:1.3}
+#trainerHelp .trainer-help__green-line{color:#69d6a1;font-weight:850}
+#trainerHelp .trainer-help__answers{margin-top:8px}
+#trainerHelp .trainer-help__answers p{margin:0;padding:7px 0;border-bottom:1px solid #2b3745}
+#trainerHelp .trainer-help__answers p:last-child{border-bottom:0}
+#trainerHelp .trainer-help__mode{color:#b9d9ff;font-size:1em;font-weight:800;white-space:nowrap}
+#trainerHelp .trainer-help__mode--binary{color:#7be0b2}
+#trainerHelp .trainer-help__correct,#trainerHelp .trainer-help__wrong{font-weight:900}
+#trainerHelp .trainer-help__correct{color:#7be0b2}
+#trainerHelp .trainer-help__wrong{color:#ffabb5}
+#trainerHelp kbd{color:#fff;font:inherit;font-weight:750;white-space:nowrap}
