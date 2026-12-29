@@ -5,12 +5,12 @@ const core = window.cpiSimilarSearch, pred = window.cpiPrediction;
 const names = window.__FEATURE_DATA__.features;
 const editions={ac:"AC",inf:"INFINITAS",both:"AC・INFINITAS"};
 const versions=p=>p==="both"?["ac","inf"]:[p];
-const lamps = {easy:"EASY", normal:"CLEAR", hard:"HARD"};
+const lamps = {easy:"EASY", normal:"ノマゲ", hard:"HARD"};
 const goals = ["もっと難しい譜面をクリアしたい","特定の譜面をクリアしたい","段位に合格したい","苦手な譜面傾向を克服したい","自分の実力を知りたい"];
 const featureDescriptions = {
   "同時押し":"3個以上の横に広い同時押し主体の配置が特徴です。",
   "単鍵ラッシュ":"1個～2個押し主体の細かい配置が特徴です。",
-  "物量":"曲全体を平均した1秒あたりのノーツ数の多さが特徴です。",
+  "物量":"譜面全体を平均した1秒あたりのノーツ数の多さが特徴です。",
   "連打":"同じ鍵盤に連続して降ってくるノーツの難しさが特徴です。",
   "連皿":"短い時間に連続するスクラッチの難しさが特徴です。",
   "皿複合":"スクラッチと同時に来る鍵盤の難しい配置が特徴です。",
@@ -20,12 +20,12 @@ const featureDescriptions = {
 };
 function concerns(){
   const choices = [
-    {level:"今の自分に合う難易度は？",advance:"もっと難しい曲に挑戦していい？",fill:"今の難易度をもっと埋めたほうがいい？",updates:"EASY挑戦とHARD埋め、どちらがいい？"},
+    {level:"今の自分に合う難易度は？",advance:"もっと難しい譜面に挑戦していい？",fill:"今の難易度をもっと埋めたほうがいい？",updates:"適正帯で対象ランプ未達成の譜面が多いのは、EASY挑戦とHARD埋めのどちら？"},
     {target:"今の実力でクリアできそう？",practice:"先にどんな譜面を練習すればいい？"},
-    {distance:"今の実力と課題曲の難易度はどのくらい離れている？",strategy:"地力上げと課題曲対策、どちらを優先すべき？",practice:"どんな練習曲がおすすめ？"},
+    {distance:"今の実力と課題曲の難易度はどのくらい離れている？",strategy:"地力上げと課題曲対策、どちらを優先すべき？",practice:"どんな練習譜面がおすすめ？"},
     state.traits.includes("?")
       ? {weak:"自分はどんな譜面が苦手？",traits:"得意な譜面と苦手な譜面の違いは？",practice:"何から練習すればいい？"}
-      : {weak:"本当にこのタイプが苦手？",difficulty:"苦手な譜面はどのくらい難易度を下げて練習すればいい？",others:"他にも苦手なタイプはある？",practice:"どんな練習曲がおすすめ？"},
+      : {weak:"苦手意識はクリア実績にも表れている？",difficulty:"苦手な譜面を練習するなら、どのくらいの難易度がいい？",others:"他にも苦手なタイプはある？",practice:"どんな練習譜面がおすすめ？"},
     {level:"今の自分は☆いくつくらいの実力？",gauges:"EASY・ノマゲ・HARDのどれが得意？",traits:"どんな譜面が得意・苦手？",example:"自分の実力をわかりやすく示す譜面は？"},
   ];
   if (state.simple) {
@@ -48,6 +48,12 @@ const title = r => "☆"+r.level+" "+esc(r.title)+" ["+core.labels[r.difficulty]
 const reportView = window.cpiCreateReportView({ lamps, editions, core, esc });
 let platform, state, rows, records, profiles;
 let simpleEntry = new URLSearchParams(location.search).get("mode") === "simple";
+function enableSimpleMode(){
+  simpleEntry = true;
+  const url = new URL(location.href);
+  url.searchParams.set("mode", "simple");
+  history.replaceState(history.state, "", url);
+}
 function savedReport(simple = state?.simple ?? simpleEntry){
   try { return window.cpiReportStorage.read(simple); }
   catch { return null; }
@@ -107,8 +113,9 @@ function multi(key,label,options){
   return '<div class="multi-heading"><h3>'+label+'</h3><small>複数選択可</small></div><div class="multi" data-field="'+key+'" role="group" aria-label="'+label+'">'+
     options.map(([v,text])=>'<button data-group="'+key+'" data-value="'+v+'" aria-pressed="'+state[key].includes(v)+'">'+text+'</button>').join("")+'</div>';
 }
-function question(n,text,total=4){
-  return '<div class="tag">STEP 0'+n+'　/　0'+total+'</div><progress max="'+total+'" value="'+n+'"></progress><h2>'+text+'</h2>';
+function question(n,text,total=4,showProgress=true){
+  return '<div class="tag">STEP 0'+n+(showProgress?'　/　0'+total:'')+'</div>'+
+    (showProgress?'<progress max="'+total+'" value="'+n+'"></progress>':'')+'<h2>'+text+'</h2>';
 }
 function choose(html,options,fn,back,choiceClass=""){
   const buttons=options.map(v=>'<button class="pick">'+v+'</button>').join("");
@@ -141,16 +148,13 @@ function render(){
     const alternatives = ["ac", "inf", "both"].filter(v => v !== platform &&
       (v !== "both" || profiles.ac.hasData && profiles.inf.hasData) && readyModes(profiles[v]).length);
     const registration = platform === "both" ? "record.html" : "record.html?platform=" + platform;
-    display(`<div class="tag">${editions[platform]}</div><h2>詳細な個人推定はまだできません</h2>
+    display(`<div class="tag">${editions[platform]}</div><h2>詳しい分析には、もう少しプレイ記録が必要です</h2>
       <p>クリアできた譜面と、まだクリアできていない譜面の両方を登録すると、実力を推定しやすくなります。</p>
       ${alternatives.map(v => `<button class="action" data-analysis-platform="${v}">${editions[v]}のデータで詳細分析する</button>`).join("")}
       <a class="pick" href="${registration}">クリアランプを追加登録する</a>
       <button class="pick" id="quick">簡易分析を始める</button>`, "ready");
     view.querySelector("#quick").onclick=()=>{
-      simpleEntry = true;
-      const url = new URL(location.href);
-      url.searchParams.set("mode", "simple");
-      history.replaceState(history.state, "", url);
+      enableSimpleMode();
       openPlatform(platform,false,true);
     };
     view.querySelectorAll("[data-analysis-platform]").forEach(button => {
@@ -169,7 +173,7 @@ function render(){
         <circle cx="181" cy="14" r="13" fill="#c6f3e9"/><circle cx="181" cy="14" r="7" fill="#07866e" stroke="white" stroke-width="2"/>
       </svg>
       <h2>今の実力と、これからの練習方針</h2>
-      <p>クリアランプから実力や譜面傾向を分析し、目標に合わせた見立てと次の一歩をまとめます。</p>
+      <p>今の実力や得意・苦手を分析し、目標に合った練習方針とおすすめの譜面を提案します。クリアランプを登録していなくても、簡単な質問に答えて分析できます。</p>
     </div>`;
     if(s.step==="checking"){
       display(intro+'<p>AC・INFINITASの登録状況を確認しています…</p>');
@@ -194,8 +198,8 @@ function render(){
   }
   if (s.step === "goal") {
     const previous = s.simple ? "sample" : profiles.ac.hasData && profiles.inf.hasData ? "environment" : "ready";
-    choose(question(1,"現在の目標は？",3)+
-      '<p>最も当てはまるものを選んでください。診断は何度でもやり直せます。</p>',
+    choose(question(1,"現在の目標は？",3,false)+
+      '<p>最も当てはまるものを選んでください。分析は何度でもやり直せます。</p>',
       goals, i => {
         if (s.goal !== i) {
           s.targets = ["?"]; s.chart = null; s.stages = []; s.traits = []; s.lamp = "normal"; s.recommendationLamp = "normal";
@@ -211,11 +215,15 @@ function render(){
   }
   if(s.step==="environment"){
     box.removeAttribute("data-platform");
-    display(question(0,"主にプレイするのは？",3)+
+    display('<div class="tag">分析環境</div><h2>主にプレイするのは？</h2>'+
       '<p>分析対象にする環境を選びます。「両方とも」ではACとINFINITASを統合し、同じ譜面は上位のランプで分析します。</p>'+
       '<div class="environment-choices"><button class="pick environment-choices__ac">AC（ゲーセン）</button><button class="pick environment-choices__inf">INFINITAS</button><button class="pick environment-choices__both">両方とも</button></div>',"ready");
     view.querySelectorAll(".environment-choices .pick").forEach((button,i)=>{
-      button.onclick=()=>openPlatform(["ac","inf","both"][i],false,!profiles.ac.hasData&&!profiles.inf.hasData);
+      button.onclick=()=>{
+        const simple = !profiles.ac.hasData && !profiles.inf.hasData;
+        if (simple) enableSimpleMode();
+        openPlatform(["ac","inf","both"][i],false,simple);
+      };
     });
     return;
   }
@@ -310,7 +318,7 @@ function render(){
           const chip=document.createElement("span"),plus=feature.match(/\+{1,2}$/)?.[0].length??0;
           chip.className="feature-chip feature-chip--plus-"+plus;chip.textContent=feature;featureList.append(chip);
         }
-        if(!featureList.children.length)featureList.textContent="特徴なし";
+        if(!featureList.children.length)featureList.textContent="目立つ特徴なし";
         selectedCard.append(header,metrics,featureList);
       };
       view.querySelectorAll("[data-target-lamp]").forEach(button=>button.onclick=()=>{
@@ -465,7 +473,7 @@ function baseline(){
     ${group("baseLamp","よく狙うクリアランプ",Object.entries(lamps))}
     ${group("progress","そのランプでどのくらいクリアできる？",[["start","挑戦し始めた"],["half","半分くらい"],["most","大半をクリア"]])}
     <button class="action" id="beginSamples">譜面の質問へ進む <span aria-hidden="true">→</span></button>
-    <small>知らない曲はスキップできます</small></div>`,
+    <small>知らない譜面はスキップできます</small></div>`,
     s.returnReport?"report":profiles[platform].hasData?"insufficient":"environment");
   view.querySelectorAll(".base-group").forEach(group=>{
     const buttons=group.querySelectorAll("button");
@@ -492,8 +500,8 @@ function sample(){
   const threshold=status.indexOf(mode==="normal"?"clear":mode);
   display(`<div class="base-form sample-form">
     <div class="base-top"><span>簡易分析</span><b>${editions[platform]}</b></div>
-    <h2>この譜面の最高ランプは？</h2>
-    <p>覚えている曲だけで大丈夫です。回答は分析にのみ使い、クリアランプには登録しません。</p>
+    <h2>この譜面で、これまでに達成した最高ランプは？</h2>
+    <p>覚えている譜面だけで大丈夫です。回答は分析にのみ使い、クリアランプには登録しません。</p>
     <div id="sampleCard"></div>
     <button class="action" id="finishSamples"></button>
     </div>`);
@@ -519,13 +527,13 @@ function sample(){
     finish.disabled=s.simple && !n && !records.size;
     area.innerHTML=`<div class="sample-count"><span>回答済み <b>${n}</b> 譜面</span><span>${n<10?"まずは10譜面が目安":"引き続き回答できます"}</span></div>
       ${n<10 ? `<progress aria-label="10譜面までの進捗" max="10" value="${n}"></progress>` :
-        '<div class="sample-tip">10譜面は最初の目安です。いろいろな曲に回答するほど、適正Predや得意・苦手を推定しやすくなります。</div>'}
+        '<div class="sample-tip">10譜面は最初の目安です。いろいろな譜面に回答するほど、適正Predや得意・苦手を推定しやすくなります。</div>'}
       ${r?`<div class="sample-chart" role="status"><div>☆${r.level} <span class="report-chart-chip difficulty--${r.difficulty.toLowerCase()}">${esc(r.difficulty)}</span></div>
         <strong>${esc(r.title)}</strong></div>
-      <div class="sample-options">${[...status,"skip"].map((v,i)=>`<button type="button" data-answer="${v}">${["FAILED","ASSIST","EASY","CLEAR","HARD以上","未プレイ・不明"][i]}</button>`).join("")}</div>`:"<p>回答できる譜面は以上です。</p>"}
+      <div class="sample-options">${[...status,"skip"].map((v,i)=>`<button type="button" data-answer="${v}">${["FAILED","ASSIST","EASY","ノマゲ（CLEAR）","HARD以上","未プレイ・不明"][i]}</button>`).join("")}</div>`:"<p>回答できる譜面は以上です。</p>"}
       <div class="sample-nav"><button class="back" id="undoSample" ${history.length?"":"disabled"}>前の譜面に戻る</button>
       <button class="back" id="changeBase">難易度を変更</button></div>
-      <div class="sample-note">${modesReady.length?"推定可能："+modesReady.map(m=>lamps[m]).join("・"):"クリアした曲とできなかった曲の両方が参考になります。"}</div>`;
+      <div class="sample-note">${modesReady.length?"推定可能："+modesReady.map(m=>lamps[m]).join("・"):"クリアした譜面と、まだ達成していない譜面の両方が参考になります。"}</div>`;
     area.querySelectorAll("[data-answer]").forEach(btn=>btn.onclick=()=>{
       const v=btn.dataset.answer;
       history.push(r);seen.add(r.id);
@@ -605,16 +613,26 @@ function bindReport(){
   view.querySelector("#refresh").onclick = async event => {
     const button = event.currentTarget;
     button.disabled = true;
-    button.textContent = "ランプを確認しています…";
+    const wasSimple = Boolean(state.simple);
+    button.textContent = wasSimple ? "登録状況を読み込んでいます…" : "ランプを確認しています…";
     try {
+      if (wasSimple) simpleEntry = false;
       const latest = prepareProfiles(await readStatusMaps());
       if (!button.isConnected) return;
       profiles = latest;
+      if (wasSimple) {
+        const url = new URL(location.href);
+        url.searchParams.delete("mode");
+        history.replaceState(history.state, "", url);
+        openPlatform(platform);
+        return;
+      }
       openPlatform(platform, true);
     } catch (error) {
       console.error(error);
       button.disabled = false;
-      button.textContent = "読み込めませんでした。再試行する";
+      simpleEntry = wasSimple;
+      button.textContent = wasSimple ? "登録状況を読み込めませんでした。再試行する" : "読み込めませんでした。再試行する";
     }
   };
   view.querySelectorAll("#moreAnswers,#resumeSamples").forEach(button=>{

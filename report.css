@@ -300,6 +300,8 @@ body[data-page="report"] .app{max-width:760px}
 #coach .rr-gap-fill--left{justify-self:end;background:#dc2626;border-radius:999px 0 0 999px}
 #coach .rr-gap-fill--right{justify-self:start;background:#2563eb;border-radius:0 999px 999px 0}
 #coach .rr-gap-center{position:absolute;top:-3px;bottom:-3px;left:50%;width:1px;background:#64748b}
+#coach .rr-gap-track[data-confidence="mixed"] .rr-gap-fill,
+#coach .rr-gap-track[data-confidence="missing"] .rr-gap-fill{opacity:.32;filter:saturate(.35)}
 @media(max-width:420px){#coach .rr-gap-scale,#coach .rr-gap{grid-template-columns:minmax(0,6.5rem) minmax(0,1fr);gap:7px}}
 #coach .rr-pick-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 #coach a.rr-chart{display:inline;min-width:0;max-width:100%;text-decoration:none;color:var(--ink);font-weight:700;line-height:1.55}

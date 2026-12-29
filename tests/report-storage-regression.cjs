@@ -45,4 +45,20 @@ test("the simple entry is allowed to restore its own saved report", () => {
   assert.match(report, /if\s*\(profiles\s*&&\s*restoreReport\(\)\)\s*return/);
   assert.match(report, /Boolean\(s\?\.simple\)\s*!==\s*simpleEntry/);
   assert.ok(html.indexOf('src="report-storage.js"') < html.indexOf('src="report.js"'));
+  assert.match(report, /function enableSimpleMode\(\)[\s\S]*?searchParams\.set\("mode", "simple"\)/);
+  assert.match(report, /if \(simple\) enableSimpleMode\(\)/);
+});
+
+test("simple analysis has an explicit transition to registered-lamp analysis", () => {
+  const report = fs.readFileSync(path.join(root, "report.js"), "utf8");
+  const view = fs.readFileSync(path.join(root, "report-view.js"), "utf8");
+  assert.match(view, /登録状況を読み込んで詳細分析/);
+  assert.match(report, /if \(wasSimple\) simpleEntry = false/);
+  assert.match(report, /url\.searchParams\.delete\("mode"\)/);
+  assert.match(report, /if \(wasSimple\) \{[\s\S]*?openPlatform\(platform\)/);
+});
+
+test("lamp selectors disable modes whose personal model is unavailable", () => {
+  const view = fs.readFileSync(path.join(root, "report-view.js"), "utf8");
+  assert.match(view, /\[mode,range\][\s\S]*?range \? "" : " disabled title=/);
 });

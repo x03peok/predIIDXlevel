@@ -266,6 +266,11 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
     const best = list => unused(list).sort(byOpportunity)[0];
 
     if (goal === 0) {
+      if (state.concern === "fill") {
+        const unopened = near.remaining.filter(x => !x.played);
+        for (const x of unopened.sort(byOpportunity).slice(0, 3)) add(x, "explore");
+        return picks;
+      }
       if (!z.model) {
         const nearby = unused(fallback).sort((a,b)=>Number(a.done)-Number(b.done) ||
           Math.abs(a.raw-anchor)-Math.abs(b.raw-anchor));
@@ -368,20 +373,33 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
       const pool = z.model ? [...fit, ...gentle] : fallback;
       const limit = z.ranges[2]?.max;
       const midpoint = z.model ? (z.ranges[2].min + limit) / 2 : null;
-      for (const [index, ref] of z.refs.entries()) {
-        const stage = stages.find(t => t.x === ref);
-        if (!picks.length || !stage.high) addRelated(index, pool, "stage", midpoint, z.model ? "今の適正付近" : "参考候補", "current");
-        if (!picks.length && stage.high) add(best(fit) || best(pool), "fit", { horizon: "current" });
-        if (stage.high && picks.length && picks.length < 3) {
-          const [low,high] = search.bands.same;
-          const between = z.usable.filter(x => x.adj > limit && x.adj < stage.benchmark + low);
-          addRelated(index, between, "stage", (limit + stage.benchmark)/2, "段位曲より易しめ", "future");
-          if (picks.length < 3) {
-            const around = z.usable.filter(x => x.adj > limit && x.adj >= stage.benchmark + low && x.adj <= stage.benchmark + high);
-            addRelated(index, around, "stage", stage.benchmark, "Stage適正付近", "future");
-          }
-        }
+      const orderedRefs = z.refs.map((ref,index) => ({ ref,index,
+        stage: stages.find(t => t.x === ref) }))
+        .sort((a,b) => Number(b.stage?.marked)-Number(a.stage?.marked) ||
+          Number(b.stage?.high)-Number(a.stage?.high) ||
+          (a.stage?.c.stage === "FINAL" ? 1 : 0) - (b.stage?.c.stage === "FINAL" ? 1 : 0));
+      // First reserve one present-day candidate per relevant stage; only then
+      // spend remaining slots on future, harder bridges.
+      for (const {index,stage} of orderedRefs) {
         if (picks.length >= 3) break;
+        const before = picks.length;
+        addRelated(index, pool, "stage", midpoint,
+          z.model ? "今の適正付近" : "参考候補", "current");
+        if (picks.length === before && stage?.high) {
+          add(best(fit) || best(pool), z.model ? "fit" : "level", {stage:stage.c.stage,horizon:"current"});
+        }
+      }
+      for (const {index,stage} of orderedRefs) {
+        if (picks.length >= 3) break;
+        if (!stage?.high || !z.model || !Number.isFinite(limit)) continue;
+        const ref = z.refs[index];
+        const [low,high] = search.bands.same;
+        const between = z.usable.filter(x => x.adj > limit && x.adj < stage.benchmark + low);
+        addRelated(index, between, "stage", (limit + stage.benchmark)/2, "段位曲より易しめ", "future");
+        if (picks.length < 3) {
+          const around = z.usable.filter(x => x.adj > limit && x.adj >= stage.benchmark + low && x.adj <= stage.benchmark + high);
+          addRelated(index, around, "stage", stage.benchmark, "Stage適正付近", "future");
+        }
       }
       if (!picks.length || (z.broad && picks.length < 2)) {
         if (!picks.length) add(best(pool), z.model ? "fit" : "level", { horizon: "current" });

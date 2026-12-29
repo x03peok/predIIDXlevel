@@ -136,6 +136,49 @@ test("no detected weakness yields general practice picks without inventing a fea
   assert.ok(z.picks.every(pick => pick.name === undefined));
 });
 
+test("fill-the-level recommendations start with unregistered and NO PLAY charts", () => {
+  const rows = [
+    makeRow(11, "inf", [], 11, 10), makeRow(12, "inf", [], 11, 10),
+    makeRow(13, "inf", [], 11, 10), makeRow(14, "inf", [], 11, 10),
+  ];
+  const profile = makeProfile(rows, "inf");
+  profile.records = new Map([
+    ["11", { status: "failed" }], ["12", { status: "failed" }],
+    ["13", { status: "no-play" }],
+  ]);
+  const state = {
+    goal: 0, concern: "fill", lamp: "easy", exam: "inf", rank: "", stages: [],
+    targets: ["?"], traits: [], answers: {},
+  };
+  const z = analysis.build(profile, state);
+
+  assert.deepEqual(Array.from(z.picks, pick => pick.item.r.id), ["13", "14"]);
+  assert.ok(z.picks.every(pick => !pick.item.played));
+});
+
+test("rank practice reserves a present-day pick for multiple marked stages before future picks", () => {
+  const practiceRows = [
+    makeRow(21, "inf", ["BPM変化"], 11, 10), makeRow(22, "inf", ["BPM変化"], 11, 10),
+    makeRow(23, "inf", ["BPM変化"], 11, 10.9), makeRow(24, "inf", ["BPM変化"], 11, 12),
+  ];
+  const stageA = makeRow(98, "ac", ["BPM変化"]);
+  const stageB = makeRow(99, "ac", ["BPM変化"]);
+  const profile = makeProfile(practiceRows, "inf");
+  const state = {
+    goal: 2, concern: "practice", lamp: "easy", exam: "ac", rank: "十段",
+    chart: "", stages: ["1st", "FINAL"], targets: ["?"], traits: [], answers: {},
+  };
+  const z = analysis.build(profile, state, [
+    { chart_id: "98", stage: "1st", pred: 12, level: 11, title: stageA.title, difficulty: "A" },
+    { chart_id: "99", stage: "FINAL", pred: 12.5, level: 11, title: stageB.title, difficulty: "A" },
+  ], [...practiceRows, stageA, stageB]);
+  const current = z.picks.filter(pick => pick.horizon === "current");
+
+  assert.equal(current.length, 2);
+  assert.notEqual(current[0].stage, current[1].stage);
+  assert.ok(z.picks.length <= 3);
+});
+
 test("multi-feature difficulty examples explain that lamp assignments are not a suitability verdict", () => {
   const view = fs.readFileSync(path.join(root, "report-view.js"), "utf8");
   assert.match(view, /各ランプの「やや狙い目」から練習例を示します/);
