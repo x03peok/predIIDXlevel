@@ -122,6 +122,14 @@
     return currentIndex >= 0 && goalIndex >= 0 && currentIndex > goalIndex;
   }
 
+  function normalizePackOwnershipState(state) {
+    return state === "owned" || state === "unowned" ? state : "unset";
+  }
+
+  function matchesPackOwnership(state, filter) {
+    return !filter || normalizePackOwnershipState(state) === filter;
+  }
+
   function buildPackStats(packData, charts, rankMarkers = []) {
     if (!Array.isArray(packData?.packs) || !Array.isArray(charts)) {
       throw new TypeError("パックまたは譜面データが不正です。");
@@ -187,6 +195,6 @@
   return {
     modes, modeLabels, levels, rankOrder, binSize, formatPackDisplayName, normalizeSongQuery,
     buildSongCatalog, findSongSuggestions, getInfinitasRankPreds, getRankGoalRange, isRankOrderReversed,
-    countChartsInPredRange, buildPackStats,
+    normalizePackOwnershipState, matchesPackOwnership, countChartsInPredRange, buildPackStats,
   };
 });

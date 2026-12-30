@@ -26,8 +26,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const targetStatus = document.getElementById("packTargetStatus");
   const rankTargetStatus = document.getElementById("packRankTargetStatus");
   const sortSelect = document.getElementById("packSort");
+  const ownershipFilter = document.getElementById("packOwnershipFilter");
   const scrollTop = document.getElementById("packScrollTop");
   const entries = [];
+  const packOwnershipKey = "cpi-next-inf-pack:";
   let comparisonWasActive = false;
   let songCatalog = [];
   let selectedSong = null;
@@ -60,6 +62,21 @@ document.addEventListener("DOMContentLoaded", () => {
     decoder.innerHTML = stripped;
     return decoder.value.trim();
   };
+
+  function readPackOwnership(packId) {
+    try {
+      return core.normalizePackOwnershipState(window.localStorage.getItem(packOwnershipKey + packId));
+    } catch {
+      return "unset";
+    }
+  }
+
+  function updateOwnershipChip(chip, state) {
+    const labels = { owned: "所持", unowned: "未所持", unset: "未設定" };
+    chip.dataset.state = state;
+    chip.textContent = labels[state];
+    chip.setAttribute("aria-label", "パック所持状況: " + labels[state]);
+  }
 
   const updateScrollTop = () => { scrollTop.hidden = window.scrollY <= 0; };
   scrollTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
@@ -309,10 +326,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const name = document.createElement("strong");
     name.className = "infinitas-pack-card__name";
     name.textContent = core.formatPackDisplayName(pack.name);
+    const ownership = document.createElement("span");
+    ownership.className = "infinitas-pack-card__ownership";
+    updateOwnershipChip(ownership, readPackOwnership(pack.id));
     const disclosure = document.createElement("span");
     disclosure.className = "infinitas-pack-card__disclosure";
     disclosure.textContent = "詳細 ＋";
-    top.append(name, disclosure);
+    top.append(name, ownership, disclosure);
 
     const levels = document.createElement("table");
     levels.className = "infinitas-pack-level-counts";
@@ -372,7 +392,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     card.append(summary, content);
     return {
-      card, packageSearch,
+      card, packageSearch, ownership, packId: pack.id,
       songKeys: new Set(packCharts.map((chart) => core.normalizeSongQuery(chart.title))),
       targetCharts, levelCharts, levelCells,
       originalOrder, targetMatch, matchInfo, targetCount: 0,
@@ -514,6 +534,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const matchesPackage = !needle || entry.packageSearch.includes(needle);
       const matchesSong = !selectedSong || (selectedSong.inInfinitas && selectedSong.inPack
         && entry.songKeys.has(selectedSong.key));
+      const ownership = readPackOwnership(entry.packId);
+      updateOwnershipChip(entry.ownership, ownership);
       entry.targetCount = comparisonActive
         ? (rankRangeEmpty ? 0 : core.countChartsInPredRange(entry.targetCharts, mode, countMin, countMax))
         : 0;
@@ -524,7 +546,9 @@ document.addEventListener("DOMContentLoaded", () => {
         cell.matched.textContent = matchedCount.toLocaleString();
         cell.total.hidden = !comparisonActive;
       });
-      const matches = matchesPackage && matchesSong && (!comparisonActive || entry.targetCount > 0);
+      const matchesOwnership = core.matchesPackOwnership(ownership, ownershipFilter.value);
+      const matches = matchesPackage && matchesSong && matchesOwnership
+        && (!comparisonActive || entry.targetCount > 0);
       entry.card.hidden = !matches;
       if (comparisonActive) {
         entry.targetMatch.textContent = hasRankSelection
@@ -545,14 +569,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     ordered.forEach((entry) => cards.append(entry.card));
 
-    const countLabel = needle
+    const countLabel = needle || selectedSong || ownershipFilter.value
       ? `${visible.toLocaleString()} / ${entries.length.toLocaleString()}パック`
       : `${entries.length.toLocaleString()}パック`;
     resultCount.textContent = countLabel;
     empty.hidden = visible > 0;
-    empty.textContent = comparisonActive
-      ? "検索・比較条件に該当する譜面を含むパックがありません。"
-      : "該当するパックがありません。パック名や曲名を変えて検索してください。";
+    if (ownershipFilter.value) {
+      const ownershipLabels = { owned: "所持", unowned: "未所持", unset: "未設定" };
+      empty.textContent = comparisonActive
+        ? `検索・比較条件と所持状況が「${ownershipLabels[ownershipFilter.value]}」に該当するパックがありません。`
+        : `所持状況が「${ownershipLabels[ownershipFilter.value]}」のパックがありません。`;
+    } else {
+      empty.textContent = comparisonActive
+        ? "検索・比較条件に該当する譜面を含むパックがありません。"
+        : "該当するパックがありません。パック名や曲名を変えて検索してください。";
+    }
     clearQuery.hidden = query.value.length === 0;
   }
 
@@ -603,6 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   query.addEventListener("input", filterCards);
+  ownershipFilter.addEventListener("change", filterCards);
   songQuery.addEventListener("input", () => {
     selectedSong = null;
     updateSongSuggestions();
@@ -667,7 +699,13 @@ document.addEventListener("DOMContentLoaded", () => {
     filterCards();
   });
   window.addEventListener("cpi:storage-changed-inf", () => { void refreshInfinitasAptitudeRanges(); });
-  window.addEventListener("pageshow", () => { void refreshInfinitasAptitudeRanges(); });
+  window.addEventListener("pageshow", () => {
+    filterCards();
+    void refreshInfinitasAptitudeRanges();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key === null || event.key.startsWith(packOwnershipKey)) filterCards();
+  });
   sortSelect.addEventListener("change", filterCards);
   clearQuery.addEventListener("click", () => {
     query.value = "";

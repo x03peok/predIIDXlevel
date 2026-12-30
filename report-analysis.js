@@ -436,7 +436,27 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
         }
       }
     }
-    if (state.goal === 3 && state.concern === "traits") {
+    if (state.goal === 3 && state.concern === "weak" && z.selected.length) {
+      const focus = z.selected.find(trait => trait.name === state.traitFocus) || z.selected[0];
+      z.focusedTrait = focus;
+      z.picks = practice(profile, {...z, selected:[focus]}, state);
+    } else if (state.goal === 3 && state.concern === "others") {
+      const weak = z.traits.filter(trait => trait.sign === "weak" && !state.traits.includes(trait.name));
+      const focus = weak.at(-1);
+      z.focusedTrait = focus || null;
+      z.picks = focus ? practice(profile, {...z, selected:[focus]}, state) : [];
+    } else if (state.goal === 3 && state.concern === "practice") {
+      z.practiceSuggestions = search.modes.map(mode => {
+        const data = mode === z.mode ? z : readMode(profile, mode, state.answers || {});
+        data.stages = [];
+        data.selected = state.traits.includes("?")
+          ? [data.traits.filter(trait => trait.sign === "weak").at(-1)].filter(Boolean)
+          : data.traits.filter(trait => state.traits.includes(trait.name));
+        const picks = practice(profile, data, {...state, lamp:mode});
+        return {mode, picks, available:!!data.model};
+      });
+      z.picks = z.practiceSuggestions.find(entry => entry.mode === z.mode)?.picks || [];
+    } else if (state.goal === 3 && state.concern === "traits") {
       const focus = z.selected.find(t => t.weight) || z.selected[0];
       const suggestions = search.modes.map(mode => {
         const data = mode === z.mode ? z : readMode(profile, mode, state.answers || {});
@@ -448,28 +468,20 @@ window.cpiReportAnalysis = (function createReportAnalysis() {
       z.traitSuggestions = suggestions;
       z.picks = suggestions.flatMap(entry => entry.picks);
     } else if (state.goal === 3 && state.concern === "difficulty") {
-      const suggestions = [];
-      const options = search.modes.map(mode => {
-        const data = mode === z.mode ? z : readMode(profile, mode, state.answers || {});
-        return { mode, data, choices: z.selected.filter(t => data.usable.some(x => x.b === 1 && has(x,t.name))) };
+      z.traitSuggestionsByFeature = z.selected.map(trait => {
+        const used = new Set();
+        const entries = search.modes.map(mode => {
+          const data = mode === z.mode ? z : readMode(profile, mode, state.answers || {});
+          const pick = practice(profile, {...data, stages:[], selected:[trait]},
+            {...state, lamp:mode, excludeChartIds:[...used]})[0];
+          if (pick) used.add(pick.item.r.id);
+          return {mode, pick:pick ? {...pick,mode} : null, available:!!data.model};
+        });
+        return {name:trait.name, entries};
       });
-      // Try all assignments (at most 3^3) so a scarce feature gets its only available lamp.
-      const assignments = options.reduce((sets,{choices}) =>
-        sets.flatMap(set => (choices.length ? choices : [null]).map(t => [...set,t])), [[]]);
-      const coverage = set => new Set(set.filter(Boolean)).size;
-      const [assignment] = assignments.sort((a,b) => coverage(b)-coverage(a));
-      function suggest({mode,data}, trait) {
-        const used = suggestions.map(entry => entry.pick?.item.r.id).filter(Boolean);
-        const pick = trait && practice(profile, {...data, stages:[], selected:[trait]},
-          {...state, lamp:mode, excludeChartIds:used})[0];
-        suggestions.push({mode, pick:pick ? {...pick,mode} : null});
-      }
-      options.forEach((option,i) => suggest(option,assignment[i]));
-      for (const trait of z.selected) {
-        const option = options.find(o => o.choices.includes(trait));
-        if (option && !assignment.includes(trait)) suggest(option,trait);
-      }
-      z.traitSuggestions = suggestions;
+      const focus = z.traitSuggestionsByFeature.find(entry => entry.name === state.traitFocus)
+        || z.traitSuggestionsByFeature[0];
+      z.traitSuggestions = focus?.entries || [];
       z.picks = z.traitSuggestions.flatMap(entry => entry.pick ? [entry.pick] : []);
     } else {
       z.picks = practice(profile, z, state);

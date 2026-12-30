@@ -63,20 +63,20 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       visual: "fill",
     };
     const unplayed = near.unregistered + near.noPlay;
-    const breakdown = `適正帯の内訳は、${lampGoal(z.mode)}達成${count(near.done.length)}、対象ランプ未達（FAILED・ASSIST・下位ランプ）${count(near.lower.length)}、NO PLAY${count(near.noPlay)}、未登録${count(near.unregistered)}です。`;
+    const targetLamp = z.mode === "normal" ? "ノマゲ" : lamps[z.mode];
     if (!unplayed && !near.lower.length) return {
       headline: "適正帯の譜面は、すべて対象ランプ以上を達成しています。",
-      reason: breakdown + "新しい譜面を探すより、少し上の難易度を試す選択肢があります。",
+      reason: "少し上を目指す選択肢もあります。",
       visual: "fill",
     };
     if (!unplayed) return {
-      headline: "適正帯に、未登録・NO PLAYの譜面はありません。",
-      reason: breakdown + "新しい譜面を開拓するより、登録済みの未達譜面からランプ更新を狙う方法があります。",
+      headline: "適正帯に、まだ埋めていない譜面はありません。",
+      reason: `プレイ済で${targetLamp}未満の譜面が${count(near.lower.length)}あります。`,
       visual: "fill",
     };
     return {
-      headline: `適正帯に、未登録・NO PLAYの譜面が${count(unplayed)}あります。`,
-      reason: breakdown + "まだ触れていない譜面を探すなら、未登録・NO PLAYから選ぶのがおすすめです。登録済み未達譜面の更新を狙う方法もあります。",
+      headline: `適正帯に、まだ埋めていない譜面が${count(unplayed)}あります。`,
+      reason: near.lower.length ? `プレイ済で${targetLamp}未満の譜面も${count(near.lower.length)}あります。` : "",
       visual: "fill",
     };
   }
@@ -127,10 +127,10 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       "苦手な譜面傾向があり、今の実力では手ごわい譜面になりそうです。"
     ][x.b];
     return [
-      "得意な譜面傾向があり、今の実力ならクリアを狙いやすい譜面です。",
+      "得意な譜面傾向があり、クリアの見込みが高めです。",
       "得意な譜面傾向が、クリアの後押しになりそうです。",
       "一般的には難しめの譜面ですが、得意な譜面傾向を考えると適正範囲内です。",
-      "得意な譜面傾向があるので、今の実力から少し背伸びすれば届きそうです。"
+      "得意な譜面傾向があるため、今の実力より少し上を目指す際にも候補になりそうです。"
     ][x.b];
   }
 
@@ -150,16 +150,10 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       reason: `この譜面はまだ${lamps[z.mode]}の難しさを推定できません。`, visual: "target",
     };
     if (!z.model || x.b < 0 || !z.ranges[2]) return insufficient(z);
-    const reason = targetShift(z) || [
-      "同じくらいの難しさの譜面では、クリアの見込みが高めです。",
-      "得意・苦手を考慮しても、今の実力に合う範囲より少し易しい譜面です。",
-      "得意・苦手を考慮しても、今の実力にちょうど合う難しさです。",
-      "今の実力に合う範囲を少し上回っています。",
-      "得意・苦手を考慮しても、今の実力に合う範囲より難しい譜面です。"
-    ][x.b];
+    const reason = targetShift(z);
     return {
       headline: ["クリアを狙いやすい譜面です。", "クリアの見込みはやや高めです。", "クリアの見込みは五分五分です。",
-        "少し背伸びすれば狙えそうです。", "今の実力に対しては「挑戦」レベルです。"][x.b],
+        "今の実力の適正範囲を少し上回っています。", "今の実力に対しては「挑戦」レベルです。"][x.b],
       reason, visual: "target",
     };
   }
@@ -190,10 +184,12 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     };
     const hardest = known.reduce((a,b) => a.benchmark >= b.benchmark ? a : b);
     const below = hardest.benchmark < fit.min;
-    const summary = `各課題曲のStage適正Predを普段のEASY適正範囲と比べています。適正範囲の上限を上回るのは${known.length}譜面中${z.high.length}譜面です。`;
+    const summary = below
+      ? "各課題曲のStage適正Predを普段のEASY適正範囲と比べています。全ての譜面がEASY適正範囲を下回っています。"
+      : `各課題曲のStage適正Predを普段のEASY適正範囲と比べています。適正範囲の上限を上回るのは${known.length}譜面中${z.high.length}譜面です。`;
     if (distance) return {
       headline: hardest.high ? (hardest.benchmark <= z.ranges[3]?.max ? `${hardest.c.stage}は今の実力より少し上です。` : `${hardest.c.stage}は今の実力より難しめです。`)
-        : below ? "全課題曲のStage適正Predが、普段のEASY適正範囲を下回っています。" : "最も難しい課題曲のStage適正Predも、普段のEASY適正範囲内です。",
+        : below ? "普段のEASY適正範囲と比べると、段位合格の可能性は十分あります。" : "最も難しい課題曲のStage適正Predも、普段のEASY適正範囲内です。",
       reason: summary, visual:"stages",
     };
     const t = z.high[0];
@@ -242,10 +238,10 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       const more = easy.remaining > hard.remaining ? easy : hard;
       return {
         headline: !easy.remaining && !hard.remaining ? "適正帯の譜面は、EASY・HARDとも達成済みです。"
-          : `EASY未達成${count(easy.remaining)}、HARD未達成${count(hard.remaining)}。` +
-            (easy.remaining === hard.remaining ? "未達成数は同じです。"
-              : (more === easy ? "EASY挑戦" : "HARD埋め") + "のほうが未達成譜面は多いです。"),
-        reason: "それぞれの適正帯にある譜面のうち、対象ランプ以上をまだ達成していない譜面数です。下位ランプ・FAILED・ASSIST・NO PLAY・未登録を含み、挑戦回数や失敗回数は表しません。", chart };
+          : easy.remaining === hard.remaining ? "EASYとHARDの未達成譜面数は同じです。"
+            : more === easy ? "EASYのほうが未達成譜面は多いです。"
+              : "HARDのほうが未達成譜面は多いです。",
+        reason: "", chart };
     }
     const highest = Math.max(...known.map(r => Number(fmt(r.range.min))));
     const leaders = known.filter(r => Number(fmt(r.range.max)) >= highest);
@@ -253,20 +249,24 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       : leaders.length === known.length ? "今の実績では、得意なランプを一つに絞れません"
       : leaders.map(r => lamps[r.mode]).join("と") + "が比較的クリアしやすい傾向です",
       reason: leaders.length === 1 ? "ほかのランプより難しい譜面でも、過去のクリア実績から見て達成割合が五分五分になる目安です。次の1回の成功確率ではありません。"
-        : "過去のクリア実績から見て、達成割合が五分五分になる難しさの範囲が重なっています。次の1回の成功確率ではありません。", chart };
+        : "", chart };
   }
 
   function questionAnswer(z, state, main) {
     const key = state.concern;
     const { target, picks } = z;
+    if (state.goal === 3 && key === "practice") return {
+      headline: picks.length ? "おすすめの譜面を選びました。" : "条件に合う練習譜面がありません。",
+      reason: plan(z, state), visual:"picks",
+    };
     if (state.goal === 3 && z.selected.length > 1 && ["practice","auto","difficulty"].includes(key)) {
       const missing = z.selected.filter(t=>!picks.some(p=>p.item.r.tags.includes(t.name)));
       const gentle = key === "difficulty";
-      const notes = missing.length ? [missing.map(t=>t.name).join("・")+"は該当する候補がありません。"] : [];
+      const notes = gentle ? [] : missing.length ? [missing.map(t=>t.name).join("・")+"は該当する候補がありません。"] : [];
       if (key === "auto") notes.push(...z.selected.map(traitVerdict));
-      return {headline: !picks.length ? "条件に合う練習譜面がありません。" : gentle ? "各ランプの「やや狙い目」から練習例を示します。" :
+      return {headline: !picks.length ? "条件に合う練習譜面がありません。" : gentle ? "「やや狙い目」の難易度がオススメです。" :
         lamps[z.mode]+"なら、"+picks.map(p=>p.name).join("・")+"の練習におすすめの譜面はこちらです。",
-        reason:[gentle ? "選んだ特徴を含む候補をランプ別に表示しています。特徴ごとに最適なランプを判定したものではありません。" : "",...notes].filter(Boolean).join("<br>"),
+        reason:notes.join("<br>"),
         visual:gentle ? "missing" : "picks"};
     }
     if (key === "advance") return advance(z);
@@ -287,19 +287,24 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       const weak = data.filter(t => t.sign === "weak");
       const strong = data.filter(t => t.sign === "strong");
       const compared = data.filter(t => t.weight > 1);
-      return { headline: weak.length ? weak.at(-1).name + "は、登録されたクリア実績でも苦戦する傾向があります。"
+      const strongest = strong[0];
+      const weakest = weak.at(-1);
+      const weakLabel = weakest ? `「${weakest.name}」${weak.length > 1 ? "など" : ""}` : "";
+      const headline = strongest && weakest ? `「${strongest.name}」が得意で、${weakLabel}が苦手な傾向です。`
+        : weakest ? `${weakLabel}が苦手な傾向です。`
+        : strongest ? `「${strongest.name}」が得意な傾向です。`
         : !compared.length ? "得意・苦手を判断できる記録が足りません" : other ? "選んだ特徴以外に目立つ苦手はありません"
-        : strong.length ? strong[0].name + "は、登録されたクリア実績では比較的クリアしやすい傾向があります。" : "得意・苦手に目立った偏りはありません",
-        reason: (!other && strong.length && weak.length ? strong[0].name + "は、登録されたクリア実績では比較的クリアしやすい傾向があります。" : "") +
-          "同じくらいの難しさの譜面で、どんな特徴があるとクリアしやすいかを見ています。",
+        : "得意・苦手に目立った偏りはありません";
+      return { headline,
+        reason: compared.length
+          ? "登録されたクリア実績から、同じくらいの難しさの譜面の中で、どんな特徴があるとクリアしやすいかを調べました。"
+          : "同じくらいの難しさの譜面で比べるには、まだ記録が足りません。",
         chart: gapGraph(compared) };
     }
     if (key === "difficulty") {
       if (!z.model) return insufficient(z);
       const found = (z.traitSuggestions || []).filter(entry => entry.pick).length;
-      const features = z.selected.map(t => t.name).join("・") || "選んだ譜面傾向";
       return { headline: found ? "「やや狙い目」レベルがおすすめです。" : "「やや狙い目」に合う譜面は見つかりませんでした。",
-        reason: found ? `${features}を含む譜面から、今の実力より少し易しい候補を挙げます。` : `${features}を含み、「やや狙い目」に当たる譜面がありません。`,
         visual: "missing" };
     }
     if (key === "auto" && state.goal === 3 && z.requested) {
@@ -329,7 +334,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       const gauge = z.mode === "normal" ? "ノマゲ" : lamps[z.mode];
       return { headline: x ? gauge+"力の目安は「"+textTitle(x.r)+"」です" : gauge+"力の目安になる譜面は、まだ見つかりません。",
         reason: "",
-        chart: positionGraph(z, [...groups.keys()].map(item => [textTitle(item.r),item]), true) + cards + explanation + '<p class="rr-caption">未達成には下位ランプも含みます。このランプに挑戦して失敗したとは限りません。</p>' };
+        chart: positionGraph(z, [...groups.keys()].map(item => [textTitle(item.r),item]), true) + cards + explanation };
     }
     return main;
   }
@@ -357,12 +362,14 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       ${rows.map(r => {
         const total = r.remaining;
         const rest = total - r.played;
+        const lowerLabel = r.mode === "easy" ? "FAILED・ASSIST"
+          : r.mode === "hard" ? "FAILED～CLEAR" : "FAILED・ASSIST・下位ランプ";
         return `<div class="rr-section-meta">${goalChip(r.mode)}<span>${r.range ? "未達成: " + count(total) : "推定保留"}</span></div>
           ${!r.range ? "" : `<div class="rr-stack" aria-hidden="true" style="width:${100*total/max}%">
             ${[r.played,rest].map((n,i) => n ? `<i data-count="${i ? "unknown" : "done"}" style="width:${100*n/total}%"><span data-digits="${String(n).length}">${n}</span></i>` : "").join("")}
-          </div><div class="rr-split"><span>FAILED・ASSIST・下位ランプ ${r.played}</span><span>NO PLAY・未登録 ${rest}</span></div>`}`;
+          </div><div class="rr-split"><span>${lowerLabel} ${r.played}</span><span>NO PLAY・未登録 ${rest}</span></div>`}`;
       }).join("")}
-    </div><p class="rr-caption">各ランプの適正帯で、対象ランプをまだ達成していない譜面数を比べています。挑戦回数や失敗回数は分かりません。</p>`;
+    </div>`;
   }
 
   function predAxis(values) {
@@ -432,7 +439,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         const right = score > 50 ? Math.min(100,(score-50)*2) : 0;
         const status = t.weight === 0 ? "比較不足" : t.sign === "strong" ? "得意寄り" : t.sign === "weak" ? "苦手寄り" : "傾向は明確でない";
         return `<div class="rr-gap"><b>${esc(t.name)}</b>
-          <div class="rr-gap-track" data-confidence="${t.sign}" role="img" aria-label="${esc(t.name)}、${status}">
+          <div class="rr-gap-track" role="img" aria-label="${esc(t.name)}、${status}">
             <i class="rr-gap-fill rr-gap-fill--left" style="width:${left}%"></i>
             <i class="rr-gap-fill rr-gap-fill--right" style="width:${right}%"></i>
             <i class="rr-gap-center"></i>
@@ -451,7 +458,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     ];
     const max = Math.max(1, ...zones.map(([, , n]) => n));
     return `<div class="rr-zones">
-      <div class="rr-zone-heading">難しさ別に見る、${lampGoal(z.mode)}の譜面数</div>
+      <div class="rr-zone-heading">${lampGoal(z.mode)}の譜面数</div>
       <div class="rr-zone-plot">${zones.map(([b, label, n]) => `
         <div class="rr-zone" data-band="${b}">
           <span>${label}</span>
@@ -519,7 +526,6 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     ];
     return `<div class="rr-distribution rr-fill-graph">
       <div class="rr-graph-title">適正帯の達成状況と登録状況</div>
-      <div class="rr-section-meta">全体: ${count(total)}<span>未登録・NO PLAY: ${count(z.near.unregistered + z.near.noPlay)}</span></div>
       <div class="rr-stack" aria-hidden="true">${parts.map(([, kind, value]) => value
         ? `<i data-count="${kind}" style="width:${100 * value / total}%"><span data-digits="${String(value).length}">${value}</span></i>` : ""
       ).join("")}</div>
@@ -536,13 +542,22 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
   function comparison(t, z, ranges) {
     const bar = (label, rate, n) => `<div class="rr-rate"><span>${label}</span>
       <span class="rr-meter"><i style="width:${rate}%"></i></span><b>${rate}%</b><small>${count(n)}</small></div>`;
-    const tabs = ranges?.length > 1 ? `<div class="rr-tabs rr-tabs--inline" role="group" aria-label="比較するクリアランプ">
+    const tabs = ranges?.length > 1 ? `<div class="rr-tabs rr-tabs--inline rr-trait-lamp-tabs" role="group" aria-label="比較するクリアランプ">
       ${ranges.map(([mode,range]) => `<button type="button" data-mode="${mode}" aria-pressed="${mode === z.mode}"${range ? "" : " disabled title=\"このランプではまだ推定できません\""}><span>${lamps[mode]}</span></button>`).join("")}
     </div>` : "";
     return `<div class="rr-comparison">
-      <strong>${t.name}があるとどう変わる？</strong>${tabs}<div class="rr-caption">${lampGoal(z.mode)}を達成した割合</div>
+      <strong>クリア実績の比較</strong>${tabs}<div class="rr-caption">${lampGoal(z.mode)}の達成割合</div>
       ${bar("あり", t.withRate, t.withCount)}${bar("なし", t.withoutRate, t.withoutCount)}
-    </div><p class="rr-caption">同じくらいの難しさの譜面を比べました。右端は比較に使った譜面数です。</p>`;
+    </div>`;
+  }
+
+  function focusedTraitAnswer(t, z, ranges) {
+    const headline = t.weight <= 1 ? `「${t.name}」を苦手かどうか判断する記録が足りません。`
+      : t.sign === "weak" ? `「${t.name}」のある譜面で苦戦する傾向があります。`
+      : t.sign === "strong" ? `「${t.name}」のある譜面は比較的クリアしやすい傾向があります。`
+      : `「${t.name}」が苦手とは言い切れません。`;
+    const reason = t.weight > 1 ? "" : "この特徴の有無を比べる記録がまだ足りません。";
+    return { headline, reason, visual: "traits", chart: t.weight ? comparison(t, z, ranges) : `<p class="rr-caption">${esc(reason)}</p>` };
   }
 
   function traitsVisual(z, focus, ranges) {
@@ -584,11 +599,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         ${same ? "" : '<div class="rr-key">○ 一般的な難しさ</div>'}
       </div>`;
     }
-    return `${track}<div class="rr-target">
-      ${chartLink(x.r, x.r.playable[0] || x.r.platforms[0])}
-      ${chartInfo(x, "", z.mode)}
-      ${difficultyDetails(x,z.ranges[2])}
-    </div>`;
+    return `${track}${difficultyDetails(x,z.ranges[2])}`;
   }
 
   function courseDetails(z, showEasy) {
@@ -662,6 +673,9 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     if (state.goal === 3 && state.concern === "difficulty") return picks.length
       ? ""
       : "選んだ苦手な特徴を含み、「やや狙い目」に当たる譜面は見つかりませんでした。別の質問や特徴を選ぶと、候補が変わることがあります。";
+    if (state.goal === 3 && state.concern === "others") return z.focusedTrait
+      ? `「${z.focusedTrait.name}」を含む譜面から、今の実力で取り組みやすい候補を選びました。`
+      : "";
     if (state.goal === 3 && !z.selected.length) {
       if (!picks.length) return z.traits.some(t => t.weight > 1)
         ? "登録された実績では、特定の苦手傾向は見つかっていません。譜面傾向を絞らず、適正帯から練習候補を探せます。"
@@ -681,7 +695,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         ? "少し上の帯でも達成記録があります。まず適正帯を軸にしつつ、1譜面だけ試す方法もあります。"
         : picks[0].purpose === "stretch"
           ? "少し上の難易度で手応えを確かめるなら「やや挑戦」が目安です。"
-          : "更新を狙うなら「適正」、少し背伸びしたいときは「やや挑戦」が目安です。";
+          : "更新を狙うなら「適正」、少し上を目指すときは「やや挑戦」が目安です。";
       if (picks[0].purpose === "review") return "今の実力に近い譜面は一通り達成済みです。安定してクリアできるかを確かめるなら、このあたりが候補です。";
       if (picks[0].purpose === "alternate") return "ちょうど合う譜面がないため、近い難しさの譜面を選びました。";
       return z.near.lower.length
@@ -701,6 +715,9 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         (picks.some(p => p.step === "Stage適正付近") ? "課題曲に近い難しさの譜面は、目標の難易度で手応えを確かめる候補です。" : "");
       return "特定の課題曲に絞らず、幅広く練習したいときの候補です。";
     }
+    if (state.goal === 3 && state.concern === "weak" && z.focusedTrait) return picks.length
+      ? `「${z.focusedTrait.name}」を含む譜面から、今の実力で取り組みやすい候補を選びました。`
+      : `「${z.focusedTrait.name}」を含み、今の実力で取り組みやすい候補は見つかりませんでした。`;
     if (state.goal === 3 && z.requested && ["auto", "practice"].includes(state.concern)) return picks.length
       ? `選んだ${z.selected.map(t => t.name).join("・")}を含む譜面から、今の実力で取り組みやすい候補を選びました。`
       : "選んだ譜面傾向を含む、今の実力で取り組みやすい候補は見つかりませんでした。";
@@ -724,10 +741,10 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     return label;
   }
 
-  function pickCard(pick, z, platform, showMode = true) {
+  function pickCard(pick, z, platform, showMode = true, extraClass = "") {
     const x = pick.item;
     const option = platform === "both" ? x.r.playable.map(v => editions[v]).join(" / ") : "";
-    return `<article class="rr-pick">
+    return `<article class="rr-pick${extraClass ? ` ${extraClass}` : ""}">
       <div class="rr-pick__top"><div class="rr-purpose">${showMode && pick.mode ? esc(lamps[pick.mode])+" · " : ""}${purposeText(pick, z)}</div>${badge(x)}</div>
       <div class="rr-pick-heading">${chartLink(x.r, x.r.playable[0], false)}<span class="rr-pick-level">☆${x.r.level}</span></div>
       ${chartInfo(x, "", pick.mode || z.mode, true)}${difficultyDetails(x)}
@@ -782,7 +799,8 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       if (z.traitSuggestions) {
         for (const {mode,pick} of z.traitSuggestions) if (pick) target(mode,"slight-opportunity",pick.name);
       } else {
-        const traits = key === "others" ? z.traits.filter(t => t.sign === "weak" && !state.traits.includes(t.name)) : z.selected;
+        const traits = key === "others" ? (z.focusedTrait ? [z.focusedTrait] : [])
+          : key === "weak" && z.focusedTrait ? [z.focusedTrait] : z.selected;
         for (const t of traits) target(z.mode,"slight-opportunity,appropriate",t.name);
       }
       if (!links.length) target(z.mode);
@@ -833,7 +851,15 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
 
   function render({ state, z, platform, ranges, goal, question, rankKey }) {
     const main = goalAnswer(z, state);
-    const answer = state.simple && !z.model ? provisional(z,state) : questionAnswer(z, state, main);
+    let answer = state.simple && !z.model ? provisional(z,state) : questionAnswer(z, state, main);
+    const featureConcern = state.goal === 3 && state.concern === "weak" && !state.traits.includes("?") && z.selected?.length;
+    const selectedTraits = featureConcern
+      ? state.traits.map(name => z.selected.find(t => t.name === name)).filter(Boolean)
+      : [];
+    const focusedTrait = featureConcern
+      ? selectedTraits.find(t => t.name === state.traitFocus) || selectedTraits[0]
+      : null;
+    if (focusedTrait) answer = focusedTraitAnswer(focusedTrait, z, ranges);
     const shown = new Set([answer.visual]);
     const isSpecific = state.goal === 1 || state.goal === 2 || state.goal === 3;
     const multiLampTrait = state.goal === 3 && state.concern === "difficulty";
@@ -844,7 +870,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     const needsGoal = isSpecific && answer.visual !== main.visual && (!state.simple || z.model) &&
       !(state.goal === 3 && state.concern === "difficulty") && !traitRecommendation;
     const answerBody = answer.visual === "picks"
-      ? practiceGraph(z) + z.picks.map(pick => pickCard(pick, z, platform)).join("")
+      ? practiceGraph(z) + z.picks.map(pick => pickCard(pick, z, platform, true, "rr-answer-pick-card")).join("")
       : answer.chart ?? visual(answer.visual, z, state, answer === main, ranges);
     const single = ranges.length === 1;
     const heading = [ "今の難易度から先に進める？", "目標譜面までどのくらい？", "段位に向けて何を優先する？",
@@ -852,6 +878,13 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     const questionHeading = traitRecommendation && state.concern === "auto"
       ? `${z.selected.map(t => t.name).join("・") || "選んだ特徴"}の練習譜面は？`
       : state.concern === "auto" ? heading : question;
+    const featureTabs = focusedTrait ? `<div class="rr-trait-switch" role="group" aria-label="確認する譜面傾向" style="--trait-count:${selectedTraits.length}">
+      ${selectedTraits.map(t => `<button type="button" data-trait-focus="${esc(t.name)}" aria-pressed="${t.name === focusedTrait.name}">${esc(t.name)}</button>`).join("")}
+    </div>` : "";
+    const practiceLampTabs = state.goal === 3 && state.concern === "practice" && z.practiceSuggestions?.length
+      ? `<div class="rr-tabs rr-tabs--inline rr-practice-lamp-tabs" role="group" aria-label="対象ランプ">
+        ${z.practiceSuggestions.map(({mode,available}) => `<button type="button" data-mode="${mode}" aria-pressed="${mode === z.mode}"${available ? "" : " disabled title=\"このランプではまだ推定できません\""}><span>${lamps[mode]}</span></button>`).join("")}
+      </div>` : "";
     const version = editions[platform] + (platform === "both" ? "（上位ランプで集計）" : "");
     const tabs = single || z.comparison || multiLampTrait || featurePairRecommendation || traitRecommendation || traitComparison || traitProfileAnswer ? "" : `<div class="rr-tabs" role="group" aria-label="ランプ別の適正Pred">
       ${ranges.map(([mode,range]) => `<button type="button" data-mode="${mode}" aria-pressed="${mode === z.mode}"${range ? "" : " disabled title=\"このランプではまだ推定できません\""}>
@@ -866,6 +899,14 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     const recommendationEntry = (z.traitSuggestions || []).find(entry => entry.mode === recommendationMode);
     const recommendationPicks = recommendationEntry?.picks || [];
     const recommendationName = z.selected?.find(t => t.weight)?.name || z.selected?.[0]?.name || "";
+    const multiLampFeatures = multiLampTrait
+      ? state.traits.map(name => z.selected.find(t => t.name === name)).filter(Boolean)
+      : [];
+    const multiLampFocus = multiLampFeatures.find(t => t.name === state.traitFocus) || multiLampFeatures[0];
+    const multiLampSuggestions = z.traitSuggestionsByFeature?.find(entry => entry.name === multiLampFocus?.name)?.entries || [];
+    const multiLampFeatureTabs = multiLampFocus ? `<div class="rr-trait-switch" role="group" aria-label="練習例を表示する譜面傾向" style="--trait-count:${multiLampFeatures.length}">
+      ${multiLampFeatures.map(t => `<button type="button" data-trait-focus="${esc(t.name)}" aria-pressed="${t.name === multiLampFocus.name}">${esc(t.name)}</button>`).join("")}
+    </div>` : "";
     const practice = featurePairRecommendation || answer.visual === "picks" || (multiLampTrait && !z.model) ||
       (state.goal === 0 && state.concern === "fill" && !z.picks.length) ? "" : plan(z, state);
     const stagePracticeGroups = state.goal === 2 ? [
@@ -878,8 +919,8 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         ? recommendationPicks.map(pick => pickCard({ ...pick, mode:recommendationMode },z,platform,false)).join("")
         : `<article class="rr-pick rr-pick--empty"><p>${recommendationName ? `「${esc(recommendationName)}」の有無で比べられる譜面は` : "比較できる譜面ペアは"}、${lamps[recommendationMode]}の適正帯では見つかりませんでした。別のランプを選ぶと候補が見つかる場合があります。</p></article>`
       : multiLampTrait
-        ? `<p class="rr-caption rr-multilamp-note">各ランプでの練習例です。特徴ごとに最適なランプを判定したものではなく、該当する「やや狙い目」の候補を分けて表示しています。</p>` +
-          (z.traitSuggestions || []).map(({mode,pick}) => pick ? pickCard(pick,z,platform)
+        ? `<p class="rr-caption rr-multilamp-note">選択中の特徴を含む候補を、ランプごとに1譜面ずつ表示しています。</p>` +
+          multiLampSuggestions.map(({mode,pick}) => pick ? pickCard(pick,z,platform)
           : `<article class="rr-pick rr-pick--empty"><div class="rr-purpose">${lamps[mode]}</div><p>このランプで「やや狙い目」に当たる候補は見つかりませんでした。</p></article>`).join("")
       : state.goal === 2 ? stagePracticeGroups
         : z.picks.map(pick => pickCard(pick,z,platform)).join("");
@@ -891,6 +932,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       : "";
     const practiceSection = practice || (multiLampTrait && z.model) || featurePairRecommendation ? `<section class="rr-section rr-next">
       <h3>${state.goal === 1 && z.target?.done ? "次の目標" : "次の選曲のヒント"}</h3>${practice ? `<p>${practice}</p>` : ""}
+      ${multiLampFeatureTabs}
       ${featurePairRecommendation ? recommendationTabs + pairIntro : ""}${practiceCards}
     </section>` : "";
     const share = ["CPI:Next マイ分析レポート｜" + editions[platform], goal,
@@ -910,6 +952,8 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       </header>
       <section class="rr-answer">
         <div class="rr-question">${esc(questionHeading)}</div>
+        ${practiceLampTabs}
+        ${featureTabs}
         <h2>${esc(answer.headline)}</h2>${answer.reason ? `<p>${answer.reason}</p>` : ""}
         ${answerBody}
         <button id="changeQuestion" class="rr-edit">別の質問を選ぶ</button>
@@ -921,7 +965,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         <a class="action" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(share)}">Xで共有</a></details>
       <footer class="rr-footer">
         <button class="action" id="saveReport">この分析を保存する</button>
-        <p class="rr-caption" id="saveNotice" role="status">簡易分析と詳細レポートは別々に保存されます。</p>
+        <p class="rr-caption" id="saveNotice" role="status"></p>
         <button class="rr-refresh" id="refresh">${state.simple ? "登録状況を読み込んで詳細分析" : "最新のランプで再分析"}</button>
         ${state.simple ? '<p class="rr-caption">分析を保存してからランプを登録すると、同じ目標で詳しく分析できます。</p>' : ""}
         ${state.simple || !z.model ? `<div class="rr-register">${register}</div>` : ""}
@@ -967,7 +1011,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         <div class="rr-register">${registrationLinks}</div>
         <p class="rr-caption">クリアランプを登録すると、登録状況を使った詳しい分析に切り替えられます。</p>
         <button class="rr-refresh" id="saveReport">この分析を保存する</button>
-        <p class="rr-caption" id="saveNotice" role="status">回答は正式なクリアランプには登録されません。簡易分析は詳細レポートと別に保存されます。</p>
+        <p class="rr-caption" id="saveNotice" role="status">回答は正式なクリアランプには登録されません。</p>
         <button class="action" id="refresh">登録状況を読み込んで詳細分析</button>
         <button class="back" id="erase">分析をはじめからやり直す</button>
       </footer></div>`;

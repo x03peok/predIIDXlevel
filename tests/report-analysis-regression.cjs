@@ -136,6 +136,65 @@ test("no detected weakness yields general practice picks without inventing a fea
   assert.ok(z.picks.every(pick => pick.name === undefined));
 });
 
+test("weak-feature recommendations follow the feature selected in the answer switch", () => {
+  const rows = [
+    makeRow(31, "inf", ["同時押し"]), makeRow(32, "inf", ["同時押し"]),
+    makeRow(33, "inf", ["BPM変化"]), makeRow(34, "inf", ["BPM変化"]),
+  ];
+  const profile = makeProfile(rows, "inf");
+  const base = {
+    goal: 3, concern: "weak", lamp: "normal", exam: "inf", rank: "", stages: [],
+    targets: ["?"], traits: ["同時押し", "BPM変化"], answers: {},
+  };
+  const selectedBpm = analysis.build(profile, {...base, traitFocus: "BPM変化"});
+  const selectedChord = analysis.build(profile, {...base, traitFocus: "同時押し"});
+
+  assert.equal(selectedBpm.focusedTrait.name, "BPM変化");
+  assert.ok(selectedBpm.picks.length > 0);
+  assert.ok(selectedBpm.picks.every(pick => pick.name === "BPM変化" && pick.item.r.tags.includes("BPM変化")));
+  assert.equal(selectedChord.focusedTrait.name, "同時押し");
+  assert.ok(selectedChord.picks.length > 0);
+  assert.ok(selectedChord.picks.every(pick => pick.name === "同時押し" && pick.item.r.tags.includes("同時押し")));
+});
+
+test("other-weakness recommendations follow the feature highlighted by the answer", () => {
+  const rows = [
+    makeRow(41, "inf", ["同時押し"]), makeRow(42, "inf", ["同時押し"]),
+    makeRow(43, "inf", ["BPM変化"]), makeRow(44, "inf", ["BPM変化"]),
+  ];
+  const profile = makeProfile(rows, "inf");
+  profile.records = new Map([
+    ["41", {status:"clear"}], ["42", {status:"clear"}],
+    ["43", {status:"failed"}], ["44", {status:"failed"}],
+  ]);
+  const analyze = profile.analyze;
+  profile.analyze = records => ({...analyze(records), model, deltas:[0, .2]});
+  const z = analysis.build(profile, {
+    goal:3, concern:"others", lamp:"normal", exam:"inf", rank:"", stages:[],
+    targets:["?"], traits:["同時押し"], answers:{},
+  });
+
+  assert.equal(z.focusedTrait.name, "BPM変化");
+  assert.ok(z.picks.length > 0);
+  assert.ok(z.picks.every(pick => pick.name === "BPM変化" && pick.item.r.tags.includes("BPM変化")));
+});
+
+test("practice recommendations are generated independently for each lamp", () => {
+  const rows = [
+    makeRow(51, "inf", ["同時押し"]), makeRow(52, "inf", ["同時押し"]),
+    makeRow(53, "inf", ["BPM変化"]), makeRow(54, "inf", ["BPM変化"]),
+  ];
+  const profile = makeProfile(rows, "inf");
+  const z = analysis.build(profile, {
+    goal:3, concern:"practice", lamp:"easy", exam:"inf", rank:"", stages:[],
+    targets:["?"], traits:["同時押し", "BPM変化"], answers:{},
+  });
+
+  assert.deepEqual(Array.from(z.practiceSuggestions, entry => entry.mode), modes);
+  assert.ok(z.practiceSuggestions.every(entry => entry.picks.length > 0));
+  assert.ok(z.picks.every(pick => z.practiceSuggestions.find(entry => entry.mode === z.mode).picks.includes(pick)));
+});
+
 test("fill-the-level recommendations start with unregistered and NO PLAY charts", () => {
   const rows = [
     makeRow(11, "inf", [], 11, 10), makeRow(12, "inf", [], 11, 10),
@@ -179,9 +238,12 @@ test("rank practice reserves a present-day pick for multiple marked stages befor
   assert.ok(z.picks.length <= 3);
 });
 
-test("multi-feature difficulty examples explain that lamp assignments are not a suitability verdict", () => {
+test("multi-feature difficulty examples switch one feature and show each lamp", () => {
   const view = fs.readFileSync(path.join(root, "report-view.js"), "utf8");
-  assert.match(view, /各ランプの「やや狙い目」から練習例を示します/);
-  assert.match(view, /特徴ごとに最適なランプを判定したものではありません/);
-  assert.match(view, /各ランプでの練習例です/);
+  const analysis = fs.readFileSync(path.join(root, "report-analysis.js"), "utf8");
+  assert.match(view, /「やや狙い目」の難易度がオススメです/);
+  assert.match(view, /multiLampSuggestions\.map\(\(\{mode,pick\}\)/);
+  assert.match(analysis, /traitSuggestionsByFeature = z\.selected\.map\(trait =>/);
+  assert.match(analysis, /entries = search\.modes\.map\(mode =>/);
+  assert.doesNotMatch(view, /特徴ごとに最適なランプを判定したものではありません/);
 });

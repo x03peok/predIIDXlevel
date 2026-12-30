@@ -21,7 +21,7 @@
   <script defer src="analytics.js?v=20261013-1"></script>
   <link rel="stylesheet" href="styles.css?v=20261214-1">
   <link rel="stylesheet" href="menu.css?v=20261216-1">
-  <link rel="stylesheet" href="infinitas-packs.css?v=37">
+  <link rel="stylesheet" href="infinitas-packs.css?v=38">
   <script defer src="menu.js?v=20261216-2"></script>
   <script defer src="data.js?v=20261206-3"></script>
   <script defer src="storage.js?v=20261121-1"></script>
@@ -29,8 +29,8 @@
   <script defer src="similar-search-core.js?v=2"></script>
   <script defer src="target-analysis.js?v=20261217-1"></script>
   <script defer src="infinitas-packs-data.js?v=20261226-be570cbcbc4b"></script>
-  <script defer src="infinitas-packs-core.js?v=11"></script>
-  <script defer src="infinitas-packs.js?v=35"></script>
+  <script defer src="infinitas-packs-core.js?v=12"></script>
+  <script defer src="infinitas-packs.js?v=36"></script>
 </head>
 <body data-page="infinitas-packs">
   <main class="app infinitas-pack-page">
@@ -124,7 +124,15 @@
         <p id="packTargetStatus" class="infinitas-pack-target__note" aria-live="polite">段位を選ぶか、Pred下限・上限を直接指定すると、選択ランプの☆8〜☆12譜面数を比較します。</p>
       </details>
       <div class="infinitas-pack-search__meta">
-        <span id="packResultCount" aria-live="polite">パックを読み込み中…</span>
+        <label class="infinitas-pack-search__ownership" for="packOwnershipFilter">
+          <span>所持状況</span>
+          <select id="packOwnershipFilter">
+            <option value="">すべて</option>
+            <option value="owned">所持</option>
+            <option value="unowned">未所持</option>
+            <option value="unset">未設定</option>
+          </select>
+        </label>
         <label class="infinitas-pack-search__sort" for="packSort">
           <span>並び順</span>
           <select id="packSort">
@@ -135,6 +143,7 @@
       </div>
       <p id="packLoadError" class="infinitas-pack-error" role="alert" hidden></p>
     </section>
+    <p id="packResultCount" class="infinitas-pack-result-count" aria-live="polite">パックを読み込み中…</p>
 
     <section class="infinitas-pack-list" aria-label="INF楽曲パック一覧">
       <div id="packCards" class="infinitas-pack-cards"></div>

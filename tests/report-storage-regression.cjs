@@ -44,7 +44,7 @@ test("the simple entry is allowed to restore its own saved report", () => {
   const html = fs.readFileSync(path.join(root, "report.html"), "utf8");
   assert.match(report, /if\s*\(profiles\s*&&\s*restoreReport\(\)\)\s*return/);
   assert.match(report, /Boolean\(s\?\.simple\)\s*!==\s*simpleEntry/);
-  assert.ok(html.indexOf('src="report-storage.js"') < html.indexOf('src="report.js"'));
+  assert.ok(html.indexOf('src="report-storage.js"') < html.indexOf('src="report.js?'));
   assert.match(report, /function enableSimpleMode\(\)[\s\S]*?searchParams\.set\("mode", "simple"\)/);
   assert.match(report, /if \(simple\) enableSimpleMode\(\)/);
 });

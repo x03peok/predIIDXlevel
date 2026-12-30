@@ -83,6 +83,17 @@ test("a current rank above the selected goal rank yields an empty comparison", (
   assert.equal(core.isRankOrderReversed({ rank: "六段" }, null), false);
 });
 
+test("pack ownership filtering treats only saved owned and unowned values as explicit states", () => {
+  assert.equal(core.normalizePackOwnershipState("owned"), "owned");
+  assert.equal(core.normalizePackOwnershipState("unowned"), "unowned");
+  assert.equal(core.normalizePackOwnershipState(null), "unset");
+  assert.equal(core.normalizePackOwnershipState("unexpected"), "unset");
+  assert.equal(core.matchesPackOwnership("owned", "owned"), true);
+  assert.equal(core.matchesPackOwnership("unowned", "owned"), false);
+  assert.equal(core.matchesPackOwnership(null, "unset"), true);
+  assert.equal(core.matchesPackOwnership("owned", ""), true);
+});
+
 test("song suggestions group difficulties and search titles without difficulty labels", () => {
   const packs = [{ id: "p1", chartIds: ["1", "2", "3", "5"] }];
   const charts = [
@@ -164,6 +175,11 @@ test("the generated pack index matches the current public INF chart catalog", ()
   assert.match(page, /storage\.js/);
   assert.match(page, /target-analysis\.js/);
   assert.match(page, /id="packSort"/);
+  assert.match(page, /id="packLoadError"[^>]*hidden[\s\S]*?<\/section>\s*<p id="packResultCount" class="infinitas-pack-result-count"/);
+  assert.match(page, /id="packOwnershipFilter"/);
+  assert.match(page, /<option value="owned">所持<\/option>/);
+  assert.match(page, /<option value="unowned">未所持<\/option>/);
+  assert.match(page, /<option value="unset">未設定<\/option>/);
   assert.doesNotMatch(page, /収録譜面一致/);
   assert.match(page, /danilabo-data\.js/);
   assert.doesNotMatch(page, /packRankLegend|段位Pred目安|Pred分布：0\.2刻み/);
@@ -174,6 +190,14 @@ test("pack histograms combine all gauges with Pred bands on the vertical axis", 
   const styles = fs.readFileSync(path.join(root, "infinitas-packs.css"), "utf8");
   assert.deepEqual(core.modes, ["easy", "normal", "hard"]);
   assert.match(pageScript, /function makeCombinedHistogram/);
+  assert.match(pageScript, /cpi-next-inf-pack:/);
+  assert.match(pageScript, /core\.matchesPackOwnership\(ownership, ownershipFilter\.value\)/);
+  assert.match(pageScript, /infinitas-pack-card__ownership/);
+  assert.match(styles, /infinitas-pack-card__ownership\[data-state="owned"\]/);
+  assert.match(styles, /infinitas-pack-card__ownership\[data-state="unowned"\]/);
+  assert.match(styles, /infinitas-pack-card__ownership\[data-state="unset"\]/);
+  assert.match(styles, /infinitas-pack-search__sort select,[\s\S]*?min-height: 30px; padding: 4px 24px 4px 8px/);
+  assert.match(styles, /\.infinitas-pack-result-count \{ margin: 6px 4px 0/);
   assert.match(pageScript, /histograms\.append\(makeCombinedHistogram/);
   assert.match(pageScript, /line\.style\.top =/);
   assert.match(pageScript, /chip\.addEventListener\("pointerdown"/);
@@ -189,7 +213,7 @@ test("pack histograms combine all gauges with Pred bands on the vertical axis", 
   assert.doesNotMatch(pageScript, /段位目安、両端を含む/);
   assert.match(pageScript, /currentRankSelect\.classList\.toggle\("has-value"/);
   assert.match(styles, /infinitas-pack-rank-target__field select\.has-value \{ font-weight: 800; \}/);
-  assert.match(pageScript, /matchesPackage && matchesSong && \(!comparisonActive \|\| entry\.targetCount > 0\)/);
+  assert.match(pageScript, /matchesPackage && matchesSong && matchesOwnership\s+&& \(!comparisonActive \|\| entry\.targetCount > 0\)/);
   assert.match(pageScript, /検索・比較条件に該当する譜面を含むパックがありません。/);
   assert.match(styles, /\.infinitas-pack-histogram__rank-marker\.is-forced/);
   assert.match(styles, /infinitas-pack-target > summary \{[^}]*border-bottom: 1px solid/);

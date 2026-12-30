@@ -1823,6 +1823,28 @@ body[data-page="mypage"] .chart-title-cell .chart-title-cell__name {
 .mypage-update-target-link:visited {
   text-decoration: none;
 }
+.mypage-analysis-report-link-wrap {
+  margin-top: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.mypage-analysis-report-link,
+.mypage-analysis-report-link:visited {
+  gap: 8px;
+  margin-top: 0;
+  box-shadow: none;
+  text-decoration: none;
+}
+.mypage-analysis-report-link__icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
 .mypage-update-target-link,
 .mypage-update-target-link:visited {
   width: fit-content;

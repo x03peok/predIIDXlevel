@@ -20,12 +20,12 @@ const featureDescriptions = {
 };
 function concerns(){
   const choices = [
-    {level:"今の自分に合う難易度は？",advance:"もっと難しい譜面に挑戦していい？",fill:"今の難易度をもっと埋めたほうがいい？",updates:"適正帯で対象ランプ未達成の譜面が多いのは、EASY挑戦とHARD埋めのどちら？"},
+    {level:"今の自分に合う難易度は？",advance:"もっと難しい譜面に挑戦していい？",fill:"今の難易度をもっと埋めたほうがいい？",updates:"EASY挑戦とHARD埋めのどっちをやるべき？"},
     {target:"今の実力でクリアできそう？",practice:"先にどんな譜面を練習すればいい？"},
     {distance:"今の実力と課題曲の難易度はどのくらい離れている？",strategy:"地力上げと課題曲対策、どちらを優先すべき？",practice:"どんな練習譜面がおすすめ？"},
     state.traits.includes("?")
       ? {weak:"自分はどんな譜面が苦手？",traits:"得意な譜面と苦手な譜面の違いは？",practice:"何から練習すればいい？"}
-      : {weak:"苦手意識はクリア実績にも表れている？",difficulty:"苦手な譜面を練習するなら、どのくらいの難易度がいい？",others:"他にも苦手なタイプはある？",practice:"どんな練習譜面がおすすめ？"},
+      : {weak:"この譜面傾向は実際に苦手？",difficulty:"苦手な譜面を練習するなら、どのくらいの難易度がいい？",others:"他にも苦手なタイプはある？",practice:"どんな練習譜面がおすすめ？"},
     {level:"今の自分は☆いくつくらいの実力？",gauges:"EASY・ノマゲ・HARDのどれが得意？",traits:"どんな譜面が得意・苦手？",example:"自分の実力をわかりやすく示す譜面は？"},
   ];
   if (state.simple) {
@@ -102,13 +102,13 @@ function multi(key,label,options){
   if (key === "traits") {
     const selected = value => state[key].includes(value);
     const items = options.filter(([value]) => value !== "?");
-    return '<h3>'+label+' <small>3つまで選択可</small></h3><div class="multi multi--traits" data-field="'+key+'" role="group" aria-label="'+label+'">'+
+    return '<h3>'+label+' <small>3つまで選択可</small></h3><div class="multi multi--traits" data-field="'+key+'" role="group" aria-label="'+label+'"><div class="trait-options">'+
       items.map(([value,text],index)=>{
         const id="trait-help-"+index;
         return '<div class="trait-option"><button type="button" class="trait-option__label" aria-expanded="false" aria-controls="'+id+'" aria-label="'+esc(text)+'の説明">'+esc(text)+'</button>'+
-          '<button type="button" class="trait-option__select" data-group="'+key+'" data-value="'+value+'" aria-label="'+esc(text)+(selected(value)?' 選択中':' を選ぶ')+'" aria-pressed="'+selected(value)+'">'+(selected(value)?'選択中':'選ぶ')+'</button>'+
+          '<button type="button" class="trait-option__select" data-group="'+key+'" data-value="'+value+'" aria-label="'+esc(text)+(selected(value)?' 選択中':' を選ぶ')+'" aria-pressed="'+selected(value)+'">選ぶ</button>'+
           '<p class="trait-option__description" id="'+id+'" hidden>'+esc(featureDescriptions[value]||'同程度のPredの譜面と比べて目立つ特徴です。')+'</p></div>';
-      }).join("")+ '<div class="multi__unknown"><button type="button" data-group="'+key+'" data-value="?" aria-pressed="'+selected('?')+'">苦手なタイプが分からない</button></div></div>';
+      }).join("")+ '</div><div class="multi__unknown"><button type="button" data-group="'+key+'" data-value="?" aria-pressed="'+selected('?')+'">苦手なタイプが分からない</button></div></div>';
   }
   return '<div class="multi-heading"><h3>'+label+'</h3><small>複数選択可</small></div><div class="multi" data-field="'+key+'" role="group" aria-label="'+label+'">'+
     options.map(([v,text])=>'<button data-group="'+key+'" data-value="'+v+'" aria-pressed="'+state[key].includes(v)+'">'+text+'</button>').join("")+'</div>';
@@ -269,7 +269,6 @@ function render(){
         group.querySelectorAll(".trait-option__select").forEach(button=>{
           const pressed=button.getAttribute("aria-pressed")==="true";
           const name=button.closest(".trait-option").querySelector(".trait-option__label").textContent;
-          button.textContent=pressed?"選択中":"選ぶ";
           button.setAttribute("aria-label",name+(pressed?" 選択中":" を選ぶ"));
         });
         sync();
@@ -597,6 +596,12 @@ function report() {
   bindReport();
 }
 function bindReport(){
+  view.querySelectorAll("[data-trait-focus]").forEach(button => button.onclick = () => {
+    if (state.traitFocus === button.dataset.traitFocus) return;
+    state.traitFocus = button.dataset.traitFocus;
+    go("report");
+    [...view.querySelectorAll("[data-trait-focus]")].find(tab => tab.dataset.traitFocus === state.traitFocus)?.focus({ preventScroll: true });
+  });
   view.querySelectorAll("[data-recommendation-mode]").forEach(button => button.onclick = () => {
     if ((state.recommendationLamp || "normal") === button.dataset.recommendationMode) return;
     state.recommendationLamp = button.dataset.recommendationMode;
