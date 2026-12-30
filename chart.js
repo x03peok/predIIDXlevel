@@ -416,6 +416,21 @@ function renderChartPredPosition(predPositions, row, numericScales) {
   container.hidden = !hasVisiblePosition;
 }
 
+function chartUpdateOfficialVersion(row) {
+  const predBlock = document.querySelector(".chart-detail__pred-block");
+  if (!predBlock) return;
+  let label = document.getElementById("chartOfficialVersion");
+  if (!label) {
+    label = document.createElement("div");
+    label.id = "chartOfficialVersion";
+    label.className = "chart-detail__official-version";
+    predBlock.before(label);
+  }
+  const officialVersion = String(row?.officialVersion ?? "").trim();
+  label.textContent = officialVersion;
+  label.hidden = !officialVersion;
+}
+
 function getChartPredPositionsForCurrentWidth(row, rows) {
   const histogramBinStep = getChartHistogramBinStep();
   return Object.fromEntries(Object.keys(chartPredModes).map((mode) => [mode, getChartPredPosition(row, rows, mode, histogramBinStep)]));
@@ -1139,6 +1154,7 @@ function renderChart() {
     }
 
     chartState.predRow = row;
+    chartUpdateOfficialVersion(row);
     chartInitializePlatform();
     if (!chartSupportsPlatform(chartState.statusPlatform)) {
       showChartError(chartState.statusPlatform === "inf"

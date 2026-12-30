@@ -5,6 +5,18 @@ const path = require("node:path");
 const { test } = require("node:test");
 const { loadRows, readChartPlatforms } = require("../generate_chart_pages.js");
 const root = path.resolve(__dirname, "..");
+const chartScript = fs.readFileSync(path.join(root, "chart.js"), "utf8");
+const chartTemplate = fs.readFileSync(path.join(root, "chart.html"), "utf8");
+const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+
+test("chart detail shows the official release version above the Pred histogram", () => {
+  assert.match(chartScript, /function chartUpdateOfficialVersion\(row\)/);
+  assert.match(chartScript, /label\.textContent = officialVersion;/);
+  assert.match(chartTemplate, /chart\.js\?v=20261231-1/);
+  assert.match(chartTemplate, /styles\.css\?v=20261231-1/);
+  assert.match(styles, /\.chart-detail__official-version\{?\s*|\.chart-detail__official-version\s*\{/);
+  assert.match(styles, /\.chart-detail__official-version\s*\{[^}]*width: min\(100%, 560px\)/);
+});
 
 test("generated chart pages contain complete cards without running JavaScript", () => {
   const rows = new Map(loadRows().map(row => [row.chart_id, row]));
@@ -15,6 +27,8 @@ test("generated chart pages contain complete cards without running JavaScript", 
     const levelPlatformQuery = platform === "inf" ? "?platform=inf" : "";
     assert(source.includes('<a id="chartLevel" class="chart-page-heading__level chart-page-heading__level-link chart-link numeric-value numeric-value--level" href="../difficulty/sp' + row.original_level + '.html' + levelPlatformQuery + '">☆' + row.original_level + "</a>"));
     assert(source.includes('href="../similar.html?chart=' + id + '&amp;platform=' + platform + '"'));
+    assert(source.includes('../chart.js?v=20261231-1'));
+    assert(source.includes('../styles.css?v=20261231-1'));
     const head = source.slice(0, source.indexOf("</head>"));
     const metas = new Map();
     for (const [, key, content] of head.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)">/g)) {
