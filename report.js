@@ -48,6 +48,39 @@ const title = r => "☆"+r.level+" "+esc(r.title)+" ["+core.labels[r.difficulty]
 const reportView = window.cpiCreateReportView({ lamps, editions, core, esc });
 let platform, state, rows, records, profiles;
 let simpleEntry = new URLSearchParams(location.search).get("mode") === "simple";
+const reportGoalKeys = ["advance", "target_chart", "dan_rank", "feature", "ability"];
+let reportAnalysisStarted = false;
+let lastReportResultSignature = "";
+function trackReportEvent(name, params = {}) {
+  window.cpiAnalytics?.track?.(name, params);
+}
+function trackReportStart(entry) {
+  if (reportAnalysisStarted) return;
+  reportAnalysisStarted = true;
+  lastReportResultSignature = "";
+  const registered = ["ac", "inf"].filter(version => profiles?.[version]?.hasData);
+  trackReportEvent("report_analysis_start", {
+    analysis_entry: entry,
+    registration_state: registered.length === 2 ? "both" : registered.length ? registered[0] + "_only" : profiles ? "none" : "unknown",
+  });
+}
+function trackReportResult(z) {
+  const params = {
+    analysis_mode: state.simple ? "simple" : "detailed",
+    environment: platform || "unknown",
+    goal_type: state.simple ? "self_assessment" : reportGoalKeys[state.goal] || "unknown",
+    question_type: state.simple ? "simple_result" : state.concern || "unknown",
+    lamp: state.lamp || "unknown",
+    result_type: z.model ? "estimated" : "insufficient_data",
+  };
+  if (state.goal === 3 && state.concern === "traits") {
+    params.recommendation_lamp = state.recommendationLamp || state.lamp;
+  }
+  const signature = JSON.stringify(params);
+  if (signature === lastReportResultSignature) return;
+  lastReportResultSignature = signature;
+  trackReportEvent("report_result_view", params);
+}
 function enableSimpleMode(){
   simpleEntry = true;
   const url = new URL(location.href);
@@ -154,6 +187,7 @@ function render(){
       <a class="pick" href="${registration}">クリアランプを追加登録する</a>
       <button class="pick" id="quick">簡易分析を始める</button>`, "ready");
     view.querySelector("#quick").onclick=()=>{
+      trackReportStart("insufficient_data_quick");
       enableSimpleMode();
       openPlatform(platform,false,true);
     };
@@ -187,13 +221,24 @@ function render(){
     const hasAc = profiles.ac.hasData, hasInf = profiles.inf.hasData;
     if (!hasAc && !hasInf) {
       display(intro+'<button class="action" id="startQuestions">クリアランプ登録せずに分析開始</button><a class="pick" href="record.html">クリアランプを登録する</a>');
-      view.querySelector("#startQuestions").onclick=()=>go("environment");
+      view.querySelector("#startQuestions").onclick=()=>{
+        trackReportStart(simpleEntry ? "simple_entry" : "start_screen");
+        go("environment");
+      };
       return;
     }
     const both = hasAc && hasInf;
     const label = both ? "分析を開始する" : (hasAc ? "AC" : "INFINITAS") + "のクリアランプで分析開始";
     display(intro+`<button class="action" id="startQuestions">${label}</button>`);
-    view.querySelector("#startQuestions").onclick = () => both ? go("environment") : openPlatform(hasAc ? "ac" : "inf");
+    view.querySelector("#startQuestions").onclick = () => {
+      trackReportStart("start_screen");
+      if (both) go("environment");
+      else {
+        const selectedPlatform = hasAc ? "ac" : "inf";
+        trackReportEvent("report_environment_select", { environment: selectedPlatform });
+        openPlatform(selectedPlatform);
+      }
+    };
     return;
   }
   if (s.step === "goal") {
@@ -221,6 +266,7 @@ function render(){
     view.querySelectorAll(".environment-choices .pick").forEach((button,i)=>{
       button.onclick=()=>{
         const simple = !profiles.ac.hasData && !profiles.inf.hasData;
+        trackReportEvent("report_environment_select", { environment: ["ac","inf","both"][i] });
         if (simple) enableSimpleMode();
         openPlatform(["ac","inf","both"][i],false,simple);
       };
@@ -482,6 +528,7 @@ function baseline(){
     });
   });
   view.querySelector("#beginSamples").onclick=()=>{
+    trackReportStart("simple_questionnaire");
     Object.assign(s,choices);
     s.baseChosen=true;
     go("sample");
@@ -577,6 +624,7 @@ function report() {
     const z=analysisCore.readMode(profile,state.lamp,{});
     display(reportView.simple(z,ranges,platform,Object.values(state.answers).filter(v=>status.includes(v)).length));
     bindReport();
+    trackReportResult(z);
     return;
   }
   if (state.goal === 3 && state.concern === "traits") {
@@ -594,8 +642,32 @@ function report() {
     rankKey: rankKeys[ranks.indexOf(state.rank)],
   }));
   bindReport();
+  trackReportResult(z);
 }
 function bindReport(){
+  view.querySelectorAll(".rr-chart").forEach(link => link.addEventListener("click", () => {
+    trackReportEvent("report_result_selection_click", {
+      selection_type: "chart_detail",
+      link_area: link.closest(".rr-next") ? "practice_hint" : "answer",
+    });
+  }));
+  view.querySelectorAll(".rr-links a").forEach(link => link.addEventListener("click", () => {
+    let selectionType = "other_tool";
+    try {
+      const path = new URL(link.href, location.href).pathname;
+      if (/\/target\.html$/.test(path)) selectionType = "my_target";
+      else if (/\/pred\.html$/.test(path)) selectionType = "difficulty_table";
+      else if (/\/similar\.html$/.test(path)) selectionType = "similar_search";
+      else if (/\/dan-practice\//.test(path)) selectionType = "dan_practice";
+    } catch { /* Keep the low-cardinality fallback destination. */ }
+    trackReportEvent("report_result_selection_click", { selection_type: selectionType, link_area: "related_tool" });
+  }));
+  view.querySelectorAll(".rr-register a").forEach(link => link.addEventListener("click", () => {
+    let selectedPlatform = "unknown";
+    try { selectedPlatform = new URL(link.href, location.href).searchParams.get("platform") || "ac"; }
+    catch { /* Keep the low-cardinality fallback platform. */ }
+    trackReportEvent("report_registration_click", { destination: "clear_lamp_registration", environment: selectedPlatform });
+  }));
   view.querySelectorAll("[data-trait-focus]").forEach(button => button.onclick = () => {
     if (state.traitFocus === button.dataset.traitFocus) return;
     state.traitFocus = button.dataset.traitFocus;
@@ -619,6 +691,9 @@ function bindReport(){
     const button = event.currentTarget;
     button.disabled = true;
     const wasSimple = Boolean(state.simple);
+    trackReportEvent(wasSimple ? "report_detail_analysis_click" : "report_lamp_reanalysis_click", {
+      environment: platform,
+    });
     button.textContent = wasSimple ? "登録状況を読み込んでいます…" : "ランプを確認しています…";
     try {
       if (wasSimple) simpleEntry = false;
@@ -642,6 +717,7 @@ function bindReport(){
   };
   view.querySelectorAll("#moreAnswers,#resumeSamples").forEach(button=>{
     button.onclick=()=>{
+      trackReportEvent("report_more_answers_click", { analysis_mode: state.simple ? "simple" : "detailed" });
       if(sampleSession && window.history.state?.reportResult===sampleSession) window.history.back();
       else resumeSamples();
     };
@@ -671,6 +747,8 @@ function bindReport(){
       try { window.cpiReportStorage.remove(simple); }
       catch { notice.textContent = "保存した分析を削除できませんでした。"; return; }
     }
+    reportAnalysisStarted = false;
+    lastReportResultSignature = "";
     preflight();
   };
 }

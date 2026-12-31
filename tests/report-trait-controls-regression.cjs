@@ -33,7 +33,7 @@ test("the browser reloads the updated report assets instead of stale cached file
   assert.match(page, /href="report\.css\?v=20261231-8"/);
   assert.match(page, /src="report-analysis\.js\?v=20261231-9"/);
   assert.match(page, /src="report-view\.js\?v=20261231-21"/);
-  assert.match(page, /src="report\.js\?v=20261231-4"/);
+  assert.match(page, /src="report\.js\?v=20261231-5"/);
 });
 
 test("the selected trait concern has a compact prompt and one switchable comparison", () => {
