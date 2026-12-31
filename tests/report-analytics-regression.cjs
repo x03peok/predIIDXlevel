@@ -14,7 +14,7 @@ test("analysis entry, environment, and result views are tracked with low-cardina
   assert.match(report, /trackReportEvent\("report_result_view", params\)/);
   assert.match(report, /analysis_mode: state\.simple \? "simple" : "detailed"/);
   assert.match(report, /goal_type: state\.simple \? "self_assessment" : reportGoalKeys\[state\.goal\]/);
-  assert.match(report, /if \(signature === lastReportResultSignature\) return/);
+  assert.match(report, /if \(!reportAnalysisStarted\) return;\s*reportAnalysisStarted = false;/);
   assert.match(report, /trackReportStart\("insufficient_data_quick"\)/);
 });
 

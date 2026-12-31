@@ -155,7 +155,15 @@
     }
   }
 
+  // GAS exposes a single JSONP callback. Never let a refresh replace a pending callback.
+  let stateQueue = Promise.resolve();
   function readRemoteState(participantId = "") {
+    const pending = stateQueue.then(() => requestRemoteState(participantId));
+    stateQueue = pending.catch(() => {});
+    return pending;
+  }
+
+  function requestRemoteState(participantId) {
     const endpoint = validateEndpoint();
     if (!endpoint) return Promise.resolve(null);
     return new Promise((resolve, reject) => {
@@ -174,6 +182,7 @@
         reject(new Error("受付状況を確認できませんでした。"));
       }, 10000);
       window[callbackName] = (state) => {
+        if (document.currentScript !== script) return;
         cleanup();
         if (!state || typeof state.active !== "boolean") {
           reject(new Error("受付状況を確認できませんでした。"));
@@ -366,7 +375,7 @@
   }
 
   async function evaluateAndDisplay() {
-    if (successNoticeShown) return;
+    if (sending || successNoticeShown) return;
     if (previewMode && document.body?.dataset.page === "mypage") {
       showPreview();
       return;
@@ -463,6 +472,10 @@
       }
 
       const platforms = await readBothPlatforms();
+      if (!consent.checked || currentCampaign?.campaignId !== remoteState.campaignId) {
+        receiptWindow.close();
+        return;
+      }
       const stats = evaluateEligibility(platforms);
       if (!stats.eligible) throw new Error("現在の登録内容が提供条件を満たさなくなりました。");
       const payload = {
@@ -493,7 +506,7 @@
       openButton.textContent = "送信確認中";
       consent.checked = false;
       setInviteStatus("送信結果を確認しています…");
-      void waitForSubmission(participantId, remoteState.campaignId, receiptWindow);
+      await waitForSubmission(participantId, remoteState.campaignId, receiptWindow);
     } catch (cause) {
       receiptWindow?.close();
       error.textContent = cause.message || "送信できませんでした。";

@@ -2573,6 +2573,7 @@ function targetWriteStatus(chartId, status, beforeStatus = null) {
       : [targetStoreName];
     const transaction = targetState.db.transaction(stores, "readwrite");
     const store = transaction.objectStore(targetStoreName);
+    window.cpiStorage.guardStatus(transaction, store, normalizedChartId, previousStatus, reject);
     if (status === "unregistered") {
       store.delete(normalizedChartId);
     } else {
@@ -2637,7 +2638,7 @@ async function targetHandleStatusChange(event) {
     targetShowError("");
     window.cpiStatusToast?.show({
       onUndo: async () => {
-        await targetWriteStatus(chartId, previousStatus);
+        await targetWriteStatus(chartId, previousStatus, status);
         if (previousStatus === "unregistered") {
           targetState.records.delete(chartId);
         } else {

@@ -42,7 +42,7 @@ const csv = bundle.window.__CSV_BUNDLE__.trimEnd() + "\n"
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(base + "/pred.html");
+    await page.goto(base + "/pred.html?tab=detail");
     await page.waitForFunction(() => state.rows.length > 0);
     assert.equal(await page.evaluate(() => {
       state.query = "missing pred fixture";

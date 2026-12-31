@@ -67,7 +67,7 @@ test("five generated pages reuse Pred overview filters and list markup", () => {
     assert.doesNotMatch(page, /difficulty-page__bin(?:["\s])|difficultyPageStats|difficultyPageData|data-difficulty-level-link/);
     assert.match(page, /charts\.js\?v=[a-f0-9]{12}/);
     assert.match(page, /pred-tabs\.css\?v=20261217-4/);
-    assert.match(page, /menu\.js\?v=20261215-4/);
+    assert.match(page, /menu\.js\?v=[a-f0-9]{12}/);
     assert.match(page, /difficulty-pages\.css\?v=20261217-2/);
     assert.match(page, /difficulty-pages-core\.js\?v=20261215-3/);
     assert.match(page, /difficulty-pages\.js\?v=20261217-2/);

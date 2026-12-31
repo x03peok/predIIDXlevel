@@ -133,7 +133,7 @@ function buildPage(rows, level, dataVersion = getDifficultyDataVersion(rows)) {
   const levelChoices = levels.map(item => `
                 <label class="pred-summary__choice"><input type="radio" name="difficultyLevel" data-difficulty-level value="${item}"${item === level ? " checked" : ""}>☆${item}</label>`).join("");
 
-  return `<!doctype html>
+  return require("./sync_script_versions").scriptVersions()(`<!doctype html>
 <html lang="ja">
 <head>
   <meta charset="utf-8">
@@ -236,7 +236,7 @@ function buildPage(rows, level, dataVersion = getDifficultyDataVersion(rows)) {
   <button id="scrollTopButton" class="scroll-top-button" type="button" aria-label="ページ上部へ戻る" hidden>↑</button>
 </body>
 </html>
-`;
+`);
 }
 
 function generateDifficultyPages(rows, rootDir = __dirname) {

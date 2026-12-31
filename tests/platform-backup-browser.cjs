@@ -6,7 +6,8 @@ const path = require("node:path");
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const { loadRows } = require("../generate_chart_pages.js");
 const root = path.resolve(__dirname, "..");
-const origin = "https://cpi.test";
+// Intercept every request locally, including the production-only analytics queue.
+const origin = "https://cpi-next.com";
 const date = "2026-10-01T00:00:00.000Z";
 
 (async () => {
@@ -85,6 +86,10 @@ const date = "2026-10-01T00:00:00.000Z";
     await page.evaluate(() => settingsHandleExport());
     const payload = JSON.parse(fs.readFileSync(await (await download).path(), "utf8"));
     assert.deepEqual(payload.packOwnership, { "inf-standard-01": "owned" });
+    const incomplete = { ...payload };
+    delete incomplete.manualMemos;
+    await restore(incomplete, "手動メモが欠落");
+    assert.deepEqual(await read("inf"), initialInf);
     await page.evaluate(key => localStorage.setItem(key, "unowned"), packKey);
     const legacy = { ...payload };
     delete legacy.packOwnership;
@@ -94,6 +99,81 @@ const date = "2026-10-01T00:00:00.000Z";
     assert.equal(await packState(), "owned");
     await restore({ ...payload, packOwnership: {} }, "インポートしました");
     assert.equal(await packState(), null);
+
+    const openRecord = async (tab, platform) => {
+      await tab.goto(origin + "/record.html?platform=" + platform);
+      await tab.waitForFunction(platform => recordState.db && !recordState.busy && recordState.platform === platform, platform);
+    };
+    await openRecord(page, "ac");
+    const other = await context.newPage();
+    await openRecord(other, "ac");
+    const id = await page.locator('.record-status-select[data-status="unregistered"]').first().getAttribute("data-chart-id");
+    const change = async (tab, status) => {
+      await tab.locator('.record-status-select[data-chart-id="' + id + '"]').selectOption(status);
+      await tab.waitForFunction(() => !recordState.busy);
+    };
+    const savedLamp = async () => page.evaluate(async id => (await recordReadAll()).find(r => r.chartId === id)?.status, id);
+    await change(other, "hard");
+    await change(page, "easy");
+    assert.equal(await savedLamp(), "hard", "stale editor cannot replace a newer lamp");
+    await change(page, "easy");
+    assert.equal(await savedLamp(), "easy");
+    const events = await page.evaluate(() => window.dataLayer.map(x => Array.from(x)).filter(x => x[1] === "status_change"));
+    assert.equal(events.length, 1);
+    assert.ok(!("status" in events[0][2]) && !("chart_id" in events[0][2]));
+    await openRecord(other, "ac");
+    await change(other, "clear");
+    await page.locator(".status-toast__undo").click();
+    await page.waitForFunction(() => !recordState.busy);
+    assert.equal(await savedLamp(), "clear", "undo cannot replace a later edit");
+    await other.close();
+    const csv = await page.evaluate(id => {
+      const row = recordState.rowsByChartId.get(id);
+      const quote = value => '"' + value.replaceAll('"', '""') + '"';
+      const line = [quote(row.officialVersion), quote(row.officialTitleAc || row.officialTitle || row.title), row.level].join(",");
+      const heading = "バージョン,タイトル," + row.difficulty + " 難易度," + row.difficulty + " クリアタイプ";
+      return { heading, line };
+    }, id);
+    await page.click("#recordCsvTab");
+    const paste = async lines => {
+      await page.fill("#recordCsvText", [csv.heading, ...lines.map(status => csv.line + "," + status)].join("\n"));
+      await page.click("#recordCsvImportButton");
+      await page.waitForFunction(() => !recordState.busy);
+    };
+    await paste(["HARD CLEAR", "NO PLAY"]);
+    assert.match(await page.innerText("#recordCsvImportMessage"), /異なるランプ/);
+    assert.equal(await savedLamp(), "clear");
+    await paste(["NO PLAY"]);
+    assert.equal(await savedLamp(), "no-play");
+    await page.locator(".status-toast__undo").click();
+    await page.waitForFunction(() => !recordState.busy);
+    assert.equal(await savedLamp(), "clear");
+
+    await openRecord(page, "inf");
+    await page.evaluate(async () => {
+      await recordWriteStatuses(new Map(recordState.rows.map(row => [row.chartId, "no-play"])), {recordHistory:false});
+    });
+    await page.goto(origin + "/report.html");
+    await page.click("#startQuestions");
+    await page.click(".environment-choices__inf");
+    await page.click("#quick");
+    // Make the adaptive questionnaire reproducible, including the lamp estimates.
+    await page.evaluate(() => { Math.random = () => 0.99; });
+    await page.click("#beginSamples");
+    assert.equal(new URL(page.url()).searchParams.get("mode"), "simple");
+    assert.ok(await page.isDisabled("#finishSamples"));
+    assert.ok(await page.locator("#sampleCard [data-answer]").count() > 0);
+    for (let i = 0; i < 10; i++) await page.click('[data-answer="hard"]');
+    await page.click('[data-answer="failed"]');
+    await page.click("#finishSamples");
+    const modes = page.locator("[data-mode]:enabled");
+    assert.ok(await modes.count() >= 2);
+    await modes.first().click();
+    await modes.last().click();
+    const countEvent = name => page.evaluate(name =>
+      window.dataLayer.filter(item => item[1] === name).length, name);
+    assert.equal(await countEvent("report_analysis_start"), 1);
+    assert.equal(await countEvent("report_result_view"), 1);
     assert.deepEqual(errors, []);
     console.log("PASS: AC chart writes and legacy backup restorations preserve the INFINITAS profile.");
   } finally {

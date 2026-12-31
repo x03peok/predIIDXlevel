@@ -102,5 +102,14 @@
     openings.set(platform, opening);
     return opening;
   }
-  window.cpiStorage = Object.freeze({ open });
+  // Queue this read before writes in the same transaction; abort also rolls back history.
+  function guardStatus(transaction, store, chartId, expected, reject) {
+    const request = store.get(chartId);
+    request.onsuccess = () => {
+      if ((request.result?.status ?? "unregistered") === expected) return;
+      reject(new Error("別の画面でランプが変更されたため中止しました。再読み込みしてください。"));
+      transaction.abort();
+    };
+  }
+  window.cpiStorage = Object.freeze({ open, guardStatus });
 })();

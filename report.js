@@ -50,21 +50,21 @@ let platform, state, rows, records, profiles;
 let simpleEntry = new URLSearchParams(location.search).get("mode") === "simple";
 const reportGoalKeys = ["advance", "target_chart", "dan_rank", "feature", "ability"];
 let reportAnalysisStarted = false;
-let lastReportResultSignature = "";
 function trackReportEvent(name, params = {}) {
   window.cpiAnalytics?.track?.(name, params);
 }
 function trackReportStart(entry) {
   if (reportAnalysisStarted) return;
   reportAnalysisStarted = true;
-  lastReportResultSignature = "";
   const registered = ["ac", "inf"].filter(version => profiles?.[version]?.hasData);
   trackReportEvent("report_analysis_start", {
     analysis_entry: entry,
-    registration_state: registered.length === 2 ? "both" : registered.length ? registered[0] + "_only" : profiles ? "none" : "unknown",
+    registration_state: registered.length === 2 ? "both" : registered.length ? registered[0] + "_only" : profiles && !simpleEntry ? "none" : "unknown",
   });
 }
 function trackReportResult(z) {
+  if (!reportAnalysisStarted) return;
+  reportAnalysisStarted = false;
   const params = {
     analysis_mode: state.simple ? "simple" : "detailed",
     environment: platform || "unknown",
@@ -76,12 +76,10 @@ function trackReportResult(z) {
   if (state.goal === 3 && state.concern === "traits") {
     params.recommendation_lamp = state.recommendationLamp || state.lamp;
   }
-  const signature = JSON.stringify(params);
-  if (signature === lastReportResultSignature) return;
-  lastReportResultSignature = signature;
   trackReportEvent("report_result_view", params);
 }
 function enableSimpleMode(){
+  if (!simpleEntry) profiles = prepareProfiles({ ac: new Map(), inf: new Map() });
   simpleEntry = true;
   const url = new URL(location.href);
   url.searchParams.set("mode", "simple");
@@ -435,7 +433,8 @@ async function readStatusMaps(){
 function prepareProfiles(maps) {
   const excluded = new Set(), available = new Set();
   for (const pack of window.__INFINITAS_PACKS__.packs) {
-    const ownership = localStorage.getItem("cpi-next-inf-pack:" + pack.id);
+    let ownership;
+    try { ownership = localStorage.getItem("cpi-next-inf-pack:" + pack.id); } catch { /* Optional pack settings. */ }
     for (const id of pack.chartIds) (ownership === "unowned" ? excluded : available).add(id);
   }
   for (const id of available) excluded.delete(id);
@@ -453,6 +452,7 @@ function readyModes(profile) {
 
 let sampleSession;
 async function preflight() {
+  reportAnalysisStarted = false;
   sampleSession=null;
   box.removeAttribute("data-platform");
   state = { step: "checking" };
@@ -570,7 +570,7 @@ function sample(){
     const n=Object.values(s.answers).filter(v=>status.includes(v)).length;
     const modesReady=readyModes(activeProfile());
     finish.textContent=s.simple?"ここまでの回答で分析する →":"回答を反映して再分析";
-    finish.disabled=s.simple && !n && !records.size;
+    finish.disabled=s.simple && !n;
     area.innerHTML=`<div class="sample-count"><span>回答済み <b>${n}</b> 譜面</span><span>${n<10?"まずは10譜面が目安":"引き続き回答できます"}</span></div>
       ${n<10 ? `<progress aria-label="10譜面までの進捗" max="10" value="${n}"></progress>` :
         '<div class="sample-tip">10譜面は最初の目安です。いろいろな譜面に回答するほど、適正Predや得意・苦手を推定しやすくなります。</div>'}
@@ -729,7 +729,7 @@ function bindReport(){
   const markSaved = () => {
     saveButton.disabled = true;
     saveButton.textContent = "保存済み";
-    notice.textContent = "次回はこの条件で、最新のランプを使って分析します。";
+    notice.textContent = simple ? "次回は保存した回答で分析します。" : "次回はこの条件で、最新のランプを使って分析します。";
   };
   const simple = Boolean(state.simple);
   const previous = savedReport(simple);
@@ -748,7 +748,6 @@ function bindReport(){
       catch { notice.textContent = "保存した分析を削除できませんでした。"; return; }
     }
     reportAnalysisStarted = false;
-    lastReportResultSignature = "";
     preflight();
   };
 }

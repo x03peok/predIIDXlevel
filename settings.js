@@ -353,8 +353,9 @@ function settingsValidateBackup(payload) {
     };
   });
 
-  const rawManualMemos = payload.version >= 2 ? (payload.manualMemos ?? []) : [];
-  if (!Array.isArray(rawManualMemos) || rawManualMemos.length > settingsMaxRecords) {
+  const rawManualMemos = payload.version >= 2 ? payload.manualMemos : [];
+  if (!Array.isArray(rawManualMemos)) throw new Error("バックアップの手動メモが欠落しているか、形式が不正です。");
+  if (rawManualMemos.length > settingsMaxRecords) {
     throw new Error("手動メモ件数が多すぎます。");
   }
   const manualMemoIds = new Set();

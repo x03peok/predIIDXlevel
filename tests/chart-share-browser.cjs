@@ -31,7 +31,7 @@ const root = path.resolve(__dirname, "..");
       const result = await page.evaluate(() => {
         const text = new URL(document.getElementById("chartShareButton").href).searchParams.get("text");
         const lines = Object.entries(chartPredModes).map(([mode, definition]) => {
-          const position = getChartPredPosition(chartState.predRow, chartState.predRows, mode);
+          const position = getChartPredPosition(chartState.predRow, chartState.predRows.filter(row=>chartSupportsPlatform(chartState.statusPlatform,row)), mode);
           const percentile = formatChartPredPercentile(position, chartState.predRow).replace("（", "(").replace("）", ")");
           return definition.label + ": " + formatChartPred(getChartPredValue(chartState.predRow, mode))
             + (percentile ? " " + percentile : "");

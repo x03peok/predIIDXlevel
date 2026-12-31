@@ -218,15 +218,6 @@
       return;
     }
 
-    if (target.matches(".record-status-select, .mypage-status-select")) {
-      track("status_change", {
-        chart_id: target.dataset.chartId,
-        status: target.value,
-        source: getPageType(),
-      });
-      return;
-    }
-
     if (target.matches("input[data-diagnosis-question], input[data-diagnosis-feature-question]")) {
       track("diagnosis_answer", {
         diagnosis_type: target.hasAttribute("data-diagnosis-feature-question") ? "feature" : "pred",

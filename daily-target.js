@@ -1014,6 +1014,7 @@ function dailyWriteStatus(chartId, status, beforeStatus = null) {
       : [dailyStatusStoreName];
     const transaction = dailyState.database.transaction(stores, "readwrite");
     const store = transaction.objectStore(dailyStatusStoreName);
+    window.cpiStorage.guardStatus(transaction, store, normalizedChartId, previousStatus, reject);
     if (status === "unregistered") {
       store.delete(normalizedChartId);
     } else {
@@ -1237,12 +1238,12 @@ async function dailyHandleLockedStatusChange(event) {
     }
     dailyShowError("");
     if (typeof window.cpiAnalytics?.track === "function") {
-      window.cpiAnalytics.track("status_change", { source: "daily_target", status });
+      window.cpiAnalytics.track("status_change", { source: "daily_target" });
     }
     dailyRender();
     window.cpiStatusToast?.show({
       onUndo: async () => {
-        await dailyWriteStatus(chartId, previousStatus);
+        await dailyWriteStatus(chartId, previousStatus, status);
         if (previousStatus === "unregistered") {
           dailyState.records.delete(chartId);
         } else {

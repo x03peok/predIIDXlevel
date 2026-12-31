@@ -397,6 +397,7 @@ function recordParseOfficialCsv(text, platform) {
   let ambiguous = 0;
   let unsupported = 0;
   let duplicate = 0;
+  const levelMismatches = new Set();
   for (const cells of parsed) {
     const title = get(cells, "タイトル");
     if (!title) continue;
@@ -417,12 +418,19 @@ function recordParseOfficialCsv(text, platform) {
         continue;
       }
       if (chartIds.length !== 1) { ambiguous += 1; continue; }
-      if (updates.has(chartIds[0])) duplicate += 1;
+      const id = chartIds[0];
+      if (updates.has(id)) {
+        if (updates.get(id) !== status) throw new Error("同じ譜面に異なるランプが指定されています：" + title + " [" + difficulty + "]。取り込みを中止しました。");
+        duplicate += 1;
+        continue;
+      }
+      const level = recordState.rowsByChartId.get(id)?.level;
+      if (csvPlatform === "ac" && level && csvLevel !== Number(level)) levelMismatches.add(id);
       updates.set(chartIds[0], status);
       matched += 1;
     }
   }
-  return { updates, presentIds, matched, unmatched, ambiguous, unsupported, duplicate };
+  return { updates, presentIds, matched, unmatched, ambiguous, unsupported, duplicate, levelMismatches };
 }
 
 function recordGetMissingPreviousCsvRows(rows, previousIds, presentIds) {
@@ -539,7 +547,6 @@ async function recordHandleCsvImport() {
   const file = recordState.importFile;
   const pastedText = recordState.importText;
   const fileWarning = recordState.importFileWarning;
-  const showImportCta = recordState.records.size === 0;
   if (recordState.busy || !recordState.db || (!file && !pastedText.trim())) return;
   const platform = recordState.platform;
   recordSetBusy(true);
@@ -563,7 +570,25 @@ async function recordHandleCsvImport() {
       recordSetCsvMessage("CSVの取り込みをキャンセルしました。");
       return;
     }
+    const existing = new Map((await recordReadAll()).map(row => [String(row.chartId), row.status]));
+    const showImportCta = existing.size === 0;
+    const expectedStatuses = new Map();
+    const rank = new Map(recordStatuses.map(({value}, i) => [value, i]));
+    let downgrades = 0;
+    for (const [id, status] of result.updates) {
+      const previous = existing.get(id) ?? "unregistered";
+      expectedStatuses.set(id, previous);
+      if (rank.get(previous) > rank.get(status)) downgrades++;
+    }
+    const warnings = [];
+    if (downgrades) warnings.push("現在よりランプが下がる譜面：" + downgrades + "件");
+    if (result.levelMismatches.size) warnings.push("公式レベルが一致しない譜面：" + result.levelMismatches.size + "件");
+    if (warnings.length && !window.confirm([...warnings, "最新のSP用CSVであることを確認してください。上書きしますか？"].join("\n"))) {
+      recordSetCsvMessage("CSVの取り込みをキャンセルしました。");
+      return;
+    }
     const { changes, existingRecords } = await recordWriteStatuses(result.updates, {
+      expectedStatuses,
       recordHistory: !showImportCta,
       source: "csv-import",
       readCurrentRecords: true,
@@ -596,16 +621,23 @@ async function recordHandleCsvImport() {
     }
     recordRender();
     let message = recordPlatformLabels[platform] + "に" + result.updates.size.toLocaleString() + "譜面を登録しました。";
+    if (result.duplicate) message += " 同じ内容の重複 " + result.duplicate + "件は除外しました。";
+    if (result.unsupported) message += " 未対応のランプ " + result.unsupported + "件は変更していません。";
     if (result.unmatched) message += " 対応しない譜面 " + result.unmatched.toLocaleString() + "件は変更していません。";
     if (result.ambiguous) message += " 判別できない譜面 " + result.ambiguous.toLocaleString() + "件は変更していません。";
     if (fileWarning) message += " " + fileWarning;
     recordSetCsvMessage(message, false, Boolean(fileWarning));
     window.cpiStatusToast?.show({
+      duration: 15000,
       onUndo: recordWrapUndo(async () => {
         await recordWriteStatuses(previousStatuses, {
           source: "csv-undo",
-          beforeStatuses: importedStatuses,
+          readCurrentRecords: true,
+          expectedStatuses: importedStatuses,
         });
+        if (!missingRows.length) {
+          try { localStorage.setItem(snapshotKey, JSON.stringify([...previousCsvIds])); } catch { /* Optional persistence. */ }
+        }
         for (const [chartId, status] of previousStatuses) {
           const currentRecord = recordState.records.get(chartId);
           if (currentRecord?.status === status) {
@@ -626,9 +658,13 @@ async function recordHandleCsvImport() {
         recordSetCsvMessage("CSV登録を元に戻しました。", false);
       }),
     });
-    if (showImportCta && recordElements.csvImportLinks) recordElements.csvImportLinks.hidden = false;
-    if (!showImportCta) {
-      window.location.assign("mypage.html?tab=history&platform=" + platform);
+    if (recordElements.csvImportLinks) {
+      const link = recordElements.csvImportLinks.querySelector('[data-platform-href="mypage.html"]');
+      if (link) {
+        link.href = "mypage.html?platform=" + platform + (showImportCta ? "" : "&tab=history");
+        link.textContent = showImportCta ? "マイページを見る" : "更新履歴を見る";
+      }
+      recordElements.csvImportLinks.hidden = false;
     }
   } catch (error) {
     recordHideCsvImportLinks();
@@ -1342,7 +1378,10 @@ async function recordHandleStatusChange(event) {
   recordSetBusy(true);
   select.disabled = true;
   try {
-    await recordWriteStatus(chartId, status);
+    await recordWriteStatus(chartId, status, {
+      readCurrentRecords: true, expectedStatuses: new Map([[chartId, previousStatus]]),
+    });
+    window.cpiAnalytics?.track("status_change", { source: "record" });
     if (status === "unregistered") {
       recordState.records.delete(chartId);
     } else {
@@ -1353,7 +1392,9 @@ async function recordHandleStatusChange(event) {
     recordSetMessage("記録を保存しました。");
     window.cpiStatusToast?.show({
       onUndo: recordWrapUndo(async () => {
-        await recordWriteStatus(chartId, previousStatus);
+        await recordWriteStatus(chartId, previousStatus, {
+          readCurrentRecords: true, expectedStatuses: new Map([[chartId, status]]),
+        });
         if (previousStatus === "unregistered") {
           recordState.records.delete(chartId);
         } else {
@@ -1368,6 +1409,7 @@ async function recordHandleStatusChange(event) {
       }),
     });
   } catch (error) {
+    try { recordApplyRecords(await recordReadAll()); } catch { /* Preserve the original error. */ }
     recordRender();
     recordSetMessage(error.message || "記録を保存できませんでした。", true);
   } finally {

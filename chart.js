@@ -785,7 +785,7 @@ async function chartLoadStatusState() {
   chartUpdateStatusSelect();
 }
 
-function chartWriteCurrentStatus(database, chartId, status, platform = "ac") {
+function chartWriteCurrentStatus(database, chartId, status, platform = "ac", expected = null) {
   if (!/^\d{1,32}$/.test(chartId) || !Object.hasOwn(window.cpiUpdateHistory?.statusLabels ?? {}, status)) {
     return Promise.reject(new Error("Statusの指定が不正です。"));
   }
@@ -798,6 +798,7 @@ function chartWriteCurrentStatus(database, chartId, status, platform = "ac") {
       try {
         // Read the baseline inside this transaction so another tab cannot leave a stale history transition.
         const beforeStatus = chartNormalizeStatus(request.result?.status);
+        if (expected !== null && beforeStatus !== expected) throw new Error("別の画面でランプが変更されたため中止しました。");
         result = { beforeStatus, afterStatus: status, changed: beforeStatus !== status };
         if (!result.changed) return;
         const now = new Date();
@@ -828,7 +829,7 @@ async function chartSaveCurrentStatus(status, platform = chartState.statusPlatfo
   chartUpdateStatusSelect();
   try {
     const database = await chartOpenDatabase(platform);
-    const result = await chartWriteCurrentStatus(database, chartState.chartId, status, platform);
+    const result = await chartWriteCurrentStatus(database, chartState.chartId, status, platform, chartState.currentStatus);
     chartState.currentStatus = result.afterStatus;
     chartSetStatusMessage("");
     return result;
@@ -850,7 +851,10 @@ async function chartHandleStatusChange(event) {
   try {
     const result = await chartSaveCurrentStatus(event.target.value, platform);
     if (result?.changed) window.cpiStatusToast?.show({
-      onUndo: () => chartSaveCurrentStatus(result.beforeStatus, platform),
+      onUndo: () => {
+        if (chartState.currentStatus !== result.afterStatus) throw new Error("ランプが変更されたため元に戻せません。");
+        return chartSaveCurrentStatus(result.beforeStatus, platform);
+      },
     });
   } catch { /* The inline message explains the failure; the saved value remains selected. */ }
 }
@@ -937,10 +941,6 @@ async function chartHandleOptionMemo(event) {
     const options = await window.cpiChartOptions.toggle(database, chartState.chartId, button.dataset.chartOption);
     chartState.optionMemos = new Set(options);
     chartSetOptionMemoMessage("");
-    window.cpiAnalytics?.track("chart_option_memo_change", {
-      option: button.dataset.chartOption,
-      action: options.includes(button.dataset.chartOption) ? "add" : "remove",
-    });
   } catch (error) {
     chartSetOptionMemoMessage(error.message || "オプションメモを保存できませんでした。");
   } finally {
@@ -1027,9 +1027,6 @@ async function chartHandleManualMemo() {
     await chartWriteManualMemo(database, chartState.chartId, nextValue);
     chartState.manualMemo = nextValue;
     chartUpdateManualMemoButton();
-    window.cpiAnalytics?.track(nextValue ? "manual_memo_add" : "manual_memo_remove", {
-      chart_id: chartState.chartId,
-    });
   } catch (error) {
     button.title = error.message || "手動メモを保存できませんでした。";
   } finally {

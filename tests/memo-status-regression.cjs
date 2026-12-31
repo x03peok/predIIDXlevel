@@ -127,6 +127,9 @@ async function runTests() {
   assert.equal(db.data.get("status-update-events").size, count);
   assert.equal(db.data.get("chart-statuses").get("1").updatedAt, timestamp);
   db.data.get("chart-statuses").set("1", { ...row, status: "clear" });
+  await assert.rejects(run('chartSaveCurrentStatus("hard")'), /別の画面/);
+  assert.equal(db.data.get("chart-statuses").get("1").status, "clear");
+  await run("chartLoadStatusState()");
   await run('chartSaveCurrentStatus("hard")');
   assert.equal(db.data.get("status-update-events").get(3).beforeStatus, "clear", "Use stored baseline, not stale UI");
   await run('chartSaveCurrentStatus("unregistered")');

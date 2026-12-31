@@ -2625,6 +2625,7 @@ function mypageWriteStatus(chartId, status, beforeStatus = null) {
       : [mypageStoreName];
     const transaction = mypageState.db.transaction(stores, "readwrite");
     const store = transaction.objectStore(mypageStoreName);
+    window.cpiStorage.guardStatus(transaction, store, normalizedChartId, previousStatus, reject);
     if (status === "unregistered") {
       store.delete(normalizedChartId);
     } else {
@@ -2675,6 +2676,7 @@ async function mypageHandleStatusChange(event) {
   select.disabled = true;
   try {
     await mypageWriteStatus(chartId, status);
+    window.cpiAnalytics?.track("status_change", { source: "mypage" });
     if (status === "unregistered") {
       mypageState.records.delete(chartId);
     } else {
@@ -2693,7 +2695,7 @@ async function mypageHandleStatusChange(event) {
     mypageSetMessage("記録を保存しました。");
     window.cpiStatusToast?.show({
       onUndo: async () => {
-        await mypageWriteStatus(chartId, previousStatus);
+        await mypageWriteStatus(chartId, previousStatus, status);
         if (previousStatus === "unregistered") {
           mypageState.records.delete(chartId);
         } else {

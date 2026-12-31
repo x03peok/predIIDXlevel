@@ -26,7 +26,7 @@ const root = path.resolve(__dirname, "..");
     const errors = [];
     context.on("page", page => page.on("pageerror", error => errors.push(error.message)));
     const page = await context.newPage();
-    await page.goto(base + "/blank");
+    await page.goto(base + "/blank"); await page.evaluate(()=>localStorage.setItem("cpi-next-platform-migration-v1","ac"));
     await page.evaluate(() => new Promise((resolve, reject) => {
       const request = indexedDB.open("cpi-next-clear-status", 6);
       request.onupgradeneeded = () => {
@@ -60,7 +60,7 @@ const root = path.resolve(__dirname, "..");
     await page.waitForFunction(() => chartState.statusReady && !chartState.statusBusy);
     assert.deepEqual(await page.locator("#chartOptionMemos button").allTextContents(), ["正規", "鏡", "乱", "R乱", "S乱"]);
     assert.equal(await page.evaluate(() => {
-      const statusLine = document.getElementById("chartFeatures").closest(".chart-detail__line").nextElementSibling;
+      const statusLine = document.querySelector(".chart-detail__status-options-group > .chart-detail__status-line");
       return statusLine.classList.contains("chart-detail__status-line")
         && statusLine.nextElementSibling.classList.contains("chart-detail__option-line");
     }), true);
@@ -145,7 +145,7 @@ const root = path.resolve(__dirname, "..");
     await settings.waitForFunction(() => !!settingsDatabase);
     const [download] = await Promise.all([settings.waitForEvent("download"), settings.locator("#settingsExportButton").click()]);
     const exported = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
-    assert.equal(exported.version, 4);
+    assert.equal(exported.version, 5);
     assert.equal(exported.optionMemos.length, 2);
     assert.deepEqual(exported.optionMemos.find(item => item.chartId === "1").options, ["mirror", "random"]);
     await settings.evaluate(async () => {
@@ -170,7 +170,7 @@ const root = path.resolve(__dirname, "..");
       try { settingsValidateBackup({ ...payload, optionMemos: [{ ...payload.optionMemos[0], options: ["invalid"] }] }); return false; }
       catch { return true; }
     }, exported));
-    console.log("PASS: v4 backup export/import/Undo, preserved options on v3 import, serialized toggles and invalid-option rejection.");
+    console.log("PASS: v5 backup export/import/Undo, preserved options on v3 import, serialized toggles and invalid-option rejection.");
     assert.deepEqual(errors, []);
     await context.close();
   } finally {

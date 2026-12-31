@@ -88,7 +88,7 @@ const root = path.resolve(__dirname, "..");
     await page.evaluate(() => {
       targetOpenRecommendationSettings();
       targetElements.recommendationCount.value = "7";
-      targetCommitRecommendationCount();
+      targetRecommendationDraft.count = 7;
     });
     await other.evaluate(() => { targetElements.recommendationCount.value = "4"; targetSaveRecommendationSettings(); });
     await page.waitForFunction(() => targetState.recommendationSettings.count === 4);

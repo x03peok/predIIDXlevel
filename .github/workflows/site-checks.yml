@@ -21,20 +21,13 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check catalog and run Node regressions
-        shell: bash
-        run: |
-          mapfile -t tests < <(find tests -maxdepth 1 -name '*-regression.cjs' ! -name 'share-analytics-regression.cjs' | sort)
-          node --test "${tests[@]}"
+      - run: node sync_script_versions.js --check
       - name: Install browser test dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/cpi-playwright" --no-save --no-package-lock playwright@1.62.1
           "$RUNNER_TEMP/cpi-playwright/node_modules/.bin/playwright" install --with-deps chromium
           echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/cpi-playwright/node_modules/playwright" >> "$GITHUB_ENV"
-      - name: Check browser storage and platform filters
+      - name: Run all regressions and browser checks
         env:
           TEST_BROWSER: chromium
-        run: |
-          node tests/platform-backup-browser.cjs
-          node tests/pred-summary-browser.cjs
-          node tests/difficulty-pages-browser.cjs
+        run: node --test --test-concurrency=2 tests/*.cjs *.test.cjs

@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const origin = 'https://cpi-next.com';
 
 (async () => {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch({ channel: process.env.TEST_BROWSER || 'msedge', headless: true });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const errors = [];

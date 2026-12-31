@@ -26,6 +26,34 @@ const context = {
 vm.runInNewContext(source, context, { filename: "data-contribution.js" });
 const api = windowStub.cpiDataContribution;
 
+test("concurrent state checks serialize the shared GAS callback and ignore late responses", async () => {
+  const scripts = [];
+  const document = {
+    body: { dataset: { page: "test" } },
+    createElement: () => ({ remove() {} }),
+    head: { append: script => scripts.push(script) },
+  };
+  const window = {
+    location: { search: "" }, setTimeout, clearTimeout,
+    CpiNextDataContributionConfig: { endpoint: "https://script.google.com/macros/s/test/exec" },
+  };
+  vm.runInNewContext(source.replace("window.cpiDataContribution =",
+    "window.readState = readRemoteState; window.cpiDataContribution ="), { window, document, URL, URLSearchParams });
+  const first = window.readState();
+  const second = window.readState("test");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(scripts.length, 1);
+  document.currentScript = scripts[0];
+  window.cpiNextDataContributionStateCallback({active: false});
+  assert.equal((await first).active, false);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(scripts.length, 2);
+  window.cpiNextDataContributionStateCallback({active: false});
+  document.currentScript = scripts[1];
+  window.cpiNextDataContributionStateCallback({active: true});
+  assert.equal((await second).active, true);
+});
+
 function rows(count, status, firstId = 1) {
   return Array.from({ length: count }, (_, index) => ({ chartId: String(firstId + index), status }));
 }
@@ -140,7 +168,7 @@ test("declining is remembered per campaign and sent status uses the requested on
   assert.match(source, /hasDeclined\(baseState\.campaignId\) \|\| hasCompleted\(baseState\.campaignId\)/);
   assert.match(source, /クリアランプ情報が送信されました。ご協力ありがとうございます！/);
   assert.match(source, /pendingSuccessCampaignId = campaignId/);
-  assert.match(source, /if \(successNoticeShown\) return/);
+  assert.match(source, /if \(sending \|\| successNoticeShown\) return/);
 });
 
 test("confirmed submissions close the receipt tab and update My Page without navigating the receipt tab back", () => {

@@ -102,7 +102,7 @@ function page(platform, index, stages, datasetId) {
 </section>`).reverse().join("\n");
   const rankLinks = ranks.map((name,i) => `<a class="dan-practice-rank-option" href="${platform}-${slug(i)}.html" data-settings-link${i===index?' aria-current="page"':''}>${esc(name)}</a>`).join("");
   const platformLinks = `<a class="dan-practice-platform-option" href="ac-${slug(index)}.html" data-settings-link${platform === "ac" ? ' aria-current="page"' : ""}>AC</a><a class="dan-practice-platform-option" href="inf-${slug(index)}.html" data-settings-link${platform === "inf" ? ' aria-current="page"' : ""}>INFINITAS</a>`;
-  return `<!doctype html>
+  return require("./sync_script_versions").scriptVersions()(`<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${title}｜CPI:Next</title><meta name="description" content="${description}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:site_name" content="CPI:Next"><meta property="og:title" content="${title}｜CPI:Next"><meta property="og:description" content="${description}"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${title}｜CPI:Next"><meta name="twitter:description" content="${description}">
@@ -132,7 +132,7 @@ function page(platform, index, stages, datasetId) {
 <p id="danPracticeMemoError" class="dan-practice-memo-error" role="status" aria-live="polite" hidden></p>
 <div class="danilabo-tables dan-practice-stages">${sections}</div>
 <a class="dan-practice-back" href="../danilabo.html">段位認定ラボへ戻る</a>
-</div></section></main></body></html>\n`;
+</div></section></main></body></html>\n`);
 }
 
 function generate() {

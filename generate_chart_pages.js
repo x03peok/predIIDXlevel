@@ -273,6 +273,7 @@ module.exports = { createPage, loadRows, normalizeTitle, readChartPlatforms };
 
 if (require.main === module) {
   require("./generate_public_data.js").generatePublicData(rootDir);
+  require("./sync_script_versions").syncScripts(false, [""]);
   const template = fs.readFileSync(templatePath, "utf8");
   const requestedIds = process.argv.find(argument => argument.startsWith("--ids="));
   const selectedIds = requestedIds ? new Set(requestedIds.slice(6).split(",")) : null;
