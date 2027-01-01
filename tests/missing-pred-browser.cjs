@@ -94,8 +94,8 @@ const csv = bundle.window.__CSV_BUNDLE__.trimEnd() + "\n"
     }), ["easy", null, false]);
 
     for (const [id, expectedValues] of [
-      ["999991", ["—", "—", "—"]],
-      ["999992", ["9.20", "—", "10.80"]],
+      ["999991", ["未算出", "未算出", "未算出"]],
+      ["999992", ["9.20", "未算出", "10.80"]],
     ]) {
       await page.goto(base + "/chart.html?id=" + id);
       await page.waitForFunction(() => chartState.chartId && chartState.optionMemoReady);
