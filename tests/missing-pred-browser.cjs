@@ -93,12 +93,15 @@ const csv = bundle.window.__CSV_BUNDLE__.trimEnd() + "\n"
         mypageGetHighPredCandidates().some(candidate => candidate.row.chart_id === "999991")];
     }), ["easy", null, false]);
 
-    for (const [id, known] of [["999991", 0], ["999992", 2]]) {
+    for (const [id, expectedValues] of [
+      ["999991", ["—", "—", "—"]],
+      ["999992", ["9.20", "—", "10.80"]],
+    ]) {
       await page.goto(base + "/chart.html?id=" + id);
       await page.waitForFunction(() => chartState.chartId && chartState.optionMemoReady);
-      assert.equal(await page.locator('[data-chart-pred-position-mode]:visible').count(), 3);
-      assert.equal(await page.locator('.chart-pred-histogram:visible').count(), known);
-      assert(!(await page.locator('.chart-pred-position__mode-value').allTextContents()).includes("0.00"));
+      assert.equal(await page.locator("[data-chart-pred-choice]").count(), 3);
+      assert.deepEqual(await page.locator("[data-chart-pred-choice] > strong").allTextContents(), expectedValues);
+      assert(!(await page.locator("[data-chart-pred-choice] > strong").allTextContents()).includes("0.00"));
       const shareText = await page.locator('#chartShareButton').evaluate(link => new URL(link.href).searchParams.get('text'));
       for (const label of ["イージーPred", "ノマゲPred", "ハードPred"]) assert(shareText.includes(label + ": "));
       assert(!shareText.includes("undefined") && !shareText.includes("NaN"));

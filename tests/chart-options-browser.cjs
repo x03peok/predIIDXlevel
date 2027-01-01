@@ -60,9 +60,12 @@ const root = path.resolve(__dirname, "..");
     await page.waitForFunction(() => chartState.statusReady && !chartState.statusBusy);
     assert.deepEqual(await page.locator("#chartOptionMemos button").allTextContents(), ["正規", "鏡", "乱", "R乱", "S乱"]);
     assert.equal(await page.evaluate(() => {
-      const statusLine = document.querySelector(".chart-detail__status-options-group > .chart-detail__status-line");
-      return statusLine.classList.contains("chart-detail__status-line")
-        && statusLine.nextElementSibling.classList.contains("chart-detail__option-line");
+      const controls = document.querySelector(".chart-detail__controls");
+      const statusCard = document.getElementById("chartCurrentStatus")?.closest(".chart-detail__control-card");
+      const optionsCard = document.getElementById("chartOptionMemos")?.closest(".chart-detail__control-card");
+      return Boolean(controls && statusCard && optionsCard
+        && controls.contains(statusCard) && controls.contains(optionsCard)
+        && statusCard.nextElementSibling === optionsCard);
     }), true);
     const before = await chip(page, "regular").evaluate(element => getComputedStyle(element).backgroundColor);
     await chip(page, "regular").click(); await ready(page);
