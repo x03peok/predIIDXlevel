@@ -20,16 +20,15 @@ const chartState = {
   statusRefreshPending: false,
   predRows: null,
   predRow: null,
+  predPositions: null,
   predNumericScales: null,
   predHistogramResizeTimer: null,
+  selectedPredMode: "normal",
+  personalAnalysis: null,
+  personalAnalysisPlatform: "",
+  personalAnalysisVersion: 0,
 };
 
-const chartDifficultyNames = {
-  NORMAL: "NORMAL",
-  HYPER: "HYPER",
-  ANOTHER: "ANOTHER",
-  LEGGENDARIA: "LEGGENDARIA",
-};
 const chartDifficultyCycle = ["NORMAL", "HYPER", "ANOTHER", "LEGGENDARIA"];
 
 const chartDifficultyLabels = {
@@ -168,9 +167,10 @@ function getChartRows(csvText) {
 
 const chartPredModes = {
   easy: { key: "easy_pred_skill", label: "イージーPred" },
-  normal: { key: "calibrated_pred_skill", label: "ノマゲPred" },
+  normal: { key: "calibrated_pred_skill", label: "CLEAR Pred" },
   hard: { key: "hard_pred_skill", label: "ハードPred" },
 };
+const chartFeatureNames = ["同時押し", "単鍵ラッシュ", "物量", "連打", "連皿", "皿複合", "チャージノート", "BPM変化", "ラスト難"];
 
 function getChartPredValue(row, mode = "normal") {
   return row?.[chartPredModes[mode]?.key ?? chartPredModes.normal.key] ?? "";
@@ -263,7 +263,7 @@ function toFiniteChartNumber(value) {
 const chartHistogramFineStepWidth = 520;
 
 function getChartHistogramBinStep() {
-  const predBlock = document.querySelector(".chart-detail__pred-block");
+  const predBlock = document.querySelector(".chart-detail__pred-card");
   const width = predBlock?.getBoundingClientRect().width ?? 0;
   return width >= chartHistogramFineStepWidth ? 0.05 : 0.1;
 }
@@ -313,15 +313,27 @@ function getChartPredPosition(row, rows, mode = "normal", binStep = 0.1) {
   };
 }
 
-function formatChartPredPercentile(predPosition, row) {
+function getChartPredPercentileDisplay(predPosition) {
   if (!predPosition) {
+    return null;
+  }
+
+  const side = predPosition.percentile < 50 ? "下位" : "上位";
+  const percentage = predPosition.percentile < 50 ? predPosition.percentile : 100 - predPosition.percentile;
+  const rounded = Math.round(percentage * 10) / 10;
+  return {
+    side,
+    percentage: rounded < 10 ? rounded.toFixed(1) : String(Math.round(rounded)),
+  };
+}
+
+function formatChartPredPercentile(predPosition, row) {
+  const display = getChartPredPercentileDisplay(predPosition);
+  if (!display) {
     return "";
   }
 
-  const percentile = predPosition.percentile;
-  const side = percentile < 50 ? "下位" : "上位";
-  const percentage = percentile < 50 ? percentile : 100 - percentile;
-  return "（☆" + row.original_level + side + percentage.toFixed(1) + "%）";
+  return "（☆" + row.original_level + display.side + display.percentage + "%）";
 }
 
 function formatChartAxisValue(value) {
@@ -371,9 +383,9 @@ function renderChartPredPosition(predPositions, row, numericScales) {
     if (!positionRow) {
       return;
     }
+    positionRow.hidden = mode !== chartState.selectedPredMode;
     if (!position) {
-      hasVisiblePosition = true;
-      positionRow.hidden = false;
+      if (mode === chartState.selectedPredMode) hasVisiblePosition = true;
       if (valueElement) {
         valueElement.textContent = "—";
         valueElement.style.removeProperty("--numeric-color");
@@ -387,7 +399,6 @@ function renderChartPredPosition(predPositions, row, numericScales) {
     }
 
     hasVisiblePosition = true;
-    positionRow.hidden = false;
     if (valueElement) {
       valueElement.textContent = formatChartPred(position.targetPred);
       setChartNumericColor(valueElement, position.targetPred, numericScales[mode]);
@@ -416,19 +427,448 @@ function renderChartPredPosition(predPositions, row, numericScales) {
   container.hidden = !hasVisiblePosition;
 }
 
-function chartUpdateOfficialVersion(row) {
-  const predBlock = document.querySelector(".chart-detail__pred-block");
-  if (!predBlock) return;
-  let label = document.getElementById("chartOfficialVersion");
-  if (!label) {
-    label = document.createElement("div");
-    label.id = "chartOfficialVersion";
-    label.className = "chart-detail__official-version";
-    predBlock.before(label);
+function chartRenderPredChoices() {
+  const container = document.getElementById("chartPredChoices");
+  const row = chartState.predRow;
+  if (!container || !row) return;
+  const labels = { easy: "EASY", normal: "CLEAR", hard: "HARD" };
+  const colors = { easy: "#168d7e", normal: "#3167cf", hard: "#df5967" };
+  container.innerHTML = Object.keys(chartPredModes).map(mode => {
+    const value = toFiniteChartNumber(getChartPredValue(row, mode));
+    const position = chartState.predPositions?.[mode];
+    const selected = mode === chartState.selectedPredMode;
+    const formatted = value === null ? "未算出" : formatChartPred(value);
+    const pale = { easy: "#eaf8f2", normal: "#eaf0ff", hard: "#fff0f1" }[mode];
+    const percentile = getChartPredPercentileDisplay(position);
+    const rankLabel = percentile
+      ? "☆" + row.original_level + percentile.side + percentile.percentage + "%"
+      : "Pred未算出";
+    return '<button type="button" class="chart-detail__pred-choice' + (selected ? " is-selected" : "")
+      + '" data-chart-pred-choice="' + mode + '" aria-pressed="' + selected + '" style="--gauge-color:' + colors[mode] + ';--gauge-pale:' + pale + '">'
+      + '<span class="chart-detail__pred-choice-name">' + labels[mode] + '</span><strong class="numeric-value numeric-value--pred">' + formatted + '</strong>'
+      + '<span class="chart-detail__pred-choice-rank">' + escapeChartHtml(rankLabel) + '</span></button>';
+  }).join("");
+  container.querySelectorAll("[data-chart-pred-choice]").forEach(button => {
+    button.addEventListener("click", () => {
+      chartState.selectedPredMode = button.dataset.chartPredChoice;
+      renderChartPredHistogramsForCurrentWidth();
+      chartRenderPersonalGraph();
+    });
+  });
+  const selectedLabel = labels[chartState.selectedPredMode] ?? labels.normal;
+  const personalModeLabel = document.getElementById("chartPersonalModeLabel");
+  if (personalModeLabel) {
+    personalModeLabel.textContent = selectedLabel;
+    personalModeLabel.style.setProperty("--gauge-color", colors[chartState.selectedPredMode] ?? colors.normal);
   }
-  const officialVersion = String(row?.officialVersion ?? "").trim();
-  label.textContent = officialVersion;
-  label.hidden = !officialVersion;
+}
+
+function chartGraphText(x, y, value, size = 13, color = "#243b57", weight = 500, anchor = "start") {
+  return '<text x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + size + '" fill="' + color
+    + '" font-weight="' + weight + '" text-anchor="' + anchor + '" dominant-baseline="central">' + escapeChartHtml(value) + "</text>";
+}
+
+function chartGraphLine(x1, y1, x2, y2, color = "#d9e4ef", width = 1) {
+  return '<line x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2)
+    + '" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round"/>';
+}
+
+function chartPositionSvg(width, height, content, label) {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="'
+    + escapeChartHtml(label) + '"><title>' + escapeChartHtml(label) + '</title>' + content + '</svg>';
+}
+
+function chartBindPositionYAxis(axisElement, viewportElement) {
+  if (!axisElement || !viewportElement) return;
+  const updateOffset = () => axisElement.style.setProperty("--chart-position-y-offset", -viewportElement.scrollTop + "px");
+  if (axisElement.dataset.scrollFor !== viewportElement.id) {
+    viewportElement.addEventListener("scroll", updateOffset, { passive: true });
+    axisElement.dataset.scrollFor = viewportElement.id;
+  }
+  updateOffset();
+}
+
+function chartBindPositionVerticalScrollbar(track, viewport) {
+  if (!track || !viewport) return;
+  const thumb = track.querySelector(".chart-position__vscroll-thumb");
+  if (!thumb) return;
+
+  const update = () => {
+    const trackHeight = track.clientHeight;
+    const viewportHeight = viewport.clientHeight;
+    const maxScroll = Math.max(0, viewport.scrollHeight - viewportHeight);
+    const thumbHeight = maxScroll > 0
+      ? Math.min(trackHeight, Math.max(18, trackHeight * viewportHeight / viewport.scrollHeight))
+      : trackHeight;
+    const maxTop = Math.max(0, trackHeight - thumbHeight);
+    const top = maxScroll > 0 ? viewport.scrollTop / maxScroll * maxTop : 0;
+    thumb.style.height = thumbHeight + "px";
+    thumb.style.top = top + "px";
+    track.setAttribute("aria-valuemax", String(maxScroll));
+    track.setAttribute("aria-valuenow", String(Math.round(viewport.scrollTop)));
+    track.setAttribute("aria-disabled", String(maxScroll === 0));
+  };
+
+  if (track.dataset.scrollFor !== viewport.id) {
+    let dragOffset = null;
+    const scrollFromPointer = clientY => {
+      const trackRect = track.getBoundingClientRect();
+      const thumbHeight = thumb.getBoundingClientRect().height;
+      const maxTop = Math.max(0, track.clientHeight - thumbHeight);
+      const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      if (maxTop <= 0 || maxScroll <= 0) return;
+      const top = Math.max(0, Math.min(maxTop, clientY - trackRect.top - dragOffset));
+      viewport.scrollTop = top / maxTop * maxScroll;
+    };
+    track.addEventListener("pointerdown", event => {
+      const thumbRect = thumb.getBoundingClientRect();
+      dragOffset = event.target === thumb ? event.clientY - thumbRect.top : thumbRect.height / 2;
+      scrollFromPointer(event.clientY);
+      track.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    track.addEventListener("pointermove", event => {
+      if (dragOffset !== null) scrollFromPointer(event.clientY);
+    });
+    const stopDragging = () => { dragOffset = null; };
+    track.addEventListener("pointerup", stopDragging);
+    track.addEventListener("pointercancel", stopDragging);
+    track.addEventListener("keydown", event => {
+      const pageStep = Math.max(32, viewport.clientHeight * 0.85);
+      const steps = { ArrowUp: -32, ArrowDown: 32, PageUp: -pageStep, PageDown: pageStep };
+      if (event.key === "Home") viewport.scrollTop = 0;
+      else if (event.key === "End") viewport.scrollTop = viewport.scrollHeight;
+      else if (steps[event.key] !== undefined) viewport.scrollTop += steps[event.key];
+      else return;
+      event.preventDefault();
+    });
+    viewport.addEventListener("scroll", update, { passive: true });
+    track.dataset.scrollFor = viewport.id;
+  }
+  update();
+}
+
+function chartBindPositionHorizontalSync(first, second) {
+  if (!first || !second || first.dataset.horizontalSyncBound === "true") return;
+  const sync = (source, target) => {
+    if (Math.abs(source.scrollLeft - target.scrollLeft) < 1) return;
+    target.scrollLeft = source.scrollLeft;
+  };
+  first.addEventListener("scroll", () => sync(first, second), { passive: true });
+  second.addEventListener("scroll", () => sync(second, first), { passive: true });
+  first.dataset.horizontalSyncBound = "true";
+}
+
+function chartGetStageData(platform) {
+  const rows = Array.isArray(window.__DANILABO_ROWS__) ? window.__DANILABO_ROWS__ : [];
+  const requestedVersion = platform === "inf" ? "INFINITAS" : "ZINRAI";
+  let version = requestedVersion;
+  let matches = rows.filter(item => String(item.version ?? "").toUpperCase() === requestedVersion);
+  if (!matches.length && platform === "ac") {
+    const available = [...new Set(rows.map(item => String(item.version ?? "").trim()).filter(item => item && item !== "INFINITAS"))];
+    version = available.at(-1) ?? requestedVersion;
+    matches = rows.filter(item => String(item.version ?? "").trim() === version);
+  }
+  const order = ["四段", "五段", "六段", "七段", "八段", "九段", "十段", "中伝", "皆伝"];
+  const groups = new Map();
+  for (const item of matches) {
+    const value = toFiniteChartNumber(item.pred);
+    const rank = String(item.class ?? "").trim();
+    if (value === null || !order.includes(rank)) continue;
+    if (!groups.has(rank)) groups.set(rank, []);
+    groups.get(rank).push({ ...item, value });
+  }
+  return { version, groups, order };
+}
+
+function chartRenderPositionGraph() {
+  const scrollElement = document.getElementById("chartPositionScroll");
+  const levelScrollElement = document.getElementById("chartPositionLevelScroll");
+  const stageScrollElement = document.getElementById("chartPositionStageScroll");
+  const axisElement = document.getElementById("chartPositionAxis");
+  const levelAxisElement = document.getElementById("chartLevelAxis");
+  const stageAxisElement = document.getElementById("chartStageAxis");
+  const levelScrollTrack = document.getElementById("chartLevelScrollTrack");
+  const stageScrollTrack = document.getElementById("chartStageScrollTrack");
+  const levelElement = document.getElementById("chartLevelDistribution");
+  const stageElement = document.getElementById("chartStageDistribution");
+  const row = chartState.predRow;
+  if (!scrollElement || !levelScrollElement || !stageScrollElement || !axisElement || !levelAxisElement || !stageAxisElement || !levelScrollTrack || !stageScrollTrack || !levelElement || !stageElement || !row || !chartState.predRows) return;
+
+  const positionGraphHasRendered = levelScrollElement.dataset.rendered === "true";
+  const horizontalScrollLeft = positionGraphHasRendered ? levelScrollElement.scrollLeft : null;
+  const levelScrollTop = levelElement.dataset.rendered ? levelElement.scrollTop : null;
+  const stageScrollTop = stageElement.dataset.rendered ? stageElement.scrollTop : null;
+  const totalWidth = Math.max(600, Math.floor(scrollElement.clientWidth || levelElement.clientWidth || stageElement.clientWidth || 300));
+  scrollElement.style.setProperty("--chart-position-graph-width", totalWidth + "px");
+  const scrollbarWidth = Math.max(0, levelElement.offsetWidth - levelElement.clientWidth);
+  scrollElement.style.setProperty("--chart-position-scrollbar-width", scrollbarWidth + "px");
+  const width = Math.max(100, levelElement.clientWidth || totalWidth - 48 - scrollbarWidth);
+  const left = 0;
+  const right = width - 12;
+  const platformRows = chartState.predRows.filter(item => chartSupportsPlatform(chartState.statusPlatform, item));
+  const mode = chartState.selectedPredMode;
+  const levels = [8, 9, 10, 11, 12].map(level => {
+    const values = platformRows
+      .filter(item => Number(item.original_level) === level)
+      .map(item => toFiniteChartNumber(getChartPredValue(item, mode)))
+      .filter(value => value !== null);
+    return { level, values };
+  });
+  const stageData = chartGetStageData(chartState.statusPlatform);
+  const stageValues = stageData.order.flatMap(rank => (stageData.groups.get(rank) ?? []).map(item => item.value));
+  const allValues = [...levels.flatMap(item => item.values), ...stageValues];
+  const target = toFiniteChartNumber(getChartPredValue(row, mode));
+  const modeColor = { easy: "#168d7e", normal: "#3167cf", hard: "#df5967" }[mode] ?? "#168d7e";
+  if (target !== null) allValues.push(target);
+  if (!allValues.length) {
+    axisElement.innerHTML = "";
+    levelAxisElement.innerHTML = "";
+    stageAxisElement.innerHTML = "";
+    levelElement.innerHTML = '<p class="chart-detail__empty">難易度分布を表示できるPredデータがありません。</p>';
+    stageElement.innerHTML = '<p class="chart-detail__empty">段位データを読み込めませんでした。</p>';
+    return;
+  }
+  levelAxisElement.innerHTML = levels.map(item => '<div class="chart-position__y-label chart-position__y-label--level">☆' + item.level + "</div>").join("");
+
+  const min = Math.floor((Math.min(...allValues) - 0.05) * 2) / 2;
+  const max = Math.ceil((Math.max(...allValues) + 0.05) * 2) / 2;
+  const plotWidth = right - left;
+  const x = value => left + ((value - min) / Math.max(0.5, max - min)) * plotWidth;
+  const targetX = target === null ? null : x(target);
+  const modeLabel = chartPredModes[mode]?.label ?? "Pred";
+  const axisTick = plotWidth / Math.max(1, max - min) >= 27 ? 1 : 2;
+  let axis = "";
+  let targetMarkerX = null;
+  if (targetX !== null) {
+    const labelX = Math.max(left + 44, Math.min(right - 44, targetX));
+    targetMarkerX = 58 + labelX;
+    axis += '<rect x="' + (labelX - 43).toFixed(2) + '" y="2" width="86" height="24" rx="7" fill="' + modeColor + '"/>';
+    axis += chartGraphText(labelX, 14, "この譜面", 13, "#fff", 750, "middle");
+    axis += chartGraphLine(labelX, 26, targetX, 28, modeColor, 1.7);
+  }
+  axisElement.innerHTML = chartPositionSvg(width, 28, axis, "選択中の譜面の" + modeLabel + "は" + (target === null ? "未算出" : formatChartPred(target)) + "です。");
+
+  const barStepCount = Math.min(4, Math.max(1, Math.ceil(6 / Math.max(0.1, plotWidth / (max - min) * 0.1))));
+  const binStep = barStepCount / 10;
+  const binCenter = value => Math.round(value / binStep) * binStep;
+  const maxShare = Math.max(0.01, ...levels.flatMap(item => {
+    if (!item.values.length) return [];
+    const counts = new Map();
+    item.values.forEach(value => {
+      const key = binCenter(value);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    });
+    return [...counts.values()].map(count => count / item.values.length);
+  }));
+  const levelHeight = levels.length * 42;
+  let levelSvg = "";
+  for (let tick = Math.ceil(min / axisTick) * axisTick; tick <= max; tick += axisTick) {
+    levelSvg += chartGraphLine(x(tick), 0, x(tick), levelHeight, "#e1e8f1");
+  }
+  levels.forEach((item, index) => {
+    const centerY = 24 + index * 42;
+    levelSvg += chartGraphLine(left, centerY + 1, right, centerY + 1, "#dbe5ef");
+    if (!item.values.length) return;
+    const counts = new Map();
+    item.values.forEach(value => {
+      const key = binCenter(value);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    });
+    const barWidth = Math.max(2.2, Math.abs(x(min + binStep) - x(min)) * 0.84);
+    const selectedBin = target === null ? null : binCenter(target);
+    for (const [center, count] of counts) {
+      const share = count / item.values.length;
+      const height = Math.max(2.5, Math.min(33, share / maxShare * 32));
+      const highlighted = Number(item.level) === Number(row.original_level) && selectedBin !== null && center === selectedBin;
+      levelSvg += '<rect x="' + (x(center) - barWidth / 2).toFixed(2) + '" y="' + (centerY + 1 - height).toFixed(2)
+        + '" width="' + barWidth.toFixed(2) + '" height="' + height.toFixed(2) + '" rx="1" fill="' + (highlighted ? modeColor : "#b5c9e0") + '"><title>☆'
+        + item.level + " Pred " + formatChartPred(center) + "、" + count + "譜面</title></rect>";
+    }
+  });
+  if (targetX !== null) levelSvg += chartGraphLine(targetX, 0, targetX, levelHeight, modeColor, 1.7);
+  levelElement.innerHTML = chartPositionSvg(width, levelHeight, levelSvg, "☆8から☆12の" + modeLabel + " Pred分布。縦線は現在の譜面です。");
+
+  const stageRows = stageData.order.map(rank => ({ rank, charts: stageData.groups.get(rank) ?? [] })).filter(item => item.charts.length);
+  const stageRowHeight = 32;
+  const stageHeight = Math.max(stageRowHeight, stageRows.length * stageRowHeight);
+  stageAxisElement.innerHTML = stageRows.map(item => '<div class="chart-position__y-label chart-position__y-label--stage" data-rank="' + escapeChartHtml(item.rank) + '">' + escapeChartHtml(item.rank) + "</div>").join("");
+  let stageSvg = "";
+  for (let tick = Math.ceil(min / axisTick) * axisTick; tick <= max; tick += axisTick) {
+    stageSvg += chartGraphLine(x(tick), 0, x(tick), stageHeight, "#e1e8f1");
+  }
+  stageRows.forEach((item, index) => {
+    const y = stageRowHeight / 2 + index * stageRowHeight;
+    const values = item.charts.map(chart => chart.value);
+    if (values.length > 1) stageSvg += chartGraphLine(x(Math.min(...values)), y, x(Math.max(...values)), y, "#b0c2d4", 4);
+    const sortedCharts = [...item.charts].sort((a, b) => Number(a.stage === "FINAL") - Number(b.stage === "FINAL"));
+    sortedCharts.forEach(chart => {
+      const cx = x(chart.value);
+      const final = chart.stage === "FINAL";
+      const radius = final ? 6.5 : 4.5;
+      const cy = y;
+      const fill = final ? "#e2a13c" : "#506f91";
+      const title = item.rank + " " + chart.stage + " " + chart.title + " [" + chart.difficulty + "]、Stage突破適正Pred " + formatChartPred(chart.value);
+      stageSvg += '<g><title>' + escapeChartHtml(title) + '</title><circle cx="' + cx.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="' + radius
+        + '" fill="' + fill + '" stroke="#fff" stroke-width="1.4"/></g>';
+    });
+  });
+  if (targetX !== null) stageSvg += chartGraphLine(targetX, 0, targetX, stageHeight, modeColor, 1.7);
+  stageElement.innerHTML = stageRows.length
+    ? chartPositionSvg(width, stageHeight, stageSvg, stageData.version + "の段位Stage突破適正Pred。縦線は現在の譜面の" + modeLabel + "です。")
+    : '<p class="chart-detail__empty">この環境の段位Predデータがありません。</p>';
+  const stagePlatformChip = document.getElementById("chartStagePlatformChip");
+  if (stagePlatformChip) {
+    const platformLabel = chartState.statusPlatform === "inf" ? "INFINITAS" : "AC";
+    stagePlatformChip.textContent = platformLabel;
+    stagePlatformChip.setAttribute("aria-label", "段位データ: " + platformLabel);
+  }
+
+  if (levelScrollTop === null) {
+    levelElement.scrollTop = Math.max(0, (Number(row.original_level) - 9) * 42);
+  } else {
+    levelElement.scrollTop = levelScrollTop;
+  }
+  if (stageScrollTop === null) {
+    const closestIndex = stageRows.reduce((best, item, index) => {
+      const distance = Math.min(...item.charts.map(chart => Math.abs(chart.value - (target ?? chart.value))));
+      return distance < best.distance ? { index, distance } : best;
+    }, { index: 0, distance: Infinity }).index;
+    stageElement.scrollTop = Math.max(0, closestIndex * stageRowHeight - stageElement.clientHeight / 2);
+  } else {
+    stageElement.scrollTop = stageScrollTop;
+  }
+  chartBindPositionYAxis(levelAxisElement, levelElement);
+  chartBindPositionYAxis(stageAxisElement, stageElement);
+  chartBindPositionVerticalScrollbar(levelScrollTrack, levelElement);
+  chartBindPositionVerticalScrollbar(stageScrollTrack, stageElement);
+  chartBindPositionHorizontalSync(levelScrollElement, stageScrollElement);
+  if (horizontalScrollLeft !== null) {
+    levelScrollElement.scrollLeft = horizontalScrollLeft;
+    stageScrollElement.scrollLeft = horizontalScrollLeft;
+  } else if (targetMarkerX !== null) {
+    const stickyAxisWidth = 58;
+    const visibleCenter = stickyAxisWidth + (levelScrollElement.clientWidth - stickyAxisWidth) / 2;
+    const maxScrollLeft = Math.max(0, levelScrollElement.scrollWidth - levelScrollElement.clientWidth);
+    const nextScrollLeft = Math.max(0, Math.min(maxScrollLeft, targetMarkerX - visibleCenter));
+    levelScrollElement.scrollLeft = nextScrollLeft;
+    stageScrollElement.scrollLeft = nextScrollLeft;
+  }
+  levelScrollElement.dataset.rendered = "true";
+  stageScrollElement.dataset.rendered = "true";
+  levelElement.dataset.rendered = "true";
+  stageElement.dataset.rendered = "true";
+}
+
+function chartSetPersonalUnavailable(message, showRegister = true) {
+  const graph = document.getElementById("chartPersonalGraph");
+  const fallback = document.getElementById("chartPersonalUnavailable");
+  const messageElement = document.getElementById("chartPersonalUnavailableMessage");
+  const link = document.getElementById("chartPersonalRegisterLink");
+  if (graph) {
+    graph.innerHTML = "";
+    graph.hidden = true;
+  }
+  if (messageElement) messageElement.textContent = message;
+  if (fallback) fallback.hidden = false;
+  if (link) {
+    link.hidden = !showRegister;
+    const prefix = document.body?.dataset.staticChartPage === "true" ? "../" : "";
+    const destination = new URL(prefix + "record.html", window.location.href);
+    destination.searchParams.set("platform", chartState.statusPlatform);
+    link.href = destination.href;
+  }
+}
+
+function chartRenderPersonalGraph() {
+  const graph = document.getElementById("chartPersonalGraph");
+  const fallback = document.getElementById("chartPersonalUnavailable");
+  const analysis = chartState.personalAnalysis;
+  const row = chartState.predRow;
+  const mode = chartState.selectedPredMode;
+  if (!graph || !fallback || !analysis || chartState.personalAnalysisPlatform !== chartState.statusPlatform || !row) return;
+
+  const model = window.cpiPrediction.modelForMode(analysis.modelsByMode, analysis.model, mode);
+  const bounds = analysis.boundsByMode?.[mode];
+  const rawPred = toFiniteChartNumber(getChartPredValue(row, mode));
+  const featureVector = window.cpiPrediction.featureVector(row, mode, chartFeatureNames);
+  const adjustedPred = window.cpiPrediction.adjustPred(rawPred, featureVector, analysis.deltas);
+  const range = window.cpiPrediction.probabilityRange(model, bounds);
+  if (rawPred === null) {
+    chartSetPersonalUnavailable((chartPredModes[mode]?.label ?? "このゲージのPred") + "が未算出のため、個人向けグラフを表示できません。", false);
+    return;
+  }
+  if (adjustedPred === null || !range || !Number.isFinite(bounds?.min) || !Number.isFinite(bounds?.max)) {
+    chartSetPersonalUnavailable("このゲージではまだ個人向けの目安を算出できません。クリアランプを登録すると、達成・未達成の記録から推定します。");
+    return;
+  }
+
+  const dataMin = Math.min(range.min, range.max, adjustedPred, rawPred);
+  const dataMax = Math.max(range.min, range.max, adjustedPred, rawPred);
+  const scalePadding = Math.max(0.08, (dataMax - dataMin) * 0.08);
+  const scaleStep = 0.2;
+  let min = Math.floor((dataMin - scalePadding) / scaleStep + 1e-6) * scaleStep;
+  let max = Math.ceil((dataMax + scalePadding) / scaleStep - 1e-6) * scaleStep;
+  min = Number(min.toFixed(1));
+  max = Number(max.toFixed(1));
+  if (max <= min) max = min + 0.5;
+  if (max - min < 0.8) {
+    const center = (dataMin + dataMax) / 2;
+    min = Math.floor((center - 0.4) / scaleStep + 1e-6) * scaleStep;
+    max = min + 0.8;
+    if (min > dataMin) {
+      min -= scaleStep;
+      max = min + 0.8;
+    }
+    if (max < dataMax) {
+      max += scaleStep;
+      min = max - 0.8;
+    }
+  }
+  const width = Math.max(230, Math.floor(graph.clientWidth || graph.parentElement?.clientWidth || 300));
+  const left = 16;
+  const right = width - 16;
+  const x = value => left + ((value - min) / Math.max(0.2, max - min)) * (right - left);
+  const rangeStart = x(range.min);
+  const rangeEnd = x(range.max);
+  const marker = x(adjustedPred);
+  const rawMarker = x(rawPred);
+  const modeName = chartPredModes[mode]?.label ?? "Pred";
+  const gaugeColor = { easy: "#168d7e", normal: "#3167cf", hard: "#df5967" }[mode] ?? "#3167cf";
+  const adjustedLabelX = Math.max(left + 58, Math.min(right - 58, marker));
+  const pixelsPerPred = (right - left) / Math.max(0.2, max - min);
+  const tickStep = [0.1, 0.2, 0.5, 1, 2, 5].find(step => pixelsPerPred * step >= 38) ?? 10;
+  let svg = '<line x1="' + left + '" y1="45" x2="' + right + '" y2="45" stroke="#9db1c9" stroke-width="2.5" stroke-linecap="round"/>'
+    + '<circle cx="' + rawMarker.toFixed(2) + '" cy="45" r="5.3" fill="#455979" stroke="#fff" stroke-width="1.8"/>'
+    + '<rect x="' + (marker - 6.5).toFixed(2) + '" y="38.5" width="13" height="13" rx="2.4" fill="#d77717" stroke="#fff" stroke-width="2" transform="rotate(45 ' + marker.toFixed(2) + ' 45)"/>'
+    + '<rect x="' + rangeStart.toFixed(2) + '" y="59" width="' + Math.max(4, rangeEnd - rangeStart).toFixed(2) + '" height="16" rx="0" fill="' + gaugeColor + '"/>'
+    + '<text x="' + ((rangeStart + rangeEnd) / 2).toFixed(2) + '" y="84" fill="' + gaugeColor + '" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="750">あなたの適正範囲</text>'
+    + '<text x="' + adjustedLabelX.toFixed(2) + '" y="26" fill="#b66e17" text-anchor="middle" dominant-baseline="central" font-size="13.5" font-weight="750">補正Pred ' + formatChartPred(adjustedPred) + '</text>';
+  for (let tick = Math.ceil((min - 1e-6) / tickStep) * tickStep; tick <= max + 1e-6; tick = Math.round((tick + tickStep) * 100) / 100) {
+    const tickX = x(tick);
+    svg += '<line x1="' + tickX.toFixed(2) + '" y1="97" x2="' + tickX.toFixed(2) + '" y2="101" stroke="#9ab0c7" stroke-width="1.2"/>'
+      + '<text x="' + tickX.toFixed(2) + '" y="111" fill="#53697f" text-anchor="middle" dominant-baseline="central" font-size="12.5">' + tick.toFixed(1) + '</text>';
+  }
+  svg += '<text x="' + (width - 4) + '" y="132" fill="#455979" text-anchor="end" dominant-baseline="central" font-size="11.5" font-weight="650">● 補正前の元Pred</text>';
+  graph.innerHTML = '<svg class="chart-personal-graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' 144" role="img" aria-label="'
+    + modeName + 'の適正目安は' + formatChartPred(range.min) + 'から' + formatChartPred(range.max) + '、補正前Predは' + formatChartPred(rawPred)
+    + '、あなたの場合は' + formatChartPred(adjustedPred) + 'です"><title>' + modeName + 'の難易度とあなたの場合</title>' + svg + '</svg>';
+  graph.hidden = false;
+  fallback.hidden = true;
+}
+
+function chartUpdateOfficialVersion(row, rows = chartState.predRows ?? [], platform = chartState.statusPlatform) {
+  const label = document.getElementById("chartOfficialVersion");
+  if (!label) return;
+  const title = String(row?.title ?? "").trim().toLocaleLowerCase();
+  const versions = [...new Set(rows
+    .filter(item => String(item.title ?? "").trim().toLocaleLowerCase() === title && chartSupportsPlatform(platform, item))
+    .map(item => String(item.officialVersion ?? "").trim())
+    .filter(Boolean))];
+  if (!versions.length && String(row?.officialVersion ?? "").trim()) versions.push(String(row.officialVersion).trim());
+  label.textContent = versions.length
+    ? versions.join(" / ")
+    : "バージョン未登録";
 }
 
 function getChartPredPositionsForCurrentWidth(row, rows) {
@@ -443,7 +883,9 @@ function renderChartPredHistogramsForCurrentWidth() {
   }
   const platformRows = predRows.filter(row => chartSupportsPlatform(chartState.statusPlatform, row));
   const predPositions = getChartPredPositionsForCurrentWidth(predRow, platformRows);
-  renderChartPredPosition(predPositions, predRow, predNumericScales);
+  chartState.predPositions = predPositions;
+  chartRenderPredChoices();
+  chartRenderPositionGraph();
   return predPositions;
 }
 
@@ -617,7 +1059,8 @@ function chartRenderDifficultyChip() {
   const replacement = document.createElement(next ? "a" : "span");
   replacement.id = chip.id;
   replacement.className = "chart-detail__difficulty " + (chartDifficultyClasses[difficulty] ?? "");
-  replacement.textContent = chartDifficultyNames[difficulty] ?? difficulty;
+  const difficultyLabel = chartDifficultyLabels[difficulty];
+  replacement.textContent = difficultyLabel ? "[" + difficultyLabel + "]" : "[" + difficulty + "]";
   if (next) {
     replacement.href = chartGetInternalChartHref(next.chart_id, statusPlatform);
     replacement.title = next.difficulty + "の譜面へ";
@@ -661,6 +1104,64 @@ function chartOpenDatabase(platform = "ac") {
   return window.cpiStorage.open(platform);
 }
 
+function chartReadAllStatuses(database) {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(chartStatusStoreName, "readonly");
+    const request = transaction.objectStore(chartStatusStoreName).getAll();
+    let records = [];
+    request.onsuccess = () => { records = Array.isArray(request.result) ? request.result : []; };
+    transaction.oncomplete = () => resolve(records);
+    transaction.onerror = transaction.onabort = () => reject(transaction.error ?? new Error("クリアランプを読み込めませんでした。"));
+  });
+}
+
+async function chartLoadPersonalAnalysis() {
+  const graph = document.getElementById("chartPersonalGraph");
+  const fallback = document.getElementById("chartPersonalUnavailable");
+  if (!graph || !fallback || !chartState.predRow || !chartState.predRows) return;
+  const version = ++chartState.personalAnalysisVersion;
+  const platform = chartState.statusPlatform;
+  chartState.personalAnalysis = null;
+  chartState.personalAnalysisPlatform = "";
+  graph.hidden = false;
+  graph.innerHTML = '<p class="chart-detail__loading">クリアランプ情報を確認しています…</p>';
+  fallback.hidden = true;
+
+  try {
+    if (!window.cpiPrediction || !window.cpiCreateTargetAnalysis || !window.__FEATURE_DATA__) {
+      throw new Error("補正に必要なデータを読み込めませんでした。ページを再読み込みしてください。");
+    }
+    const database = await chartOpenDatabase(platform);
+    const stored = await chartReadAllStatuses(database);
+    if (version !== chartState.personalAnalysisVersion || platform !== chartState.statusPlatform) return;
+    const records = new Map(stored.filter(item => item && /^\d{1,32}$/.test(String(item.chartId ?? "")))
+      .map(item => [String(item.chartId), { ...item, status: chartNormalizeStatus(item.status) }]));
+    const rows = chartState.predRows.filter(item => chartSupportsPlatform(platform, item));
+    const featureVector = (item, mode) => window.cpiPrediction.featureVector(item, mode, chartFeatureNames);
+    const analysis = window.cpiCreateTargetAnalysis({
+      rows,
+      predModes: chartPredModes,
+      featureNames: chartFeatureNames,
+      featureVector,
+      number: toFiniteChartNumber,
+    })(records);
+    const hasModel = Object.keys(chartPredModes).some(mode =>
+      window.cpiPrediction.modelForMode(analysis.modelsByMode, analysis.model, mode));
+    if (!hasModel) {
+      chartSetPersonalUnavailable(records.size === 0
+        ? "クリアランプが未登録のため、個人向けの難易度をまだ表示できません。"
+        : "個人向けの適正目安を出すには、クリア済み・未達成の両方を含むクリアランプ登録がもう少し必要です。");
+      return;
+    }
+    chartState.personalAnalysis = analysis;
+    chartState.personalAnalysisPlatform = platform;
+    chartRenderPersonalGraph();
+  } catch {
+    if (version !== chartState.personalAnalysisVersion || platform !== chartState.statusPlatform) return;
+    chartSetPersonalUnavailable("クリアランプ情報を読み込めませんでした。再読み込みしても直らない場合は、登録状況を確認してください。");
+  }
+}
+
 function chartReadManualMemo(database, chartId) {
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(chartManualMemoStoreName, "readonly");
@@ -695,24 +1196,13 @@ function chartSupportsPlatform(platform, row = chartState.predRow) {
 }
 
 function chartUpdateSimilarSearchLink() {
-  const textage = document.getElementById("textageTitle")?.closest("section");
-  if (!textage || !chartState.chartId) return;
-  let container = document.getElementById("chartSimilarSearchLink");
-  if (!container) {
-    container = document.createElement("p");
-    container.id = "chartSimilarSearchLink";
-    container.className = "chart-detail__similar-search";
-    const link = document.createElement("a");
-    link.className = "chart-similar-link";
-    link.textContent = "この譜面と似た譜面を探す";
-    container.append(link);
-    textage.before(container);
-  }
+  const link = document.getElementById("chartSimilarSearchLink");
+  if (!link || !chartState.chartId) return;
   const url = new URL((document.body.dataset.staticChartPage === "true" ? "../" : "") + "similar.html", window.location.href);
   url.searchParams.set("chart", chartState.chartId);
   url.searchParams.set("platform", chartState.statusPlatform);
-  container.querySelector("a").href = url.href;
-  container.hidden = !chartSupportsPlatform(chartState.statusPlatform);
+  link.href = url.href;
+  link.hidden = !chartSupportsPlatform(chartState.statusPlatform);
 }
 
 function chartUpdateStatusPlatform() {
@@ -850,10 +1340,14 @@ async function chartHandleStatusChange(event) {
   const platform = chartState.statusPlatform;
   try {
     const result = await chartSaveCurrentStatus(event.target.value, platform);
+    if (result?.changed) void chartLoadPersonalAnalysis();
     if (result?.changed) window.cpiStatusToast?.show({
       onUndo: () => {
         if (chartState.currentStatus !== result.afterStatus) throw new Error("ランプが変更されたため元に戻せません。");
-        return chartSaveCurrentStatus(result.beforeStatus, platform);
+        return chartSaveCurrentStatus(result.beforeStatus, platform).then(undoResult => {
+          if (undoResult?.changed) void chartLoadPersonalAnalysis();
+          return undoResult;
+        });
       },
     });
   } catch { /* The inline message explains the failure; the saved value remains selected. */ }
@@ -886,6 +1380,7 @@ function chartInitializePlatform() {
     chartUpdateStatusSelect();
     void chartLoadStatusState();
     void chartLoadManualMemoState();
+    void chartLoadPersonalAnalysis();
   });
   chartUpdateStatusPlatform();
 }
@@ -1151,7 +1646,7 @@ function renderChart() {
     }
 
     chartState.predRow = row;
-    chartUpdateOfficialVersion(row);
+    chartState.predRows = rows;
     chartInitializePlatform();
     if (!chartSupportsPlatform(chartState.statusPlatform)) {
       showChartError(chartState.statusPlatform === "inf"
@@ -1164,6 +1659,7 @@ function renderChart() {
     if (chartDetailElement) {
       chartDetailElement.hidden = false;
     }
+    chartUpdateOfficialVersion(row, rows, chartState.statusPlatform);
 
     const difficulty = String(row.difficulty ?? "").trim().toUpperCase();
     chartState.chartId = chartId;
@@ -1188,7 +1684,6 @@ function renderChart() {
 
 
     const numericScales = Object.fromEntries(Object.keys(chartPredModes).map((mode) => [mode, getChartNumericScale(rows, mode)]));
-    chartState.predRows = rows;
     chartRenderDifficultyChip();
     chartState.predNumericScales = numericScales;
     const predPositions = renderChartPredHistogramsForCurrentWidth();
@@ -1196,6 +1691,7 @@ function renderChart() {
     document.getElementById("chartFeatures").innerHTML = renderChartFeatureChips(row, true);
     chartInitializeCurrentStatus();
     chartInitializeOptionMemos();
+    void chartLoadPersonalAnalysis();
     document.getElementById("chartBpm").textContent = formatChartBpm(row.bpm_min, row.bpm_max);
     const textageOnePlayerUrl = row.url || window.__TEXTAGE_URLS__?.[normalizeChartId(row.chart_id)] || "";
     setTextageLink(document.getElementById("textage1pLink"), textageOnePlayerUrl);
@@ -1203,21 +1699,6 @@ function renderChart() {
     chartUpdateShareLink(row, predPositions);
     document.getElementById("chartDetail").hidden = false;
     void chartLoadManualMemoState();
-    renderSimilarChartRows(row, rowsById);
-    document.querySelectorAll("[data-similar-pred-mode]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const mode = button.dataset.similarPredMode || "normal";
-        document.querySelectorAll("[data-similar-pred-mode]").forEach((tab) => {
-          const active = tab === button;
-          tab.classList.toggle("is-active", active);
-          tab.setAttribute("aria-selected", String(active));
-        });
-        renderSimilarChartRows(row, rowsById, mode);
-      });
-    });
-    if (typeof window.addEventListener === "function") {
-      window.addEventListener("resize", updateSimilarTableOverflowState, { passive: true });
-    }
     window.cpiAnalytics?.track("chart_view", {
       chart_id: chartId,
       level: row.original_level,
@@ -1238,24 +1719,31 @@ for (const platform of ["ac", "inf"]) {
       if (chartState.statusPlatform === platform) {
         void chartLoadStatusState();
         void chartLoadManualMemoState();
+        void chartLoadPersonalAnalysis();
       }
     });
   }
 }
 window.addEventListener("cpi:status-changed", event => {
-  if ((event.detail?.platform ?? "ac") === chartState.statusPlatform) void chartLoadStatusState();
+  if ((event.detail?.platform ?? "ac") === chartState.statusPlatform) {
+    void chartLoadStatusState();
+    void chartLoadPersonalAnalysis();
+  }
 });
 window.addEventListener("pageshow", chartLoadOptionMemoState);
 window.addEventListener("pageshow", chartLoadStatusState);
 window.addEventListener("pageshow", chartLoadManualMemoState);
+window.addEventListener("pageshow", chartLoadPersonalAnalysis);
 window.addEventListener("focus", chartLoadOptionMemoState);
 window.addEventListener("focus", chartLoadStatusState);
 window.addEventListener("focus", chartLoadManualMemoState);
+window.addEventListener("focus", chartLoadPersonalAnalysis);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     void chartLoadOptionMemoState();
     void chartLoadStatusState();
     void chartLoadManualMemoState();
+    void chartLoadPersonalAnalysis();
   }
 });
 document.addEventListener("DOMContentLoaded", renderChart);

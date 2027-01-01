@@ -199,7 +199,7 @@ function createPage(template, row) {
   const difficulty = difficultyLabels[difficultyName] ?? "";
   const predDescription = [
     `イージーPred ${formatPred(row.easy_pred_skill)}`,
-    `ノマゲPred ${formatPred(row.calibrated_pred_skill)}`,
+    `CLEAR Pred ${formatPred(row.calibrated_pred_skill)}`,
     `ハードPred ${formatPred(row.hard_pred_skill)}`,
   ].join(" / ");
   const bpm = formatBpm(row);
@@ -227,7 +227,7 @@ function createPage(template, row) {
   page = page.replace(/  <meta name="description"[^>]*>/, `  <meta name="description" content="${escapeHtml(description)}">`);
   page = replaceOnce(page, "  <!-- Google Analytics -->", `${metadata}\n  <!-- Google Analytics -->`, "OGP");
   page = replaceOnce(page, "<!-- CHART_MAIN_TITLE -->", escapeHtml(title), "chart heading title");
-  page = replaceOnce(page, "<!-- CHART_MAIN_DIFFICULTY -->", escapeHtml(difficultyName), "chart heading difficulty");
+  page = replaceOnce(page, "<!-- CHART_MAIN_DIFFICULTY -->", escapeHtml(difficulty ? "[" + difficulty + "]" : ""), "chart heading difficulty");
   page = replaceOnce(page, "<!-- CHART_MAIN_DIFFICULTY_CLASS -->", difficultyClasses[difficultyName] ?? "", "chart heading difficulty class");
   page = replaceOnce(page, "<!-- CHART_LEVEL_LINK -->", escapeHtml(row.original_level), "chart level link");
   page = replaceOnce(page, "<!-- CHART_MAIN_LEVEL -->", escapeHtml(row.original_level), "chart heading level");
@@ -238,6 +238,8 @@ function createPage(template, row) {
   page = page.replace('src="menu.js?', 'src="../menu.js?');
   page = page.replace('src="analytics.js?', 'src="../analytics.js?');
   page = page.replace('src="data.js?', 'src="../data.js?');
+  page = page.replace('src="feature-data.js?', 'src="../feature-data.js?');
+  page = page.replace('src="danilabo-data.js?', 'src="../danilabo-data.js?');
   page = page.replace('src="chart-similar-data.js?', 'src="../chart-similar-data.js?');
   page = page.replace('src="chart.js?', 'src="../chart.js?');
   page = page.replace('src="chart-options.js?', 'src="../chart-options.js?');
@@ -246,6 +248,7 @@ function createPage(template, row) {
   page = page.replace('src="platform-migration.js?', 'src="../platform-migration.js?');
   page = page.replace('src="status-toast.js?', 'src="../status-toast.js?');
   page = page.replace('src="update-history.js?', 'src="../update-history.js?');
+  page = page.replace('src="target-analysis.js?', 'src="../target-analysis.js?');
   page = page.replace('data-href="pred.html"', 'data-href="../pred.html"');
   page = page.replace('data-href="about.html"', 'data-href="../about.html"');
   page = page.replace('data-href="diagnosis.html"', 'data-href="../diagnosis.html"');

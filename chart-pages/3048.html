@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>OTOKOZAKA [A] | 推定難易度・譜面傾向 | CPI:Next</title>
-  <meta name="description" content="☆11 OTOKOZAKA [A]。イージーPred 11.55 / ノマゲPred 11.83 / ハードPred 12.19 / BPM 160 / Feature 単鍵ラッシュ">
+  <meta name="description" content="☆11 OTOKOZAKA [A]。イージーPred 11.55 / CLEAR Pred 11.83 / ハードPred 12.19 / BPM 160 / Feature 単鍵ラッシュ">
   <link rel="icon" type="image/jpeg" href="../site-icon.jpg">
   <link rel="apple-touch-icon" href="../site-icon.jpg">
   <meta property="og:image" content="https://cpi-next.com/site-icon.jpg">
@@ -20,27 +20,30 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="CPI:Next">
   <meta property="og:title" content="OTOKOZAKA [A] | 推定難易度・譜面傾向 | CPI:Next">
-  <meta property="og:description" content="☆11 OTOKOZAKA [A]。イージーPred 11.55 / ノマゲPred 11.83 / ハードPred 12.19 / BPM 160 / Feature 単鍵ラッシュ">
+  <meta property="og:description" content="☆11 OTOKOZAKA [A]。イージーPred 11.55 / CLEAR Pred 11.83 / ハードPred 12.19 / BPM 160 / Feature 単鍵ラッシュ">
   <meta property="og:url" content="https://cpi-next.com/chart-pages/3048.html">
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="OTOKOZAKA [A] | 推定難易度・譜面傾向 | CPI:Next">
-  <meta name="twitter:description" content="☆11 OTOKOZAKA [A]。イージーPred 11.55 / ノマゲPred 11.83 / ハードPred 12.19 / BPM 160 / Feature 単鍵ラッシュ">
+  <meta name="twitter:description" content="☆11 OTOKOZAKA [A]。イージーPred 11.55 / CLEAR Pred 11.83 / ハードPred 12.19 / BPM 160 / Feature 単鍵ラッシュ">
   <!-- Google Analytics -->
   <script defer src="../analytics.js?v=a9dd3e03cb28"></script>
-  <link rel="stylesheet" href="../styles.css?v=20261231-1">
+  <link rel="stylesheet" href="../styles.css?v=20261231-50">
   <link rel="stylesheet" href="../personal-platform.css?v=20261121-4">
   <link rel="stylesheet" href="../menu.css?v=20261216-1">
   <script defer src="../menu.js?v=cda2a54a8aef"></script>
   <script defer src="../data.js?v=692d64457532"></script>
+  <script defer src="../feature-data.js?v=ab2b4077b8b4"></script>
+  <script defer src="../danilabo-data.js?v=e5dab7c3791a"></script>
 
   <script defer src="../chart-similar-data.js?v=20261013-2"></script>
   <script defer src="../storage.js?v=4af4f3607bb4"></script>
   <script defer src="../chart-options.js?v=20261121-1"></script>
   <script defer src="../status-toast.js?v=20260908-1"></script>
   <script defer src="../update-history.js?v=20261002-1"></script>
+  <script defer src="../target-analysis.js?v=c58c90ab00ae"></script>
   <script defer src="../share-text.js?v=20261018-1"></script>
-  <script defer src="../chart.js?v=aa1748058cca"></script>
+  <script defer src="../chart.js?v=d5bd3bee2735"></script>
   <script defer src="../platform-migration.js?v=20261121-1"></script>
 </head>
 <body data-page="chart" data-static-chart-page="true" data-chart-id="3048">
@@ -66,105 +69,120 @@
             <button type="button" class="menu-item" data-page="diagnosis" data-href="../diagnosis.html">適正診断</button>
           </div>
         </div>
-        <h1 id="chartPageHeading" class="chart-page-heading"><span id="chartMainTitle">OTOKOZAKA</span> <span class="chart-page-heading__meta">[<span id="chartDifficulty" class="chart-detail__difficulty difficulty--another">ANOTHER</span> / <a id="chartLevel" class="chart-page-heading__level chart-page-heading__level-link chart-link numeric-value numeric-value--level" href="../difficulty/sp11.html">☆11</a>]</span></h1>
+        <span id="chartPageHeading" class="chart-page-heading">譜面詳細</span>
         <button id="chartPlatformBadge" class="chart-platform-badge" type="button" aria-label="現在の登録先：AC。INFINITASに切り替える" disabled>AC</button>
       </div>
     </header>
 
     <section class="view">
       <div class="panel chart-detail-panel">
-        <div class="chart-detail__topbar">
-          <a class="chart-back-link" href="../pred.html">一覧へ戻る</a>
-          <div class="chart-detail__topbar-actions">
-            <button id="chartManualMemoButton" class="chart-memo-button" type="button" aria-pressed="false" hidden>手動メモに登録</button>
-            <a id="chartShareButton" class="chart-share-button" href="#" target="_blank" rel="noopener noreferrer" hidden>Xで共有</a>
-          </div>
-        </div>
         <div id="chartDetail" class="chart-detail" hidden>
-          <div class="chart-detail__stats">
-            <div class="chart-detail__pred-block">
-              <div id="chartPredPosition" class="chart-pred-position" hidden>
-                <div class="chart-pred-position__rows">
-                  <div class="chart-pred-position__row" data-chart-pred-position-mode="easy">
-                    <div class="chart-pred-position__mode-label"><span>イージーPred</span><span id="chartPredPositionValueEasy" class="chart-pred-position__mode-value"></span><span id="chartPredPositionPercentileEasy" class="chart-pred-position__mode-note"></span></div>
-                    <div id="chartPredHistogramEasy" class="chart-pred-histogram" role="img"></div>
-                    <div id="chartPredHistogramAxisEasy" class="chart-pred-position__axis chart-pred-position__axis--histogram" aria-hidden="true"></div>
-                  </div>
-                  <div class="chart-pred-position__row" data-chart-pred-position-mode="normal">
-                    <div class="chart-pred-position__mode-label"><span>ノマゲPred</span><span id="chartPredPositionValueNormal" class="chart-pred-position__mode-value"></span><span id="chartPredPositionPercentileNormal" class="chart-pred-position__mode-note"></span></div>
-                    <div id="chartPredHistogramNormal" class="chart-pred-histogram" role="img"></div>
-                    <div id="chartPredHistogramAxisNormal" class="chart-pred-position__axis chart-pred-position__axis--histogram" aria-hidden="true"></div>
-                  </div>
-                  <div class="chart-pred-position__row" data-chart-pred-position-mode="hard">
-                    <div class="chart-pred-position__mode-label"><span>ハードPred</span><span id="chartPredPositionValueHard" class="chart-pred-position__mode-value"></span><span id="chartPredPositionPercentileHard" class="chart-pred-position__mode-note"></span></div>
-                    <div id="chartPredHistogramHard" class="chart-pred-histogram" role="img"></div>
-                    <div id="chartPredHistogramAxisHard" class="chart-pred-position__axis chart-pred-position__axis--histogram" aria-hidden="true"></div>
-                  </div>
+          <section class="chart-detail__hero" aria-labelledby="chartDetailTitle">
+            <div class="chart-detail__topbar">
+              <a class="chart-back-link" href="../pred.html">‹ 一覧へ戻る</a>
+              <div class="chart-detail__topbar-actions">
+                <button id="chartManualMemoButton" class="chart-memo-button" type="button" aria-pressed="false" hidden>手動メモに登録</button>
+                <a id="chartShareButton" class="chart-share-button" href="#" target="_blank" rel="noopener noreferrer" hidden>X共有</a>
+              </div>
+            </div>
+            <h1 id="chartDetailTitle" class="chart-detail__title">
+              <a id="chartLevel" class="chart-detail__level-link numeric-value numeric-value--level" href="../difficulty/sp11.html">☆11</a>
+              <span class="chart-detail__title-main">
+                <span id="chartMainTitle">OTOKOZAKA</span>&nbsp;
+                <a id="chartDifficulty" class="chart-detail__difficulty difficulty--another" href="#">[A]</a>
+              </span>
+            </h1>
+            <div class="chart-detail__hero-meta">
+              <div class="chart-detail__release-line" aria-label="バージョンとBPM">
+                <div class="chart-detail__release-item">
+                  <span id="chartOfficialVersion" class="chart-detail__official-version"></span>
                 </div>
+                <span class="chart-detail__overview-bpm">BPM <strong id="chartBpm"></strong></span>
+              </div>
+              <div class="chart-detail__overview-features">
+                <span class="chart-detail__overview-label chart-detail__label-group" tabindex="0" role="button" data-tooltip="同程度のPredの譜面と比較して目立つ特徴です。強まるほど+が増えていきます。">Feature <span class="chart-detail__info-mark" aria-hidden="true">ⓘ</span></span>
+                <div id="chartFeatures" class="chart-detail__value chart-detail__feature-value"></div>
+              </div>
+            </div>
+          </section>
 
-              </div>
+          <section class="chart-detail__controls" aria-label="クリア状況とオプションメモ">
+            <div class="chart-detail__control-card">
+              <label id="chartCurrentStatusLabel" for="chartCurrentStatus" class="chart-detail__label">現在Status (AC)</label>
+              <select id="chartCurrentStatus" class="chart-current-status" data-status="loading" disabled>
+                <option value="">読み込み中…</option>
+              </select>
+              <p id="chartCurrentStatusMessage" class="chart-option-message" role="status" hidden></p>
             </div>
-            <div class="chart-detail__line">
-              <div class="chart-detail__metric"><span class="chart-detail__label">BPM</span><span id="chartBpm" class="chart-detail__value"></span></div>
+            <div class="chart-detail__control-card">
+              <span id="chartOptionMemoLabel" class="chart-detail__label">オプションメモ</span>
+              <div id="chartOptionMemos" class="chart-option-chips" role="group" aria-labelledby="chartOptionMemoLabel"></div>
+              <p id="chartOptionMemoMessage" class="chart-option-message" role="status" hidden></p>
             </div>
-            <div class="chart-detail__line">
-              <div class="chart-detail__metric chart-detail__metric--feature"><span class="chart-detail__label-group" data-tooltip="同程度のPredの譜面と比較して目立つ特徴です。強まるほど+が増えていきます。" tabindex="0" role="button" aria-label="Featureの説明"><span class="chart-detail__label">Feature</span><span class="chart-detail__info-mark" aria-hidden="true">ⓘ</span></span><div id="chartFeatures" class="chart-detail__value chart-detail__feature-value"></div></div>
+          </section>
+
+          <section class="chart-detail__pred-card" aria-labelledby="chartPredTitle">
+            <div class="chart-detail__section-heading"><h2 id="chartPredTitle">推定難易度 Pred</h2><span>タップでゲージ切替</span></div>
+            <div id="chartPredChoices" class="chart-detail__pred-choices" role="group" aria-label="Predのゲージを選択"></div>
+          </section>
+
+          <section class="chart-detail__personal-card" aria-labelledby="chartPersonalTitle">
+            <div class="chart-detail__section-heading"><h2 id="chartPersonalTitle">自分にとっての難易度</h2><span id="chartPersonalModeLabel"></span></div>
+            <div id="chartPersonalGraph" class="chart-detail__personal-graph"></div>
+            <div id="chartPersonalUnavailable" class="chart-detail__personal-unavailable" role="status" aria-live="polite" hidden>
+              <p id="chartPersonalUnavailableMessage"></p>
+              <a id="chartPersonalRegisterLink" class="chart-detail__register-link" href="record.html">クリアランプを登録する</a>
             </div>
-            <div class="chart-detail__status-options-group">
-              <div class="chart-detail__line chart-detail__status-line">
-                <div class="chart-detail__metric chart-detail__metric--status">
-                  <label id="chartCurrentStatusLabel" for="chartCurrentStatus" class="chart-detail__label">現在Status (AC)</label>
-                  <select id="chartCurrentStatus" class="chart-current-status" data-status="loading" disabled>
-                    <option value="">読み込み中…</option>
-                  </select>
+          </section>
+
+          <section class="chart-detail__position-card" aria-labelledby="chartPositionTitle">
+            <div class="chart-detail__section-heading"><h2 id="chartPositionTitle">レベル別の難易度と段位の目安</h2></div>
+            <div id="chartPositionScroll" class="chart-position__scroll">
+              <div id="chartPositionLevelScroll" class="chart-position__graph-scroll" tabindex="0" aria-label="レベル別分布を左右にスクロール">
+                <div class="chart-position__axis-row chart-position__axis-row--level">
+                  <div class="chart-position__axis-spacer chart-position__axis-spacer--level-label">レベル別分布</div>
+                  <div id="chartPositionAxis" class="chart-position__axis"></div>
                 </div>
-                <p id="chartCurrentStatusMessage" class="chart-option-message" role="status" hidden></p>
-              </div>
-              <div class="chart-detail__line chart-detail__option-line">
-                <div class="chart-detail__metric chart-detail__metric--options">
-                  <span id="chartOptionMemoLabel" class="chart-detail__label">オプションメモ</span>
-                  <div id="chartOptionMemos" class="chart-option-chips" role="group" aria-labelledby="chartOptionMemoLabel"></div>
+                <div class="chart-position__plot-row">
+                  <div id="chartLevelAxis" class="chart-position__y-axis"></div>
+                  <div id="chartLevelScrollTrack" class="chart-position__vscroll" role="scrollbar" aria-orientation="vertical" aria-controls="chartLevelDistribution" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="0" aria-label="レベル別分布の縦スクロール">
+                    <span class="chart-position__vscroll-thumb"></span>
+                  </div>
+                  <div id="chartLevelDistribution" class="chart-position__viewport" tabindex="0" aria-label="☆8から☆12の難易度分布を上下にスクロール"></div>
                 </div>
-                <p id="chartOptionMemoMessage" class="chart-option-message" role="status" hidden></p>
+              </div>
+              <div class="chart-position__separator"></div>
+              <div class="chart-position__subheading"><span>段位Stage突破適正Pred</span><span id="chartStagePlatformChip" class="chart-position__platform-chip">AC</span></div>
+              <div id="chartPositionStageScroll" class="chart-position__graph-scroll" tabindex="0" aria-label="段位の目安を左右にスクロール">
+                <div class="chart-position__plot-row">
+                  <div id="chartStageAxis" class="chart-position__y-axis chart-position__y-axis--stages"></div>
+                  <div id="chartStageScrollTrack" class="chart-position__vscroll chart-position__vscroll--stages" role="scrollbar" aria-orientation="vertical" aria-controls="chartStageDistribution" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="0" aria-label="段位の目安の縦スクロール">
+                    <span class="chart-position__vscroll-thumb"></span>
+                  </div>
+                  <div id="chartStageDistribution" class="chart-position__viewport chart-position__viewport--stages" tabindex="0" aria-label="段位ごとのStage突破適正Predを上下にスクロール"></div>
+                </div>
               </div>
             </div>
+            <div class="chart-position__legend" aria-label="段位譜面の凡例">
+              <span><i class="chart-position__legend-dot" aria-hidden="true"></i>1〜3曲目</span>
+              <span><i class="chart-position__legend-dot chart-position__legend-dot--final" aria-hidden="true"></i>FINAL</span>
+            </div>
+          </section>
+
+          <div class="chart-detail__links">
+            <a id="chartSimilarSearchLink" class="chart-detail__link-card chart-similar-search-card" href="../similar.html?chart=3048&amp;platform=ac">
+              <span class="chart-similar-search-card__icon" aria-hidden="true"></span>
+              <span class="chart-similar-search-card__text">特徴が似た<br>譜面を検索</span>
+            </a>
+            <section id="chartTextageSection" class="chart-detail__link-card chart-detail__textage" aria-labelledby="textageTitle">
+              <h3 id="textageTitle">Textageで譜面を見る</h3>
+              <div class="chart-detail__textage-links">
+                <a id="textage1pLink" class="textage-button" data-textage-side="1p" aria-disabled="true" target="_blank" rel="noopener noreferrer">1P</a>
+                <a id="textage2pLink" class="textage-button" data-textage-side="2p" aria-disabled="true" target="_blank" rel="noopener noreferrer">2P</a>
+              </div>
+              <p class="chart-detail__textage-note">外部サイトへ移動します</p>
+            </section>
           </div>
-          <section id="similarChartsSection" class="chart-detail__similar" aria-labelledby="similarChartsTitle" hidden>
-            <h3 id="similarChartsTitle" class="chart-detail__section-title">難易度・傾向の近い譜面</h3>
-            <div class="chart-detail__pred-tabs" role="tablist" aria-label="類似譜面のPred種類"><button type="button" class="chart-detail__pred-tab is-active" data-similar-pred-mode="normal" role="tab" aria-selected="true">ノマゲPred</button><button type="button" class="chart-detail__pred-tab" data-similar-pred-mode="easy" role="tab" aria-selected="false">イージーPred</button><button type="button" class="chart-detail__pred-tab" data-similar-pred-mode="hard" role="tab" aria-selected="false">ハードPred</button></div>
-            <div id="similarChartsShell" class="table-shell">
-              <table>
-                <colgroup>
-                  <col class="col-orig">
-                  <col class="col-title">
-                  <col class="col-pred">
-                  <col class="col-bpm">
-                  <col class="col-features">
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th>Level</th>
-                    <th>Title</th>
-                    <th id="similarChartsPredHeader">ノマゲPred</th>
-                    <th>BPM</th>
-                    <th>Feature</th>
-                  </tr>
-                </thead>
-                <tbody id="similarChartsBody"></tbody>
-              </table>
-            </div>
-          </section>
-          <p id="chartSimilarSearchLink" class="chart-detail__similar-search">
-            <a class="chart-similar-link" href="../similar.html?chart=3048&amp;platform=ac">この譜面と似た譜面を探す</a>
-          </p>
-          <section class="chart-detail__textage" aria-labelledby="textageTitle">
-            <h3 id="textageTitle" class="chart-detail__section-title">譜面サイトTextage</h3>
-            <div class="chart-detail__textage-links">
-              <a id="textage1pLink" class="textage-button" data-textage-side="1p" aria-disabled="true" target="_blank" rel="noopener noreferrer">1P</a>
-              <a id="textage2pLink" class="textage-button" data-textage-side="2p" aria-disabled="true" target="_blank" rel="noopener noreferrer">2P</a>
-              <span class="textage-note">(外部サイトへ移動します)</span>
-            </div>
-          </section>
         </div>
         <p id="chartError" class="chart-detail__error" hidden></p>
       </div>
