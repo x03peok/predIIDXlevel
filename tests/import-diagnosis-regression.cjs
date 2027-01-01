@@ -39,7 +39,7 @@ test("official CSV lookup follows current data without rebuilding the static ali
     assert.deepEqual(recordGetImportChartIds('Same', '10th style', 'ANOTHER'), ['3']);
     assert.deepEqual(recordGetImportChartIds('Same', 'ZINRAI', 'ANOTHER'), ['4']);
     assert.deepEqual(recordGetImportChartIds('Same', 'unknown', 'ANOTHER'), []);
-    assert.deepEqual(recordGetImportChartIds('Same', 'unknown', 'HYPER'), ['5']);
+    assert.deepEqual(recordGetImportChartIds('Same', 'unknown', 'HYPER'), []);
     assert.deepEqual(recordGetImportChartIds('Removed', '', 'ANOTHER'), []);
     rows.push(fixture('6', 'Later Chart', 'Later Official', 'NEXT'));
     recordImportIndex = recordBuildImportIndex(rows, legacy);
@@ -74,6 +74,7 @@ test("every official title resolves and recent charts import across all difficul
 test("separate AC imports distinguish BISTROVER Zenith from RESIDENT ZEИITH CSV aliases", () => {
   vm.runInContext(`
     recordEntityDecoder = document.createElement('textarea');
+    assert.notEqual(recordNormalizeImportText('Take Me Higher'), recordNormalizeImportText('take me higher'));
     const rows = recordLoadRows('ac').filter(row => ['4747', '4748', '4750', '4751'].includes(row.chartId));
     assert.equal(rows.find(row => row.chartId === '4750').officialTitleAc, 'ZENITH');
     assert.equal(rows.find(row => row.chartId === '4751').officialTitleAc, 'ZENITH');
@@ -81,7 +82,7 @@ test("separate AC imports distinguish BISTROVER Zenith from RESIDENT ZEИITH CSV
     recordImportIndex = recordBuildImportIndex(rows, null);
     const hyperCsv = [
       'バージョン,タイトル,HYPER クリアタイプ,HYPER 難易度',
-      'BISTROVER,ZENITH,HARD,9',
+      'BISTROVER,Zenith,HARD,9',
       'RESIDENT,ZENITH,EASY,9',
     ].join('\\n');
     const hyperResult = recordParseOfficialCsv(hyperCsv, 'ac');
@@ -90,13 +91,40 @@ test("separate AC imports distinguish BISTROVER Zenith from RESIDENT ZEИITH CSV
 
     const anotherCsv = [
       'バージョン,タイトル,ANOTHER クリアタイプ,ANOTHER 難易度',
-      'BISTROVER,ZENITH,CLEAR,11',
+      'BISTROVER,Zenith,CLEAR,11',
       'RESIDENT,ZENITH,EASY,11',
     ].join('\\n');
     const anotherResult = recordParseOfficialCsv(anotherCsv, 'ac');
     assert.deepEqual([...anotherResult.updates], [['4747', 'clear'], ['4750', 'easy']]);
     assert.equal(anotherResult.unmatched, 0);
   `, createContext(["data.js", "record.js"]));
+});
+
+test("AC CSV versions do not merge Take Me Higher charts and keep Shooting Star editions distinct", () => {
+  vm.runInContext(`
+    recordEntityDecoder = document.createElement('textarea');
+    const rows = recordLoadRows('ac').filter(row => ['4116', '3735', '3738'].includes(row.chartId));
+    recordState.rowsByChartId = new Map(rows.map(row => [row.chartId, row]));
+    recordImportIndex = recordBuildImportIndex(rows, null);
+
+    const takeMeHigherCsv = [
+      'バージョン,タイトル,ANOTHER クリアタイプ,ANOTHER 難易度',
+      'HEROIC VERSE,take me higher,HARD,10',
+      'RESORT ANTHEM,Take Me Higher,CLEAR,10',
+    ].join('\\n');
+    const takeMeHigherResult = recordParseOfficialCsv(takeMeHigherCsv, 'ac');
+    assert.deepEqual([...takeMeHigherResult.updates], [['4116', 'hard']]);
+    assert.equal(takeMeHigherResult.unmatched, 1);
+
+    const shootingStarCsv = [
+      'バージョン,タイトル,ANOTHER クリアタイプ,ANOTHER 難易度',
+      '10th style,SHOOTING STAR,CLEAR,9',
+      'Sparkle Shower,Shooting Star,HARD,10',
+    ].join('\\n');
+    const shootingStarResult = recordParseOfficialCsv(shootingStarCsv, 'ac');
+    assert.deepEqual([...shootingStarResult.updates], [['3735', 'clear'], ['3738', 'hard']]);
+    assert.equal(shootingStarResult.unmatched, 0);
+  `, createContext(["data.js", "record-import-index.js", "record.js"]));
 });
 
 test("INF bulk changes protect played, unset, overlapping and absent charts", () => {
@@ -153,7 +181,7 @@ test("AC and INFINITAS import NO PLAY without changing absent charts", () => {
       ].map((line, index) => platform === 'inf' && index > 0 ? line + ',' : line).join('\\n');
       const result = recordParseOfficialCsv(csv, platform);
       assert.deepEqual([...result.updates], [['1', 'clear'], ['2', 'no-play']]);
-      assert.deepEqual([...result.presentIds].sort(), platform === 'ac' ? ['1','2','4','5','6','8'] : ['1','2','4','5','6']);
+      assert.deepEqual([...result.presentIds].sort(), platform === 'ac' ? ['1','2','4','8'] : ['1','2','4']);
       const oldIds = new Set(['1', '3', '999']);
       assert.deepEqual(recordGetMissingPreviousCsvRows(rows, oldIds, result.presentIds).map(row => row.chartId), ['3']);
       assert.throws(() => recordParseOfficialCsv(csv, platform === 'ac' ? 'inf' : 'ac'));

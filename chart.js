@@ -860,9 +860,9 @@ function chartRenderPersonalGraph() {
 function chartUpdateOfficialVersion(row, rows = chartState.predRows ?? [], platform = chartState.statusPlatform) {
   const label = document.getElementById("chartOfficialVersion");
   if (!label) return;
-  const title = String(row?.title ?? "").trim().toLocaleLowerCase();
+  const title = String(row?.title ?? "").trim().normalize("NFKC");
   const versions = [...new Set(rows
-    .filter(item => String(item.title ?? "").trim().toLocaleLowerCase() === title && chartSupportsPlatform(platform, item))
+    .filter(item => String(item.title ?? "").trim().normalize("NFKC") === title && chartSupportsPlatform(platform, item))
     .map(item => String(item.officialVersion ?? "").trim())
     .filter(Boolean))];
   if (!versions.length && String(row?.officialVersion ?? "").trim()) versions.push(String(row.officialVersion).trim());

@@ -136,8 +136,10 @@ function recordNormalizeImportText(value) {
     .replace(/\u3000/g, " ")
     .replace(/[‐‑‒–—―]/g, "-")
     .replace(/[〜～]/g, "~")
-    .replace(/\s+/g, "")
-    .toUpperCase();
+    .replace(/\s+/g, "");
+}
+function recordNormalizeImportVersion(value) {
+  return recordNormalizeImportText(value).toUpperCase();
 }
 function recordBuildImportIndex(rows, aliases = window.__RECORD_IMPORT_INDEX__) {
   const separator = String.fromCharCode(0);
@@ -156,7 +158,7 @@ function recordBuildImportIndex(rows, aliases = window.__RECORD_IMPORT_INDEX__) 
     titleDifficulties.get(plainKey).add(String(chartId));
   }
   for (const row of rows) {
-    const version = recordNormalizeImportText(row.officialVersion);
+    const version = recordNormalizeImportVersion(row.officialVersion);
     for (const title of new Set([row.officialTitle, row.officialTitleAc, row.officialTitleInf, row.title])) {
       const titleKey = recordNormalizeImportText(title);
       add(titleKey, version, row.difficulty, row.chartId);
@@ -171,7 +173,7 @@ function recordBuildImportIndex(rows, aliases = window.__RECORD_IMPORT_INDEX__) 
   for (const [key, values] of Object.entries(aliases?.plain ?? {})) {
     const [title, difficulty] = key.split(separator);
     for (const id of Array.isArray(values) ? values : [values]) {
-      add(title, recordNormalizeImportText(byId.get(String(id))?.officialVersion), difficulty, id);
+      add(title, recordNormalizeImportVersion(byId.get(String(id))?.officialVersion), difficulty, id);
     }
   }
   for (const [key, values] of Object.entries(aliases?.versioned ?? {})) {
@@ -184,8 +186,8 @@ function recordBuildImportIndex(rows, aliases = window.__RECORD_IMPORT_INDEX__) 
   const versioned = Object.create(null);
   for (const [key, ids] of entries) {
     const [title, , difficulty] = key.split(separator);
-    if (collisionTitles.has(title)) versioned[key] = [...ids];
-    else plain[[title, difficulty].join(separator)] = [...ids];
+    versioned[key] = [...ids];
+    if (!collisionTitles.has(title)) plain[[title, difficulty].join(separator)] = [...ids];
   }
   return { collisionTitles, plain, versioned, quotedTitleFallback };
 }
@@ -194,16 +196,14 @@ function recordGetImportChartIds(title, version, difficulty, { includeAmbiguous 
   if (!recordImportIndex) return [];
   const titleKey = recordNormalizeImportText(title);
   const difficultyKey = String(difficulty ?? "").trim().toUpperCase();
-  const versionKey = recordNormalizeImportText(version);
+  const versionKey = recordNormalizeImportVersion(version);
   const separator = String.fromCharCode(0);
-  const isCollision = recordImportIndex.collisionTitles.has(titleKey);
-  const key = isCollision ? [titleKey, versionKey, difficultyKey].join(separator) : [titleKey, difficultyKey].join(separator);
-  const source = isCollision ? recordImportIndex.versioned : recordImportIndex.plain;
-  const values = source?.[key];
-  if (Array.isArray(values)) return values;
-  if (values) return [values];
-  if (!isCollision) {
-    // Try the quote-only variant after the regular lookup, with the CSV version required.
+  if (versionKey) {
+    const exactKey = [titleKey, versionKey, difficultyKey].join(separator);
+    const exactValues = recordImportIndex.versioned?.[exactKey];
+    if (Array.isArray(exactValues)) return exactValues;
+    if (exactValues) return [exactValues];
+
     const fallbackKey = [titleKey.replaceAll('"', ""), versionKey, difficultyKey].join(separator);
     const candidates = recordImportIndex.quotedTitleFallback?.get(fallbackKey);
     if (!candidates) return [];
@@ -212,13 +212,15 @@ function recordGetImportChartIds(title, version, difficulty, { includeAmbiguous 
     return csvLevel > 0 && csvLevel !== level ? [] : [id];
   }
 
-  // A title can be marked as colliding only because another difficulty uses it.
-  // Fall back to the unique title+difficulty match, but keep same-difficulty
-  // collisions (for example Shooting Star [A]) unresolved.
+  const exactKey = [titleKey, difficultyKey].join(separator);
+  const exactValues = recordImportIndex.plain?.[exactKey];
+  if (Array.isArray(exactValues)) return exactValues;
+  if (exactValues) return [exactValues];
+
   const fallbackIds = new Set();
   for (const [versionedKey, chartIds] of Object.entries(recordImportIndex.versioned ?? {})) {
     const [candidateTitle, , candidateDifficulty] = versionedKey.split(separator);
-    if (candidateTitle !== titleKey || candidateDifficulty !== difficultyKey) {
+    if (candidateTitle.toUpperCase() !== titleKey.toUpperCase() || candidateDifficulty !== difficultyKey) {
       continue;
     }
     for (const chartId of Array.isArray(chartIds) ? chartIds : [chartIds]) {
@@ -407,8 +409,9 @@ function recordParseOfficialCsv(text, platform) {
       const csvLevel = Number(get(cells, difficulty + " 難易度"));
       if (status === null && !(csvLevel > 0)) continue;
       const countAsUnmatched = platform !== "inf" && Number.isFinite(csvLevel) && csvLevel >= recordImportMinimumLevel;
-      const chartIds = recordGetImportChartIds(title, version, difficulty, { csvLevel });
-      for (const id of chartIds.length ? chartIds : recordGetImportChartIds(title, version, difficulty, { includeAmbiguous: true, csvLevel })) {
+      const lookupOptions = { csvLevel };
+      const chartIds = recordGetImportChartIds(title, version, difficulty, lookupOptions);
+      for (const id of chartIds.length ? chartIds : recordGetImportChartIds(title, version, difficulty, { ...lookupOptions, includeAmbiguous: true })) {
         presentIds.add(id);
       }
       if (status === null) continue;

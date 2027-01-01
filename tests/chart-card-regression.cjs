@@ -2,8 +2,10 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const { test } = require("node:test");
 const { loadRows, readChartPlatforms } = require("../generate_chart_pages.js");
+const { readCsv } = require("../import_dataset.js");
 const root = path.resolve(__dirname, "..");
 const chartScript = fs.readFileSync(path.join(root, "chart.js"), "utf8");
 const chartTemplate = fs.readFileSync(path.join(root, "chart.html"), "utf8");
@@ -164,6 +166,21 @@ test("personal difficulty graph explains unavailable data and links to lamp regi
   assert.match(chartScript, /fill="' \+ gaugeColor \+ '" text-anchor="middle"[\s\S]*?あなたの適正範囲/);
   assert.match(chartScript, /chartUpdateOfficialVersion\(row, rows, chartState\.statusPlatform\)/);
   assert.match(chartScript, /new Set\(rows/);
+});
+
+test("Take Me Higher title casing keeps the two songs' version labels separate", () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, "data.js"), "utf8"), context);
+  const rows = new Map(readCsv(context.window.__CSV_BUNDLE__).map(row => [row.chart_id, row]));
+  assert.equal(rows.get("4116")?.title, "take me higher");
+  assert.equal(rows.get("4116")?.official_version, "HEROIC VERSE");
+  assert.equal(rows.get("6663")?.title, "Take Me Higher");
+  assert.equal(rows.get("6663")?.official_version, "Resort Anthem");
+  const start = chartScript.indexOf("function chartUpdateOfficialVersion(");
+  const end = chartScript.indexOf("\nfunction ", start + 1);
+  const versionUpdater = chartScript.slice(start, end);
+  assert.match(versionUpdater, /normalize\("NFKC"\)/);
+  assert.doesNotMatch(versionUpdater, /toLocaleLowerCase/);
 });
 
 test("generated chart pages retain the new structure and relative local data paths", () => {
