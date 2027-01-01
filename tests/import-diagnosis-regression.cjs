@@ -71,6 +71,34 @@ test("every official title resolves and recent charts import across all difficul
   `, createContext(["data.js", "record-import-index.js", "record.js"]));
 });
 
+test("separate AC imports distinguish BISTROVER Zenith from RESIDENT ZEИITH CSV aliases", () => {
+  vm.runInContext(`
+    recordEntityDecoder = document.createElement('textarea');
+    const rows = recordLoadRows('ac').filter(row => ['4747', '4748', '4750', '4751'].includes(row.chartId));
+    assert.equal(rows.find(row => row.chartId === '4750').officialTitleAc, 'ZENITH');
+    assert.equal(rows.find(row => row.chartId === '4751').officialTitleAc, 'ZENITH');
+    recordState.rowsByChartId = new Map(rows.map(row => [row.chartId, row]));
+    recordImportIndex = recordBuildImportIndex(rows, null);
+    const hyperCsv = [
+      'バージョン,タイトル,HYPER クリアタイプ,HYPER 難易度',
+      'BISTROVER,ZENITH,HARD,9',
+      'RESIDENT,ZENITH,EASY,9',
+    ].join('\\n');
+    const hyperResult = recordParseOfficialCsv(hyperCsv, 'ac');
+    assert.deepEqual([...hyperResult.updates], [['4748', 'hard'], ['4751', 'easy']]);
+    assert.equal(hyperResult.unmatched, 0);
+
+    const anotherCsv = [
+      'バージョン,タイトル,ANOTHER クリアタイプ,ANOTHER 難易度',
+      'BISTROVER,ZENITH,CLEAR,11',
+      'RESIDENT,ZENITH,EASY,11',
+    ].join('\\n');
+    const anotherResult = recordParseOfficialCsv(anotherCsv, 'ac');
+    assert.deepEqual([...anotherResult.updates], [['4747', 'clear'], ['4750', 'easy']]);
+    assert.equal(anotherResult.unmatched, 0);
+  `, createContext(["data.js", "record.js"]));
+});
+
 test("INF bulk changes protect played, unset, overlapping and absent charts", () => {
   vm.runInContext(`
     const packs = [
