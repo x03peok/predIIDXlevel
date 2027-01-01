@@ -103,9 +103,9 @@ const csv = bundle.window.__CSV_BUNDLE__.trimEnd() + "\n"
       assert.deepEqual(await page.locator("[data-chart-pred-choice] > strong").allTextContents(), expectedValues);
       assert(!(await page.locator("[data-chart-pred-choice] > strong").allTextContents()).includes("0.00"));
       const shareText = await page.locator('#chartShareButton').evaluate(link => new URL(link.href).searchParams.get('text'));
-      for (const label of ["イージーPred", "ノマゲPred", "ハードPred"]) assert(shareText.includes(label + ": "));
+      for (const label of ["イージーPred", "CLEAR Pred", "ハードPred"]) assert(shareText.includes(label + ": "));
       assert(!shareText.includes("undefined") && !shareText.includes("NaN"));
-      assert(shareText.includes("ノマゲPred: —"));
+      assert(shareText.includes("CLEAR Pred: —"));
     }
     assert.deepEqual(errors, []);
     console.log("PASS: missing/partial Pred metadata, filtering, lamp writes, daily manual selection, calculation exclusion and chart placeholders.");
