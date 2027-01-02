@@ -28,7 +28,7 @@
   <!-- Google Analytics -->
   <script defer src="analytics.js?v=a9dd3e03cb28"></script>
   <link rel="stylesheet" href="styles.css?v=20261122-1">
-  <link rel="stylesheet" href="mypage.css?v=20261207-6">
+  <link rel="stylesheet" href="mypage.css?v=20270102-1">
   <link rel="stylesheet" href="data-contribution.css?v=20261126-3">
   <link rel="stylesheet" href="menu.css?v=20261216-1">
   <link rel="stylesheet" href="page-loading.css?v=20261018-1">
@@ -46,7 +46,7 @@
   <script defer src="growth-achievements.js?v=20261207-2"></script>
   <script defer src="target-analysis.js?v=c58c90ab00ae"></script>
   <script defer src="share-text.js?v=20261018-1"></script>
-  <script defer src="mypage.js?v=014e7d500e63"></script>
+  <script defer src="mypage.js?v=2d4d1d1b9a82"></script>
   <script defer src="platform-migration.js?v=20261121-1"></script>
   <script defer src="data-contribution-config.js?v=20261125-1"></script>
   <script defer src="data-contribution.js?v=64407ba066c8"></script>
@@ -307,5 +307,29 @@
     </section>
   </main>
   <button id="mypageScrollTopButton" class="scroll-top-button" type="button" aria-label="ページ上部へ戻る" hidden>↑</button>
+  <dialog id="mypageHistoryImageDialog" class="mypage-history-image-dialog" aria-labelledby="mypageHistoryImageDialogTitle">
+    <div class="mypage-history-image-dialog__header">
+      <h2 id="mypageHistoryImageDialogTitle">更新履歴を画像で共有</h2>
+      <button id="mypageHistoryImageDialogClose" class="mypage-history-image-dialog__close" type="button" aria-label="閉じる">×</button>
+    </div>
+    <div class="mypage-history-image-dialog__body">
+      <p id="mypageHistoryImageDialogStatus" class="mypage-history-image-dialog__status" role="status" aria-live="polite">画像を作成します。</p>
+      <div id="mypageHistoryImagePreviewFrame" class="mypage-history-image-dialog__preview-frame" hidden>
+        <img id="mypageHistoryImagePreview" class="mypage-history-image-dialog__preview" alt="" hidden>
+      </div>
+      <div id="mypageHistoryImagePager" class="mypage-history-image-dialog__pager" aria-label="画像ページ" hidden>
+        <button id="mypageHistoryImagePrevious" class="mypage-history-image-dialog__page-button" type="button" disabled>前へ</button>
+        <span id="mypageHistoryImagePageLabel" class="mypage-history-image-dialog__page-label" aria-live="polite">画像 1 / 1</span>
+        <button id="mypageHistoryImageNext" class="mypage-history-image-dialog__page-button" type="button" disabled>次へ</button>
+      </div>
+      <div id="mypageHistoryImageDialogActions" class="mypage-history-image-dialog__actions" hidden>
+        <button id="mypageHistoryImageNativeShare" class="mypage-history-image-dialog__action mypage-history-image-dialog__action--primary" type="button" hidden>端末で共有</button>
+        <button id="mypageHistoryImageCopy" class="mypage-history-image-dialog__action" type="button" hidden>画像をコピー</button>
+        <a id="mypageHistoryImageDownload" class="mypage-history-image-dialog__action" href="#" download>画像を保存</a>
+        <a id="mypageHistoryImageXPost" class="mypage-history-image-dialog__action mypage-history-image-dialog__action--x" href="#" target="_blank" rel="noopener noreferrer">X投稿を開く</a>
+      </div>
+      <p id="mypageHistoryImageDialogHint" class="mypage-history-image-dialog__hint" hidden>画像を保存またはコピーしてから、Xの投稿画面に添付できます。</p>
+    </div>
+  </dialog>
 </body>
 </html>

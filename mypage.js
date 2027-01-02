@@ -73,6 +73,31 @@ const mypageStoredStatusValues = new Set([...mypageStatusValues, "failed"]);
 const mypageRecommendationPageSize = 3;
 const mypageUpdateTargetPreviewCount = 5;
 const mypageHistoryPageSize = 10;
+const mypageHistoryImageOutputWidth = 720;
+const mypageHistoryImageRenderScale = 2;
+const mypageHistoryImageWidth = mypageHistoryImageOutputWidth / mypageHistoryImageRenderScale;
+const mypageHistoryImagePageSize = 10;
+const mypageHistoryImageRendererUrls = Object.freeze([
+  "https://cdnjs.cloudflare.com/ajax/libs/html2canvas-next/1.8.0/html2canvas.min.js",
+  "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+]);
+let mypageHistoryImageRendererPromise = null;
+const mypageHistoryImageShareState = {
+  blob: null,
+  file: null,
+  objectUrl: "",
+  fileName: "",
+  shareText: "",
+  details: null,
+  dateKey: "",
+  dateLabel: "",
+  events: [],
+  bestClearUpdateEvent: null,
+  xShareHref: "",
+  pageIndex: 0,
+  pageCount: 0,
+  isRendering: false,
+};
 const mypageUpdateTargetByStatus = Object.freeze({
   failed: { mode: "easy", label: "EASY" },
   assisted: { mode: "easy", label: "EASY" },
@@ -2071,16 +2096,15 @@ function mypageRenderUpdateHistoryDay(
   shareButton.className = "mypage-share__button mypage-history__share-button";
   shareButton.textContent = "Xで共有";
   const historyShareUrl = mypageBuildHistoryShareUrl(dateKey, events, bestClearUpdateEvent, growthCards);
+  const historyShareText = mypageBuildUpdateHistoryShareText(
+    dateLabel,
+    events,
+    bestClearUpdateEvent,
+    historyShareUrl,
+    growthCards,
+  );
   shareButton.href = "https://x.com/intent/tweet?"
-    + new URLSearchParams({
-      text: mypageBuildUpdateHistoryShareText(
-        dateLabel,
-        events,
-        bestClearUpdateEvent,
-        historyShareUrl,
-        growthCards,
-      ),
-    }).toString();
+    + new URLSearchParams({ text: historyShareText }).toString();
   shareButton.target = "_blank";
   shareButton.rel = "noopener noreferrer";
   shareButton.setAttribute("aria-label", dateLabel + "の更新履歴をXで共有");
@@ -2088,7 +2112,32 @@ function mypageRenderUpdateHistoryDay(
 
   const shareArea = document.createElement("div");
   shareArea.className = "mypage-history__share";
-  shareArea.append(shareButton);
+
+  const imageShareButton = document.createElement("button");
+  imageShareButton.type = "button";
+  imageShareButton.className = "mypage-share__button mypage-history__share-button mypage-history__image-share-button";
+  imageShareButton.textContent = "画像で共有";
+  imageShareButton.setAttribute("aria-label", dateLabel + "の更新履歴を画像で共有");
+  imageShareButton.setAttribute("aria-haspopup", "dialog");
+  imageShareButton.setAttribute("aria-controls", "mypageHistoryImageDialog");
+  imageShareButton.addEventListener("click", async () => {
+    if (imageShareButton.disabled) return;
+    imageShareButton.disabled = true;
+    try {
+      await mypageOpenHistoryImageDialog({
+        details,
+        dateKey,
+        dateLabel,
+        events,
+        bestClearUpdateEvent,
+        xShareHref: shareButton.href,
+        shareText: historyShareText,
+      });
+    } finally {
+      imageShareButton.disabled = false;
+    }
+  });
+  shareArea.append(shareButton, imageShareButton);
 
   const list = document.createElement("div");
   list.className = "mypage-history__day-events";
@@ -2120,6 +2169,352 @@ function mypageRenderUpdateHistoryDay(
   details.append(...children);
   return details;
 }
+
+function mypageLoadHistoryImageRenderer() {
+  if (typeof window.html2canvas === "function") {
+    return Promise.resolve(window.html2canvas);
+  }
+  if (mypageHistoryImageRendererPromise) return mypageHistoryImageRendererPromise;
+
+  mypageHistoryImageRendererPromise = (async () => {
+    for (const rendererUrl of mypageHistoryImageRendererUrls) {
+      try {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = rendererUrl;
+          script.crossOrigin = "anonymous";
+          script.referrerPolicy = "no-referrer";
+          script.onload = () => {
+            if (typeof window.html2canvas === "function") resolve();
+            else reject(new Error("画像描画ライブラリを読み込めませんでした。"));
+          };
+          script.onerror = () => reject(new Error("画像描画ライブラリを読み込めませんでした。"));
+          document.head.append(script);
+        });
+        return window.html2canvas;
+      } catch (_error) {
+        continue;
+      }
+    }
+    throw new Error("画像描画ライブラリを読み込めませんでした。");
+  })().catch((error) => {
+    mypageHistoryImageRendererPromise = null;
+    throw error;
+  });
+  return mypageHistoryImageRendererPromise;
+}
+
+function mypageCreateCaptureBrand(platform) {
+  const brand = document.createElement("div");
+  brand.className = "mypage-history-image-capture__brand";
+  const logoGroup = document.createElement("div");
+  logoGroup.className = "mypage-history-image-capture__logo-group";
+  const logoImage = document.createElement("img");
+  logoImage.className = "mypage-history-image-capture__logo-image";
+  logoImage.src = "site-icon.jpg?v=20260904-2";
+  logoImage.alt = "";
+  logoImage.width = 36;
+  logoImage.height = 36;
+  const logo = document.createElement("span");
+  logo.className = "mypage-history-image-capture__logo";
+  logo.textContent = "CPI:Next";
+  logoGroup.append(logoImage, logo);
+  const platformLabel = document.createElement("span");
+  platformLabel.className = "mypage-history-image-capture__platform";
+  platformLabel.textContent = platform === "inf" ? "INFINITAS" : "AC";
+  brand.append(logoGroup, platformLabel);
+  return brand;
+}
+
+async function mypageCreateHistoryImageBlob({
+  details,
+  dateLabel,
+  pageEvents,
+  pageIndex,
+  pageCount,
+  totalEvents,
+  bestClearUpdateEvent,
+}) {
+  const renderHtml = await mypageLoadHistoryImageRenderer();
+  const platform = mypagePlatform?.platform === "inf" ? "inf" : "ac";
+  const captureRoot = document.createElement("div");
+  captureRoot.className = "mypage-history-image-capture mypage-history-panel";
+  captureRoot.dataset.platform = platform;
+  captureRoot.style.width = mypageHistoryImageWidth + "px";
+  captureRoot.id = "mypageHistoryImageCapture";
+  if (mypageElements.historyPanel?.classList.contains("is-achievements-hidden")) {
+    captureRoot.classList.add("is-achievements-hidden");
+  }
+  captureRoot.append(mypageCreateCaptureBrand(platform));
+
+  const imageDay = details.cloneNode(true);
+  imageDay.open = true;
+  imageDay.classList.add("mypage-history__day--capture");
+  const captureDate = imageDay.querySelector(".mypage-history__day-date");
+  if (captureDate) captureDate.textContent = dateLabel + "の更新";
+  imageDay.querySelectorAll("details").forEach((item) => { item.open = true; });
+  const eventList = imageDay.querySelector(".mypage-history__day-events");
+  if (eventList) {
+    const pageStart = pageIndex * mypageHistoryImagePageSize;
+    const pageEnd = Math.min(totalEvents, pageStart + pageEvents.length);
+    const pageLabel = document.createElement("p");
+    pageLabel.className = "mypage-history-image-capture__page-label";
+    pageLabel.textContent = totalEvents
+      ? "更新 " + (pageStart + 1).toLocaleString("ja-JP") + "–" + pageEnd.toLocaleString("ja-JP")
+        + " / " + totalEvents.toLocaleString("ja-JP") + "件"
+      : "更新なし";
+    imageDay.insertBefore(pageLabel, eventList);
+    eventList.replaceChildren(...pageEvents.map((event) => (
+      mypageRenderUpdateHistoryEvent(event, event === bestClearUpdateEvent)
+    )));
+  }
+  imageDay.querySelectorAll(".mypage-history__share, .mypage-history__more, button").forEach((control) => control.remove());
+  captureRoot.append(imageDay);
+  document.body.append(captureRoot);
+
+  try {
+    if (document.fonts?.ready) {
+      try { await document.fonts.ready; } catch (_error) { /* Use the available fallback font. */ }
+    }
+    await Promise.all([...captureRoot.querySelectorAll("img")].map((image) => (
+      image.decode?.().catch(() => {}) ?? Promise.resolve()
+    )));
+    const canvas = await renderHtml(captureRoot, {
+      backgroundColor: "#f1f5f9",
+      logging: false,
+      scale: mypageHistoryImageRenderScale,
+      useCORS: true,
+      onclone(clonedDocument) {
+        const clonedRoot = clonedDocument.getElementById("mypageHistoryImageCapture");
+        if (!clonedRoot) return;
+        clonedRoot.style.visibility = "visible";
+        clonedRoot.style.opacity = "1";
+        clonedRoot.style.zIndex = "2147483647";
+        clonedRoot.style.boxShadow = "none";
+      },
+    });
+    const blob = await new Promise((resolve, reject) => {
+      if (typeof canvas.toBlob === "function") {
+        canvas.toBlob((result) => result ? resolve(result) : reject(new Error("PNGを作成できませんでした。")), "image/png");
+        return;
+      }
+      try {
+        const data = canvas.toDataURL("image/png").split(",")[1];
+        const binary = window.atob(data);
+        const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+        resolve(new Blob([bytes], { type: "image/png" }));
+      } catch (error) {
+        reject(error);
+      }
+    });
+    return {
+      blob,
+      platform,
+      pixelWidth: canvas.width,
+      pixelHeight: canvas.height,
+    };
+  } finally {
+    captureRoot.remove();
+  }
+}
+
+function mypageSetHistoryImageDialogStatus(message, isError = false) {
+  const status = mypageElements.historyImageDialogStatus;
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.state = isError ? "error" : "ready";
+}
+
+async function mypageOpenHistoryImageDialog({ details, dateKey, dateLabel, events, bestClearUpdateEvent, xShareHref, shareText }) {
+  const dialog = mypageElements.historyImageDialog;
+  if (!dialog) return;
+  const preview = mypageElements.historyImagePreview;
+  const previewFrame = mypageElements.historyImagePreviewFrame;
+  const actions = mypageElements.historyImageDialogActions;
+  const hint = mypageElements.historyImageDialogHint;
+  const nativeShare = mypageElements.historyImageNativeShare;
+  const copyButton = mypageElements.historyImageCopy;
+  const downloadLink = mypageElements.historyImageDownload;
+  const xPostLink = mypageElements.historyImageXPost;
+  const pageCount = Math.max(1, Math.ceil(events.length / mypageHistoryImagePageSize));
+
+  Object.assign(mypageHistoryImageShareState, {
+    details,
+    dateKey,
+    dateLabel,
+    events: events.slice(),
+    bestClearUpdateEvent,
+    xShareHref,
+    shareText,
+    pageIndex: 0,
+    pageCount,
+  });
+
+  preview.hidden = true;
+  previewFrame.hidden = true;
+  preview.removeAttribute("src");
+  actions.hidden = true;
+  hint.hidden = true;
+  nativeShare.hidden = true;
+  copyButton.hidden = true;
+  mypageElements.historyImagePager.hidden = pageCount <= 1;
+  mypageElements.historyImagePrevious.disabled = true;
+  mypageElements.historyImageNext.disabled = pageCount <= 1;
+  mypageElements.historyImagePageLabel.textContent = "画像 1 / " + pageCount.toLocaleString("ja-JP");
+  mypageSetHistoryImageDialogStatus("その日の更新履歴から画像を作成しています…");
+  if (!dialog.open) dialog.showModal();
+
+  await mypageRenderHistoryImagePage(0);
+}
+
+async function mypageRenderHistoryImagePage(pageIndex) {
+  if (mypageHistoryImageShareState.isRendering) return;
+  const {
+    details,
+    dateKey,
+    dateLabel,
+    events,
+    bestClearUpdateEvent,
+    xShareHref,
+    shareText,
+    pageCount,
+  } = mypageHistoryImageShareState;
+  if (!details || !pageCount) return;
+
+  const normalizedPageIndex = Math.max(0, Math.min(pageCount - 1, pageIndex));
+  const pageStart = normalizedPageIndex * mypageHistoryImagePageSize;
+  const pageEvents = events.slice(pageStart, pageStart + mypageHistoryImagePageSize);
+  const preview = mypageElements.historyImagePreview;
+  const previewFrame = mypageElements.historyImagePreviewFrame;
+  const actions = mypageElements.historyImageDialogActions;
+  const hint = mypageElements.historyImageDialogHint;
+  const nativeShare = mypageElements.historyImageNativeShare;
+  const copyButton = mypageElements.historyImageCopy;
+  const downloadLink = mypageElements.historyImageDownload;
+  const xPostLink = mypageElements.historyImageXPost;
+
+  mypageHistoryImageShareState.isRendering = true;
+  mypageElements.historyImagePrevious.disabled = true;
+  mypageElements.historyImageNext.disabled = true;
+  preview.hidden = true;
+  previewFrame.hidden = true;
+  actions.hidden = true;
+  mypageSetHistoryImageDialogStatus(
+    "画像 " + (normalizedPageIndex + 1).toLocaleString("ja-JP") + " / " + pageCount.toLocaleString("ja-JP") + " を作成しています…",
+  );
+  try {
+    const { blob, platform, pixelWidth, pixelHeight } = await mypageCreateHistoryImageBlob({
+      details,
+      dateLabel,
+      pageEvents,
+      pageIndex: normalizedPageIndex,
+      pageCount,
+      totalEvents: events.length,
+      bestClearUpdateEvent,
+    });
+    if (mypageHistoryImageShareState.objectUrl) {
+      URL.revokeObjectURL(mypageHistoryImageShareState.objectUrl);
+    }
+    const pageSuffix = pageCount > 1 ? "-p" + String(normalizedPageIndex + 1).padStart(2, "0") : "";
+    const fileName = "cpi-next-update-" + platform + "-" + dateKey + pageSuffix + ".png";
+    const objectUrl = URL.createObjectURL(blob);
+    let file = null;
+    try { file = new File([blob], fileName, { type: "image/png" }); } catch (_error) { /* The preview and save link still work. */ }
+    Object.assign(mypageHistoryImageShareState, {
+      blob,
+      file,
+      objectUrl,
+      fileName,
+      shareText,
+      pageIndex: normalizedPageIndex,
+    });
+
+    preview.src = objectUrl;
+    preview.alt = dateLabel + "の更新履歴、画像 " + (normalizedPageIndex + 1) + " / " + pageCount;
+    preview.hidden = false;
+    previewFrame.hidden = false;
+    downloadLink.href = objectUrl;
+    downloadLink.download = fileName;
+    xPostLink.href = xShareHref;
+    actions.hidden = false;
+    hint.hidden = false;
+    let canShareFile = false;
+    try {
+      canShareFile = Boolean(file)
+        && typeof navigator.share === "function"
+        && typeof navigator.canShare === "function"
+        && navigator.canShare({ files: [file] });
+    } catch (_error) {
+      canShareFile = false;
+    }
+    nativeShare.hidden = !canShareFile;
+    copyButton.hidden = !window.ClipboardItem || !navigator.clipboard?.write;
+    mypageElements.historyImagePager.hidden = pageCount <= 1;
+    mypageElements.historyImagePageLabel.textContent = "画像 "
+      + (normalizedPageIndex + 1).toLocaleString("ja-JP") + " / " + pageCount.toLocaleString("ja-JP")
+      + "（" + (events.length ? (pageStart + 1).toLocaleString("ja-JP") + "–"
+        + Math.min(events.length, pageStart + pageEvents.length).toLocaleString("ja-JP") : "0")
+      + " / " + events.length.toLocaleString("ja-JP") + "件）";
+    mypageElements.historyImagePrevious.disabled = normalizedPageIndex <= 0;
+    mypageElements.historyImageNext.disabled = normalizedPageIndex >= pageCount - 1;
+    hint.textContent = pageCount > 1
+      ? "1枚に10譜面ずつ表示しています。前後のページも個別に保存・共有できます。"
+      : "画像を保存またはコピーしてから、Xの投稿画面に添付できます。";
+    const isStressDemo = new URLSearchParams(window.location.search).get("demo") === "update-history-stress";
+    const pixelSize = isStressDemo ? "（PNG " + pixelWidth + " × " + pixelHeight + " px）" : "";
+    mypageSetHistoryImageDialogStatus("プレビューを確認して、共有方法を選んでください。" + pixelSize);
+  } catch (error) {
+    const isStressDemo = new URLSearchParams(window.location.search).get("demo") === "update-history-stress";
+    const errorDetail = isStressDemo ? " (" + String(error?.message ?? error) + ")" : "";
+    mypageSetHistoryImageDialogStatus(
+      "画像を作成できませんでした。通信環境を確認して、もう一度お試しください。" + errorDetail,
+      true,
+    );
+  } finally {
+    mypageHistoryImageShareState.isRendering = false;
+  }
+}
+
+function mypageBindHistoryImageDialog() {
+  const dialog = mypageElements.historyImageDialog;
+  if (!dialog) return;
+  mypageElements.historyImageDialogClose.addEventListener("click", () => dialog.close());
+  mypageElements.historyImagePrevious.addEventListener("click", () => {
+    void mypageRenderHistoryImagePage(mypageHistoryImageShareState.pageIndex - 1);
+  });
+  mypageElements.historyImageNext.addEventListener("click", () => {
+    void mypageRenderHistoryImagePage(mypageHistoryImageShareState.pageIndex + 1);
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  mypageElements.historyImageNativeShare.addEventListener("click", async () => {
+    const { file } = mypageHistoryImageShareState;
+    if (!file || typeof navigator.share !== "function") return;
+    try {
+      await navigator.share({
+        files: [file],
+        title: "CPI:Next 更新履歴",
+        text: mypageHistoryImageShareState.shareText,
+      });
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        mypageSetHistoryImageDialogStatus("共有を開始できませんでした。画像を保存して共有してください。", true);
+      }
+    }
+  });
+  mypageElements.historyImageCopy.addEventListener("click", async () => {
+    const { blob } = mypageHistoryImageShareState;
+    if (!blob || !window.ClipboardItem || !navigator.clipboard?.write) return;
+    try {
+      await navigator.clipboard.write([new window.ClipboardItem({ "image/png": blob })]);
+      mypageSetHistoryImageDialogStatus("画像をコピーしました。投稿先に貼り付けてください。");
+    } catch (_error) {
+      mypageSetHistoryImageDialogStatus("画像をコピーできませんでした。保存して共有してください。", true);
+    }
+  });
+}
+
 function mypageGetHistoryDifficulty(event) {
   const row = mypageState.rowsByChartId.get(String(event?.chartId ?? "").trim());
   const currentLabel = mypageDifficultyLabels[String(row?.difficulty ?? "").trim().toUpperCase()];
@@ -2446,6 +2841,7 @@ function mypageSetupHistoryAchievementsToggle() {
 
 function mypageBindEvents() {
   mypageSetupHistoryAchievementsToggle();
+  mypageBindHistoryImageDialog();
   [mypageElements.summaryTab, mypageElements.detailTab, mypageElements.historyTab].forEach((tab) => {
     tab?.addEventListener("click", () => {
       mypageSetActiveTab(tab.dataset.mypageTab);
@@ -2555,9 +2951,53 @@ function mypageReadAllRecords() {
   });
 }
 
+function mypageCreateHistoryStressDemoEvents() {
+  const statusGroups = [
+    { afterStatus: "assisted", beforeStatus: "failed", difficulty: "HYPER", level: "10" },
+    { afterStatus: "easy", beforeStatus: "failed", difficulty: "ANOTHER", level: "11" },
+    { afterStatus: "clear", beforeStatus: "easy", difficulty: "HYPER", level: "11" },
+    { afterStatus: "hard", beforeStatus: "clear", difficulty: "ANOTHER", level: "12" },
+  ];
+  const cycleKey = window.cpiUpdateHistory?.getDemoEvents?.()[0]?.cycleKey
+    ?? new Date().toISOString().slice(0, 10);
+  const baseTime = new Date(cycleKey + "T00:00:00.000Z").getTime();
+  const events = [];
+  statusGroups.forEach((group, groupIndex) => {
+    for (let index = 1; index <= 1000; index += 1) {
+      const sequence = groupIndex * 1000 + index;
+      const sequenceLabel = String(sequence).padStart(4, "0");
+      const titleVariant = sequence % 5;
+      const title = [
+        "A",
+        "Short Fiction " + sequenceLabel,
+        "A Fictional Song With a Medium-Length Name " + sequenceLabel,
+        "長い架空曲名で折り返しを確認するためのタイトル " + sequenceLabel + " Extended Edition",
+        "UnbrokenToken-" + "X".repeat(52) + "-" + sequenceLabel,
+      ][titleVariant];
+      events.push({
+        id: "demo-stress-" + sequence,
+        chartId: "demo-stress-" + sequence,
+        cycleKey,
+        changedAt: new Date(baseTime + sequence * 1000).toISOString(),
+        beforeStatus: group.beforeStatus,
+        afterStatus: group.afterStatus,
+        source: "demo",
+        title,
+        difficulty: group.difficulty,
+        level: group.level,
+      });
+    }
+  });
+  return events;
+}
+
 function mypageReadUpdateHistory(records = []) {
   if (!window.cpiUpdateHistory || !mypageState.db) return Promise.resolve([]);
-  if (new URLSearchParams(window.location.search).get("demo") === "update-history") {
+  const demoMode = new URLSearchParams(window.location.search).get("demo");
+  if (demoMode === "update-history-stress") {
+    return Promise.resolve(mypageCreateHistoryStressDemoEvents());
+  }
+  if (demoMode === "update-history") {
     return Promise.resolve(window.cpiUpdateHistory.getDemoEvents());
   }
   return window.cpiUpdateHistory.cleanup(mypageState.db)
@@ -2836,6 +3276,21 @@ function mypageInitializeElements() {
   mypageElements.historyAchievementsToggle = document.getElementById("mypageHistoryAchievementsToggle");
   mypageElements.historyMessage = document.getElementById("mypageHistoryMessage");
   mypageElements.historyEvents = document.getElementById("mypageHistoryEvents");
+  mypageElements.historyImageDialog = document.getElementById("mypageHistoryImageDialog");
+  mypageElements.historyImageDialogClose = document.getElementById("mypageHistoryImageDialogClose");
+  mypageElements.historyImageDialogStatus = document.getElementById("mypageHistoryImageDialogStatus");
+  mypageElements.historyImagePreviewFrame = document.getElementById("mypageHistoryImagePreviewFrame");
+  mypageElements.historyImagePreview = document.getElementById("mypageHistoryImagePreview");
+  mypageElements.historyImagePager = document.getElementById("mypageHistoryImagePager");
+  mypageElements.historyImagePrevious = document.getElementById("mypageHistoryImagePrevious");
+  mypageElements.historyImageNext = document.getElementById("mypageHistoryImageNext");
+  mypageElements.historyImagePageLabel = document.getElementById("mypageHistoryImagePageLabel");
+  mypageElements.historyImageDialogActions = document.getElementById("mypageHistoryImageDialogActions");
+  mypageElements.historyImageDialogHint = document.getElementById("mypageHistoryImageDialogHint");
+  mypageElements.historyImageNativeShare = document.getElementById("mypageHistoryImageNativeShare");
+  mypageElements.historyImageCopy = document.getElementById("mypageHistoryImageCopy");
+  mypageElements.historyImageDownload = document.getElementById("mypageHistoryImageDownload");
+  mypageElements.historyImageXPost = document.getElementById("mypageHistoryImageXPost");
   mypageElements.summaryPanel = document.getElementById("mypageSummaryPanel");
   mypageElements.detailPanel = document.getElementById("mypageDetailPanel");
   mypageElements.highPredCards = document.getElementById("mypageHighPredCards");
