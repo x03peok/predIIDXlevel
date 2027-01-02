@@ -22,8 +22,10 @@ test("daily history image sharing previews a full day without its controls", () 
   assert.match(script, /imageDay\.classList\.add\("mypage-history__day--capture"\)/);
   assert.match(script, /imageDay\.querySelectorAll\("\.mypage-history__growth"\)\.forEach\(\(item\) => item\.remove\(\)\)/);
   assert.doesNotMatch(script, /captureRoot\.classList\.add\("is-achievements-hidden"\)/);
-  assert.match(script, /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/html2canvas-next\/1\.8\.0\/html2canvas\.min\.js/);
-  assert.match(script, /https:\/\/cdn\.jsdelivr\.net\/npm\/html2canvas@1\.4\.1\/dist\/html2canvas\.min\.js/);
+  assert.match(script, /url: "https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/html2canvas-next\/1\.8\.0\/html2canvas\.min\.js",\s*integrity: "sha384-T\/R\/lZsOoaNaJJS8KIwNe8pa9zv1S1p\/aw2xMRp38xgDqPWxECCj4F3PHw1xVosb"/);
+  assert.match(script, /url: "https:\/\/cdn\.jsdelivr\.net\/npm\/html2canvas@1\.4\.1\/dist\/html2canvas\.min\.js",\s*integrity: "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"/);
+  assert.match(script, /script\.integrity = renderer\.integrity/);
+  assert.match(script, /script\.crossOrigin = "anonymous"/);
   assert.match(script, /const mypageHistoryImageOutputWidth = 720/);
   assert.match(script, /const mypageHistoryImageRenderScale = 2/);
   assert.match(script, /const mypageHistoryImageWidth = mypageHistoryImageOutputWidth \/ mypageHistoryImageRenderScale/);

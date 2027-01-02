@@ -78,8 +78,14 @@ const mypageHistoryImageRenderScale = 2;
 const mypageHistoryImageWidth = mypageHistoryImageOutputWidth / mypageHistoryImageRenderScale;
 const mypageHistoryImagePageSize = 10;
 const mypageHistoryImageRendererUrls = Object.freeze([
-  "https://cdnjs.cloudflare.com/ajax/libs/html2canvas-next/1.8.0/html2canvas.min.js",
-  "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+  Object.freeze({
+    url: "https://cdnjs.cloudflare.com/ajax/libs/html2canvas-next/1.8.0/html2canvas.min.js",
+    integrity: "sha384-T/R/lZsOoaNaJJS8KIwNe8pa9zv1S1p/aw2xMRp38xgDqPWxECCj4F3PHw1xVosb",
+  }),
+  Object.freeze({
+    url: "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+    integrity: "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H",
+  }),
 ]);
 let mypageHistoryImageRendererPromise = null;
 const mypageHistoryImageShareState = {
@@ -2177,11 +2183,12 @@ function mypageLoadHistoryImageRenderer() {
   if (mypageHistoryImageRendererPromise) return mypageHistoryImageRendererPromise;
 
   mypageHistoryImageRendererPromise = (async () => {
-    for (const rendererUrl of mypageHistoryImageRendererUrls) {
+    for (const renderer of mypageHistoryImageRendererUrls) {
       try {
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = rendererUrl;
+          script.src = renderer.url;
+          script.integrity = renderer.integrity;
           script.crossOrigin = "anonymous";
           script.referrerPolicy = "no-referrer";
           script.onload = () => {
