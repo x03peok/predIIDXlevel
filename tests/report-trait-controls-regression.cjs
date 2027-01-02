@@ -32,7 +32,7 @@ test("the unknown-feature choice stays inside the trait grid", () => {
 test("the browser reloads the updated report assets instead of stale cached files", () => {
   assert.match(page, /href="report\.css\?v=20261231-8"/);
   assert.match(page, /src="report-analysis\.js\?v=20261231-9"/);
-  assert.match(page, /src="report-view\.js\?v=20261231-21"/);
+  assert.match(page, /src="report-view\.js\?v=20270102-1"/);
   assert.match(page, /src="report\.js\?v=[a-f0-9]{12}"/);
 });
 
