@@ -28,7 +28,7 @@
   <!-- Google Analytics -->
   <script defer src="analytics.js?v=a9dd3e03cb28"></script>
   <link rel="stylesheet" href="styles.css?v=20261122-1">
-  <link rel="stylesheet" href="record.css?v=20261226-8">
+  <link rel="stylesheet" href="record.css?v=20270102-1">
   <link rel="stylesheet" href="menu.css?v=20261216-1">
   <script defer src="menu.js?v=cda2a54a8aef"></script>
   <script defer src="data.js?v=306b13d93e4b"></script>
@@ -172,15 +172,18 @@
 
         <section id="recordCsvPanel" class="record-mode-panel" role="tabpanel" aria-labelledby="recordCsvTab" hidden>
           <div class="record-import-card">
-            <ul class="record-import-description">
-              <li class="record-csv-download--ac"><a href="https://p.eagate.573.jp/game/2dx/34/djdata/score_download.html?style=SP" target="_blank" rel="noopener noreferrer">AC版の公式CSVダウンロード</a></li>
-              <li class="record-csv-download--inf"><a href="https://p.eagate.573.jp/game/infinitas/2/djdata/score_download.html&amp;play_style=0" target="_blank" rel="noopener noreferrer">INFINITAS版の公式CSVダウンロード</a></li>
-              <li>CSVの内容はこのブラウザ内で処理され、サーバーには送信されません。</li>
-              <li>SPのプレーデータのみ対応しています。</li>
-              <li>CSVにない譜面の登録状況は変更しません。</li>
-              <li>未対応譜面のクリアランプは変更しません。</li>
-              <li>誤動作の原因となるため、編集・改変したCSVは登録しないでください。</li>
-            </ul>
+            <div class="record-csv-downloads" aria-label="公式CSVのダウンロード">
+              <a class="record-csv-download-card record-csv-download--ac" href="https://p.eagate.573.jp/game/2dx/34/djdata/score_download.html?style=SP" target="_blank" rel="noopener noreferrer">
+                <span class="record-csv-download-card__platform">AC</span>
+                <span class="record-csv-download-card__label">公式CSVをダウンロード</span>
+                <span class="record-csv-download-card__arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="record-csv-download-card record-csv-download--inf" href="https://p.eagate.573.jp/game/infinitas/2/djdata/score_download.html&amp;play_style=0" target="_blank" rel="noopener noreferrer">
+                <span class="record-csv-download-card__platform">INF</span>
+                <span class="record-csv-download-card__label">公式CSVをダウンロード</span>
+                <span class="record-csv-download-card__arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
             <label class="record-import-file">
               <span>CSVファイルを登録</span>
               <input id="recordCsvInput" type="file" accept=".csv,text/csv">
@@ -192,6 +195,16 @@
             <div class="record-import-actions">
               <button id="recordCsvImportButton" class="record-button" type="button" disabled>AC版にインポート</button>
             </div>
+            <section class="record-import-notes" aria-labelledby="recordImportNotesHeading">
+              <h2 id="recordImportNotesHeading">CSVインポートについて</h2>
+              <ul class="record-import-description">
+                <li>CSVの内容はこのブラウザ内で処理され、サーバーには送信されません。</li>
+                <li>SPのプレーデータのみ対応しています。</li>
+                <li>CSVにない譜面の登録状況は変更しません。</li>
+                <li>未対応譜面のクリアランプは変更しません。</li>
+                <li class="record-import-description__warning">誤動作の原因となるため、編集・改変したCSVは登録しないでください。</li>
+              </ul>
+            </section>
             <p id="recordCsvImportMessage" class="record-import-message" role="status" aria-live="polite"></p>
             <div id="recordCsvImportLinks" class="record-import-links" hidden>
               <div class="record-import-links__item">

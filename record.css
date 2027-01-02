@@ -197,11 +197,58 @@ body[data-platform="inf"] .record-mode-switch .record-mode-switch__button {
 .record-import-card {
   display: grid;
   max-width: 48rem;
-  gap: 14px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: rgba(248, 250, 252, 0.72);
+  gap: 16px;
+}
+.record-csv-downloads {
+  display: grid;
+  gap: 8px;
+}
+.record-csv-download-card {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 7px 11px;
+  border: 1px solid rgba(var(--record-accent-rgb, 37, 99, 235), 0.24);
+  border-radius: 12px;
+  background: rgba(var(--record-tint, 219, 234, 254), 0.32);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.record-csv-download-card:hover,
+.record-csv-download-card:focus-visible {
+  border-color: var(--accent);
+  background: rgba(var(--record-tint, 219, 234, 254), 0.52);
+}
+.record-csv-download-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.record-csv-download-card__platform {
+  display: grid;
+  width: 34px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+}
+.record-csv-download-card__label {
+  flex: 1 1 auto;
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+.record-csv-download-card__arrow {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 800;
 }
 .record-import-description,
 .record-import-message {
@@ -213,6 +260,18 @@ body[data-platform="inf"] .record-mode-switch .record-mode-switch__button {
 .record-import-description {
   padding-left: 1.2rem;
 }
+.record-import-notes {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.record-import-notes h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
 
 body:not([data-platform="inf"]) .record-csv-download--inf,
 body[data-platform="inf"] .record-csv-download--ac {
@@ -222,14 +281,23 @@ body[data-platform="inf"] .record-csv-download--ac {
 .record-import-description li + li {
   margin-top: 4px;
 }
+.record-import-description__warning {
+  color: #b91c1c;
+  font-weight: 700;
+}
 .record-import-file,
 .record-import-text {
   display: grid;
   gap: 8px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #f3f6fa;
 }
 .record-import-file > span,
 .record-import-text > span {
-  color: var(--ink);
+  color: var(--accent);
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -241,7 +309,7 @@ body[data-platform="inf"] .record-csv-download--ac {
   padding: 10px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: var(--panel-strong);
+  background: #fff;
   color: var(--ink);
   font: inherit;
   font-size: 0.78rem;
@@ -249,7 +317,13 @@ body[data-platform="inf"] .record-csv-download--ac {
   resize: vertical;
 }
 .record-import-file input[type="file"] {
+  width: 100%;
+  box-sizing: border-box;
   padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
   font-size: 0.82rem;
   cursor: pointer;
 }
