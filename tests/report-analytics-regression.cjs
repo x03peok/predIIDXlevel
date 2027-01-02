@@ -34,4 +34,5 @@ test("result navigation distinguishes chart picks, tools, and lamp registration 
 test("simple-to-detailed and fresh-lamp analysis actions are tracked", () => {
   assert.match(report, /trackReportEvent\(wasSimple \? "report_detail_analysis_click" : "report_lamp_reanalysis_click"/);
   assert.match(report, /trackReportEvent\("report_more_answers_click"/);
+  assert.match(report, /trackReportEvent\("report_x_share_click"/);
 });

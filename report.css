@@ -157,8 +157,14 @@ body[data-page="report"] .app{max-width:760px}
 #coach .rr-report .rr-caption{font-size:.78rem;line-height:1.6;color:var(--quiet);margin-top:9px}
 #coach .rr-header{padding:10px var(--inset) 0}
 #coach .rr-context{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--tone);font-size:.8rem;font-weight:750}
+#coach .rr-context-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0}
 #coach .rr-edit{padding:5px 0;min-height:34px;border:0;background:transparent;color:var(--quiet);font-size:.79rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 #coach .rr-edit:hover{color:var(--tone)}
+#coach .rr-share-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 10px;border:1px solid #17212b;border-radius:8px;background:#17212b;color:#fff;font-size:.76rem;font-weight:750;line-height:1;text-decoration:none;white-space:nowrap}
+#coach a.rr-share-button{color:#fff}
+#coach a.rr-share-button:hover,#coach a.rr-share-button:focus-visible{background:#2e4052;border-color:#2e4052;color:#fff}
+#coach .rr-share-button:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+#coach .rr-share-button--bottom{display:flex;width:min(100%,220px);min-height:36px;margin:10px auto 4px;padding-inline:15px;border-radius:999px;font-size:.8rem}
 #coach .rr-goal{font-size:clamp(.96rem,3.9vw,1.08rem);font-weight:750;line-height:1.5}
 #coach .rr-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-top:13px;border:1px solid #dae3ed;border-radius:13px;background:#edf2f8}
 #coach .rr-tabs button{
@@ -497,6 +503,10 @@ body[data-page="report"] .app{max-width:760px}
 #coach #moreAnswers{margin:4px var(--inset) 14px;width:calc(100% - var(--inset) * 2)}
 @media(max-width:360px){
   #coach .rr-report{--inset:12px}
+  #coach .rr-context{flex-wrap:wrap}
+  #coach .rr-context-actions{gap:6px;margin-left:auto}
+  #coach .rr-context-actions .rr-edit{font-size:.73rem}
+  #coach .rr-share-button--top{padding-inline:8px;font-size:.73rem}
   #coach .rr-distribution{padding:9px}
   #coach .rr-stage{grid-template-columns:2.6rem minmax(0,1fr) auto}
   #coach .environment-choices .pick{padding-inline:5px}

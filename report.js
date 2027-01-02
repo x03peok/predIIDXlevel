@@ -645,6 +645,14 @@ function report() {
   trackReportResult(z);
 }
 function bindReport(){
+  view.querySelectorAll(".rr-share-button").forEach(link => link.addEventListener("click", () => {
+    trackReportEvent("report_x_share_click", {
+      analysis_mode: state.simple ? "simple" : "detailed",
+      goal_type: state.simple ? "self_assessment" : reportGoalKeys[state.goal] || "unknown",
+      question_type: state.simple ? "self_assessment" : state.concern || "unknown",
+      environment: platform || "unknown",
+    });
+  }));
   view.querySelectorAll(".rr-chart").forEach(link => link.addEventListener("click", () => {
     trackReportEvent("report_result_selection_click", {
       selection_type: "chart_detail",

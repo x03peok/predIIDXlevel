@@ -15,6 +15,19 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
   const bandLabel = x => labels[x.b] || "判定保留";
   const bandKey = x => x.b < 0 ? "unknown" : x.b < 2 ? "lower" : x.b === 2 ? "fit" : "upper";
   const count = n => n.toLocaleString("ja-JP") + "譜面";
+  const shareLink = (goal, question, answer, placement) => {
+    const text = [
+      "CPI:Next マイ分析レポート結果",
+      "",
+      "＜" + goal + "＞",
+      "Q: " + question,
+      "A: " + answer,
+      "",
+      "▼あなたも分析する",
+      "https://cpi-next.com/report.html",
+    ].join("\n");
+    return `<a class="rr-share-button rr-share-button--${placement}" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer" aria-label="分析結果をXで共有">X共有</a>`;
+  };
 
   function insufficient(z) {
     const cleared = z.played.filter(x => x.done).length;
@@ -935,17 +948,13 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       ${multiLampFeatureTabs}
       ${featurePairRecommendation ? recommendationTabs + pairIntro : ""}${practiceCards}
     </section>` : "";
-    const share = ["CPI:Next マイ分析レポート｜" + editions[platform], goal,
-      (z.comparison || multiLampTrait ? "" : lamps[z.mode] + "：") + answer.headline,
-      z.model && !answer.headline.includes("適正Pred") ? "適正Pred " + span(z.ranges[2]) : "",
-      "#CPINext"].filter(Boolean).join("\n");
     const register = (platform === "both" ? ["ac", "inf"] : [platform]).map(v =>
       `<a href="record.html?platform=${v}">${editions[v]}のクリアランプを登録する</a>`).join("");
     const diagnosis = state.simple || !z.model ? '<button class="pick" id="moreAnswers">さらに回答して分析する</button>' : "";
     return `<div class="rr-report">
       <header class="rr-header">
         <div class="rr-context"><span>${version}${single ? " / " + goalChip(z.mode) : ""}${state.simple ? "・簡易分析" : z.sampleCount ? "・簡易分析を含む" : ""}</span>
-        <button id="edit" class="rr-edit">目標を変更</button></div>
+        <div class="rr-context-actions"><button id="edit" class="rr-edit">目標を変更</button>${shareLink(goal, questionHeading, answer.headline, "top")}</div></div>
         <div class="rr-goal">${esc(goal)}</div>
         ${tabs}
         ${state.simple ? '<p class="rr-caption">回答した譜面をもとにした参考結果です。未回答の譜面は失敗に含めません。候補にはクリア済みの譜面が含まれる場合があります。</p>' : ""}
@@ -961,14 +970,13 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
       ${practiceSection}${diagnosis}
       ${relatedLinks(z, state, platform, rankKey)}
       ${evidence(z, state, shown, goalSection)}
-      <details class="rr-details" hidden><summary>X共有文を確認</summary><pre>${esc(share)}</pre>
-        <a class="action" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(share)}">Xで共有</a></details>
       <footer class="rr-footer">
         <button class="action" id="saveReport">この分析を保存する</button>
         <p class="rr-caption" id="saveNotice" role="status"></p>
         <button class="rr-refresh" id="refresh">${state.simple ? "登録状況を読み込んで詳細分析" : "最新のランプで再分析"}</button>
         ${state.simple ? '<p class="rr-caption">分析を保存してからランプを登録すると、同じ目標で詳しく分析できます。</p>' : ""}
         ${state.simple || !z.model ? `<div class="rr-register">${register}</div>` : ""}
+        ${shareLink(goal, questionHeading, answer.headline, "bottom")}
         <button class="back" id="erase">分析をはじめからやり直す</button>
       </footer>
     </div>`;
@@ -979,12 +987,14 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
     const names=sign=>traits.filter(t=>t.sign===sign).map(t=>t.name).join("・");
     const strengths=names("strong"), weaknesses=names("weak");
     const level=levels(z.near);
+    const simpleAnswer=level?`${lamps[z.mode]}なら${level}が目安です。`
+      :z.model?"今の実力に近い譜面を確認できます。":"回答を増やすと、実力の目安を推定しやすくなります。";
     const registrationLinks=(platform==="both"?["ac","inf"]:[platform]).map(v=>
       `<a href="record.html?platform=${v}">${editions[v]}のクリアランプを登録する</a>`).join("");
     return `<div class="rr-report rr-simple">
       <header class="rr-header">
         <div class="rr-context"><span>簡易分析　${editions[platform]}</span>
-          <button class="rr-edit" id="resumeSamples">さらに回答して分析する →</button></div>
+          <div class="rr-context-actions"><button class="rr-edit" id="resumeSamples">さらに回答して分析する →</button>${shareLink("自分の実力を知りたい","自分の実力を知りたい",simpleAnswer,"top")}</div></div>
         <div class="rr-caption">回答済み ${count(n)}</div>
         <h2>今の実力に合う譜面</h2>
         <p class="rr-caption">回答した譜面のクリア実績から、達成割合が五分五分になる難しさを推定します。次の1回のプレイでクリアする確率ではありません。</p>
@@ -1013,6 +1023,7 @@ window.cpiCreateReportView = function createReportView({ lamps, editions, core, 
         <button class="rr-refresh" id="saveReport">この分析を保存する</button>
         <p class="rr-caption" id="saveNotice" role="status">回答は正式なクリアランプには登録されません。</p>
         <button class="action" id="refresh">登録状況を読み込んで詳細分析</button>
+        ${shareLink("自分の実力を知りたい","自分の実力を知りたい",simpleAnswer,"bottom")}
         <button class="back" id="erase">分析をはじめからやり直す</button>
       </footer></div>`;
   }

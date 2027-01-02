@@ -18,6 +18,18 @@ test("the entry and question labels match the analysis flow", () => {
   assert.match(report, /この譜面で、これまでに達成した最高ランプは？/);
 });
 
+test("result sharing uses the displayed Q/A and the analysis entry URL", () => {
+  assert.match(view, /CPI:Next マイ分析レポート結果/);
+  assert.match(view, /"＜" \+ goal \+ "＞"/);
+  assert.match(view, /"Q: " \+ question/);
+  assert.match(view, /"A: " \+ answer/);
+  assert.match(view, /https:\/\/cpi-next\.com\/report\.html/);
+  assert.match(view, /shareLink\(goal, questionHeading, answer\.headline, "top"\)/);
+  assert.match(view, /shareLink\(goal, questionHeading, answer\.headline, "bottom"\)/);
+  assert.match(view, /shareLink\("自分の実力を知りたい","自分の実力を知りたい",simpleAnswer,"top"\)/);
+  assert.match(view, /shareLink\("自分の実力を知りたい","自分の実力を知りたい",simpleAnswer,"bottom"\)/);
+});
+
 test("the fill answer avoids repeating unplayed and lower-lamp counts", () => {
   assert.match(view, /適正帯に、まだ埋めていない譜面が\$\{count\(unplayed\)\}あります/);
   assert.match(view, /プレイ済で\$\{targetLamp\}未満の譜面も\$\{count\(near\.lower\.length\)\}あります/);
