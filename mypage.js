@@ -2242,14 +2242,12 @@ async function mypageCreateHistoryImageBlob({
   captureRoot.dataset.platform = platform;
   captureRoot.style.width = mypageHistoryImageWidth + "px";
   captureRoot.id = "mypageHistoryImageCapture";
-  if (mypageElements.historyPanel?.classList.contains("is-achievements-hidden")) {
-    captureRoot.classList.add("is-achievements-hidden");
-  }
   captureRoot.append(mypageCreateCaptureBrand(platform));
 
   const imageDay = details.cloneNode(true);
   imageDay.open = true;
   imageDay.classList.add("mypage-history__day--capture");
+  imageDay.querySelectorAll(".mypage-history__growth").forEach((item) => item.remove());
   const captureDate = imageDay.querySelector(".mypage-history__day-date");
   if (captureDate) captureDate.textContent = dateLabel + "の更新";
   imageDay.querySelectorAll("details").forEach((item) => { item.open = true; });

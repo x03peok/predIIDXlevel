@@ -20,7 +20,8 @@ test("daily history image sharing previews a full day without its controls", () 
   assert.match(script, /eventList\.replaceChildren\(\.\.\.pageEvents\.map/);
   assert.match(script, /imageDay\.querySelectorAll\("\.mypage-history__share, \.mypage-history__more, button"\)/);
   assert.match(script, /imageDay\.classList\.add\("mypage-history__day--capture"\)/);
-  assert.match(script, /captureRoot\.classList\.add\("is-achievements-hidden"\)/);
+  assert.match(script, /imageDay\.querySelectorAll\("\.mypage-history__growth"\)\.forEach\(\(item\) => item\.remove\(\)\)/);
+  assert.doesNotMatch(script, /captureRoot\.classList\.add\("is-achievements-hidden"\)/);
   assert.match(script, /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/html2canvas-next\/1\.8\.0\/html2canvas\.min\.js/);
   assert.match(script, /https:\/\/cdn\.jsdelivr\.net\/npm\/html2canvas@1\.4\.1\/dist\/html2canvas\.min\.js/);
   assert.match(script, /const mypageHistoryImageOutputWidth = 720/);
