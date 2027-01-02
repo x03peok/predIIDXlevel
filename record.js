@@ -39,6 +39,7 @@ const recordStatusValues = new Set(recordStatuses.map(({ value }) => value));
 const recordImportDifficulties = ["NORMAL", "HYPER", "ANOTHER", "LEGGENDARIA"];
 const recordImportMinimumLevel = 8;
 const recordPlatformKey = "cpi-next-record-platform";
+const recordActiveTabKey = "cpi-next-record-active-tab";
 const recordPlatformLabels = { ac: "AC", inf: "INFINITAS" };
 let recordImportIndex = null;
 
@@ -1055,6 +1056,7 @@ function recordSetupTabs() {
 
   const setActiveTab = (mode) => {
     const packs = mode === "packs" && recordState.platform === "inf";
+    const activeMode = packs ? "packs" : mode === "csv" ? "csv" : "manual";
     document.getElementById("recordPackPanel").hidden = !packs;
     packTab.classList.toggle("is-active", packs);
     packTab.setAttribute("aria-selected", String(packs));
@@ -1066,6 +1068,7 @@ function recordSetupTabs() {
     csvTab.setAttribute("aria-selected", String(isCsv));
     manualPanel.hidden = isCsv || packs;
     csvPanel.hidden = !isCsv;
+    try { window.localStorage.setItem(recordActiveTabKey, activeMode); } catch { /* Optional persistence. */ }
   };
 
   const packTab = document.getElementById("recordPackTab");
@@ -1079,7 +1082,12 @@ function recordSetupTabs() {
   }
   manualTab.addEventListener("click", () => setActiveTab("manual"));
   csvTab.addEventListener("click", () => setActiveTab("csv"));
-  setActiveTab("manual");
+  let savedMode = "manual";
+  try {
+    const storedMode = window.localStorage.getItem(recordActiveTabKey);
+    if (storedMode === "csv" || (storedMode === "packs" && recordState.platform === "inf")) savedMode = storedMode;
+  } catch { /* Start on manual registration when storage is unavailable. */ }
+  setActiveTab(savedMode);
 }
 
 function recordGetFilteredRows() {
@@ -1447,6 +1455,7 @@ function recordBindEvents() {
 }
 async function recordInitialize() {
   recordEntityDecoder = document.createElement("textarea");
+  recordState.platform = recordReadPlatform();
   recordSetupTabs();
   recordSetupFilterDetails();
   recordElements.search = document.getElementById("recordSearchInput");
@@ -1471,7 +1480,6 @@ async function recordInitialize() {
   recordElements.platformPicker = document.getElementById("recordPlatformPicker");
   recordElements.platformBadge = document.getElementById("recordPlatformBadge");
   recordElements.platformInputs = recordElements.platformPicker.querySelectorAll('input[name="recordPlatform"]');
-  recordState.platform = recordReadPlatform();
   recordBindEvents();
   for (const platform of Object.keys(recordPlatformLabels)) {
     window.addEventListener("cpi:storage-versionchange" + (platform === "inf" ? "-inf" : ""), () => {
